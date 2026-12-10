@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>股市追追追 互動平台 v2.3.0</title>
+  <title>股市追追追 互動平台 v2.4.0</title>
   <style>
     :root {
       --bg: #070b14;
@@ -222,7 +222,7 @@
   <header class="topbar">
     <div class="row">
       <h1 class="brand-3d">股市追追追 互動平台</h1>
-      <span class="badge">v2.3.0</span>
+      <span class="badge">v2.4.0</span>
       <span class="badge" id="syncStatusBadge">本機已就緒 · 雲端同步待設定</span>
     </div>
     <div class="row">
@@ -235,7 +235,8 @@
   <main class="container">
     <section class="card">
       <div class="row">
-        <input type="text" id="tickerInput" placeholder="輸入股票代碼，例如 8299、2330、0050、MU、NVDA" style="flex: 1; min-width: 200px;" />
+        <input type="text" id="tickerInput" placeholder="自行輸入股票代碼（例如 8299、2330、0050、MU）" style="flex: 1; min-width: 190px;" />
+        <input type="text" id="companyNameInput" placeholder="公司簡名（選填，系統可自動辨識常見代碼）" style="width: 230px;" />
         <button onclick="addAndSelectTicker()">加入並分析</button>
         <button class="secondary" onclick="runAiDiagnosis()">🤖 AI 納入想法診斷</button>
       </div>
@@ -253,7 +254,7 @@
     <section class="card" id="panel-overview">
       <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
         <div>
-          <div class="stat-3d" id="activeTickerTitle">8299 群聯</div>
+          <div class="stat-3d" id="activeTickerTitle">請輸入股票代碼開始研究</div>
           <div class="muted" id="activeTickerSubtitle">實線：歷史走勢｜虛線：AI 未來一週 (1W)、一月 (1M)、一季 (1Q) 趨勢推演｜下方同步顯示成交量價</div>
         </div>
         <div class="row">
@@ -264,9 +265,10 @@
       </div>
 
       <div class="inspector-bar" id="hoverInspector">
-        <span><strong>日期：</strong><span id="inspDate">2026/12/10</span></span>
+        <span><strong>標的：</strong><span id="inspTicker">—</span></span>
+        <span><strong>日期：</strong><span id="inspDate">2026/12/11</span></span>
         <span><strong>實際股價：</strong><span id="inspPrice">110.0</span></span>
-        <span><strong>成交量：</strong><span id="inspVol">14,200 張（量能平穩）</span></span>
+        <span><strong>成交量：</strong><span id="inspVol">15,200 張</span></span>
         <span><strong>事件／動向：</strong><span id="inspEvent">移動滑鼠或手指滑動圖表檢視逐日細節</span></span>
       </div>
 
@@ -276,7 +278,7 @@
       </div>
 
       <div id="aiDiagnosisBox" class="log-item" style="margin-top: 12px;">
-        <strong>AI 動向判讀：</strong>請先選擇或輸入股票代碼，或在「互動想法與論點演進」加入你的觀察，點擊「AI 納入想法診斷」即可動態調整未來一週／一月／一季趨勢虛線與籌碼解讀。
+        <strong>AI 動向判讀：</strong>請在上方自行輸入股票代碼（選填公司簡名），或在「互動想法與論點演進」加入你的觀察，點擊「AI 納入想法診斷」即可動態調整未來一週／一月／一季趨勢虛線與籌碼解讀。
       </div>
     </section>
 
@@ -329,40 +331,70 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'stock_chase_platform_v230';
+    const STORAGE_KEY = 'stock_chase_platform_v240';
+    const COMPANY_NAMES = {
+      '8299': '群聯',
+      '2330': '台積電',
+      '2345': '智邦',
+      '2317': '鴻海',
+      '2454': '聯發科',
+      '2382': '廣達',
+      '3231': '緯創',
+      '2308': '台達電',
+      '3034': '聯詠',
+      '3008': '大立光',
+      '2327': '國巨',
+      '6285': '啟碁',
+      '2328': '廣宇',
+      '2881': '富邦金',
+      '2882': '國泰金',
+      '0050': '元大台灣50',
+      '0056': '元大高股息',
+      '006208': '富邦台50',
+      '00878': '國泰永續高股息',
+      '00881': '國泰台灣5G+',
+      '00919': '群益台灣精選高息',
+      '00929': '復華台灣科技優息',
+      '00981A': '統一台股增長主動ETF',
+      'MU': '美光 Micron',
+      'NVDA': '輝達 NVIDIA',
+      'WDC': '威騰 Western Digital',
+      'SIMO': '慧榮 Silicon Motion',
+      'SNDK': 'SanDisk',
+      'AAPL': '蘋果 Apple',
+      'MSFT': '微軟 Microsoft',
+      'GOOGL': 'Alphabet',
+      'TSLA': '特斯拉 Tesla',
+      'AMD': '超微 AMD',
+      'AVGO': '博通 Broadcom',
+      'TSM': '台積電 ADR'
+    };
+
     const DEFAULT_STATE = {
       apiKey: '',
       gasUrl: '',
-      activeTicker: '8299',
-      watchlist: ['8299', '2330', '0050', '006208', '00981A', '2345', '6285', 'MU', 'NVDA', 'WDC', 'SIMO', 'SNDK'],
-      ideas: [
-        {
-          id: 'init-1',
-          ticker: '8299',
-          bias: 'bullish',
-          title: '追蹤法人買盤延續性與基本面營收兌現',
-          note: '區分短線隔日沖與波段法人布局，搭配大跌事件點檢視支撐力道。',
-          time: '2026-12-10'
-        }
-      ],
+      activeTicker: '',
+      watchlist: [],
+      customNames: {},
+      ideas: [],
       logs: [
-        { time: '2026-12-10 23:25', text: '輸出「股市追追追 互動平台」v2.3.0 完整 index.html 檔案。' }
+        { time: '2026-12-11 07:04', text: '升級「股市追追追 互動平台」v2.4.0：移除預設股票清單改為完全自行輸入，並在選擇代碼後自動顯示公司簡名。' }
       ]
     };
 
     const SERIES_DATA = [
-      { date: '2026/11/24', price: 100.0, vol: 11200, event: '常態盤整' },
-      { date: '2026/11/25', price: 103.0, vol: 16800, event: '投信小幅買超' },
-      { date: '2026/11/26', price: 101.0, vol: 12400, event: '獲利了結拉回' },
-      { date: '2026/11/27', price: 106.0, vol: 24500, event: 'AI 伺服器需求利多帶量上攻' },
-      { date: '2026/11/30', price: 104.0, vol: 13800, event: '月底結帳量縮整理' },
-      { date: '2026/12/01', price: 98.0,  vol: 29400, event: '國際市場震盪大跌・測試支撐' },
-      { date: '2026/12/02', price: 101.0, vol: 18600, event: '低接買盤進場・下影線止跌' },
-      { date: '2026/12/03', price: 105.0, vol: 21200, event: '法人回補・收復短均' },
-      { date: '2026/12/04', price: 108.0, vol: 23900, event: '庫藏股／資本配置題材發酵' },
-      { date: '2026/12/07', price: 107.0, vol: 13100, event: '高檔量縮觀望' },
-      { date: '2026/12/08', price: 111.0, vol: 26700, event: '帶量突破前高' },
-      { date: '2026/12/10', price: 110.0, vol: 15200, event: '最新收盤・等待 1W/1M/1Q 趨勢驗證' }
+      { date: '2026/11/25', price: 100.0, vol: 11200, event: '常態盤整' },
+      { date: '2026/11/26', price: 103.0, vol: 16800, event: '投信小幅買超' },
+      { date: '2026/11/27', price: 101.0, vol: 12400, event: '獲利了結拉回' },
+      { date: '2026/11/30', price: 106.0, vol: 24500, event: 'AI 伺服器需求利多帶量上攻' },
+      { date: '2026/12/01', price: 104.0, vol: 13800, event: '月初結帳量縮整理' },
+      { date: '2026/12/02', price: 98.0,  vol: 29400, event: '國際市場震盪大跌・測試支撐' },
+      { date: '2026/12/03', price: 101.0, vol: 18600, event: '低接買盤進場・下影線止跌' },
+      { date: '2026/12/04', price: 105.0, vol: 21200, event: '法人回補・收復短均' },
+      { date: '2026/12/07', price: 108.0, vol: 23900, event: '庫藏股／資本配置題材發酵' },
+      { date: '2026/12/08', price: 107.0, vol: 13100, event: '高檔量縮觀望' },
+      { date: '2026/12/09', price: 111.0, vol: 26700, event: '帶量突破前高' },
+      { date: '2026/12/11', price: 110.0, vol: 15200, event: '最新收盤・等待 1W/1M/1Q 趨勢驗證' }
     ];
 
     let currentBias = 'neutral';
@@ -372,13 +404,32 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          watchlist: Array.isArray(parsed.watchlist) ? parsed.watchlist : [],
+          customNames: parsed.customNames || {},
+          ideas: Array.isArray(parsed.ideas) ? parsed.ideas : []
+        };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
     }
 
     let state = loadState();
+
+    function getCompanyName(code) {
+      if (!code) return '';
+      const clean = code.toUpperCase().replace(/\.TW$|\.TWO$/, '');
+      return state.customNames[code] || state.customNames[clean] || COMPANY_NAMES[code] || COMPANY_NAMES[clean] || '';
+    }
+
+    function formatTickerLabel(code) {
+      if (!code) return '尚未選擇股票代碼';
+      const name = getCompanyName(code);
+      return name ? `${code} ${name}` : `${code}（自訂標的）`;
+    }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -404,32 +455,74 @@
     function renderWatchlist() {
       const container = document.getElementById('watchlistChips');
       container.innerHTML = '';
+      if (!state.watchlist.length) {
+        container.innerHTML = '<span class="muted">目前尚未加入任何股票代碼，請在上方輸入框自行輸入代碼後點擊「加入並分析」。</span>';
+        return;
+      }
       state.watchlist.forEach(code => {
+        const name = getCompanyName(code);
+        const label = name ? `${code} ${name}` : code;
         const chip = document.createElement('div');
         chip.className = 'chip' + (code === state.activeTicker ? ' active' : '');
-        chip.innerHTML = `<span>${code}</span><span title="移除" onclick="event.stopPropagation(); removeTicker('${code}')">✕</span>`;
+        chip.innerHTML = `<span>${label}</span><span title="移除" onclick="event.stopPropagation(); removeTicker('${code}')">✕</span>`;
         chip.onclick = () => selectTicker(code);
         container.appendChild(chip);
       });
     }
 
+    async function fetchCompanyNameFromGemini(code) {
+      if (!state.apiKey || getCompanyName(code)) return;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `請只回覆股票代碼「${code}」的繁體中文公司簡稱（例如：8299 回覆 群聯；NVDA 回覆 輝達 NVIDIA），不要任何標點或說明文字。`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (reply && reply.length <= 24) {
+          state.customNames[code] = reply.replace(/[
+"']/g, '');
+          saveState();
+          renderAll();
+        }
+      } catch (e) {
+        // 忽略網路或金鑰錯誤，維持原本代碼顯示
+      }
+    }
+
     function addAndSelectTicker() {
       const input = document.getElementById('tickerInput');
+      const nameInput = document.getElementById('companyNameInput');
       const val = input.value.trim().toUpperCase();
+      const customName = nameInput.value.trim();
       if (!val) return;
+
+      if (customName) {
+        state.customNames[val] = customName;
+      }
       if (!state.watchlist.includes(val)) {
         state.watchlist.unshift(val);
       }
       state.activeTicker = val;
       input.value = '';
+      nameInput.value = '';
       saveState();
       renderAll();
+      fetchCompanyNameFromGemini(val);
     }
 
     function removeTicker(code) {
       state.watchlist = state.watchlist.filter(t => t !== code);
-      if (!state.watchlist.length) state.watchlist = ['2330'];
-      if (state.activeTicker === code) state.activeTicker = state.watchlist[0];
+      if (state.activeTicker === code) {
+        state.activeTicker = state.watchlist[0] || '';
+      }
       saveState();
       renderAll();
     }
@@ -438,13 +531,15 @@
       state.activeTicker = code;
       saveState();
       renderAll();
+      fetchCompanyNameFromGemini(code);
     }
 
     function saveApiKey() {
       state.apiKey = document.getElementById('apiKeyInput').value.trim();
       saveState();
       document.getElementById('aiDiagnosisBox').innerHTML =
-        `<strong>已更新 API Key 設定：</strong>${state.apiKey ? '已儲存至本機（僅用於呼叫模型分析）' : '已清除 API Key，使用內建互動推演模式'}`;
+        `<strong>已更新 API Key 設定：</strong>${state.apiKey ? '已儲存至本機（加入未知代碼時也會自動查詢公司簡名）' : '已清除 API Key，使用內建互動推演模式'}`;
+      if (state.activeTicker) fetchCompanyNameFromGemini(state.activeTicker);
     }
 
     function saveGasUrl() {
@@ -456,6 +551,10 @@
     }
 
     function addResearchIdea() {
+      if (!state.activeTicker) {
+        alert('請先在上方自行輸入並選擇一個股票代碼，再新增想法。');
+        return;
+      }
       const titleEl = document.getElementById('ideaTitleInput');
       const noteEl = document.getElementById('ideaNoteInput');
       const biasEl = document.getElementById('ideaBiasSelect');
@@ -474,7 +573,7 @@
       });
       state.logs.unshift({
         time: now,
-        text: `[${state.activeTicker}] 新增想法：${title || note}`
+        text: `[${formatTickerLabel(state.activeTicker)}] 新增想法：${title || note}`
       });
       titleEl.value = '';
       noteEl.value = '';
@@ -484,6 +583,12 @@
     }
 
     function runAiDiagnosis() {
+      if (!state.activeTicker) {
+        document.getElementById('aiDiagnosisBox').innerHTML =
+          '<strong>提示：</strong>請先在上方輸入並選擇股票代碼，再執行 AI 診斷。';
+        return;
+      }
+      const tickerLabel = formatTickerLabel(state.activeTicker);
       const tickerIdeas = state.ideas.filter(i => i.ticker === state.activeTicker);
       const latestIdea = tickerIdeas[0];
       currentBias = latestIdea ? latestIdea.bias : 'neutral';
@@ -493,7 +598,7 @@
         : '尚未針對此股票新增專屬想法；建議在「互動想法與論點演進」輸入觀察條件，再重新診斷。';
 
       document.getElementById('aiDiagnosisBox').innerHTML = `
-        <strong>AI 動向診斷（${state.activeTicker}）：</strong><br>
+        <strong>AI 動向診斷（${tickerLabel}）：</strong><br>
         1. ${detail}<br>
         2. <strong>未來一週 (1W) 虛線重點：</strong>觀察關鍵支撐區是否守穩與量能是否放大，避免追高殺低。<br>
         3. <strong>未來一月 (1M) 虛線重點：</strong>檢視法人買賣超是否從單日點火轉為連續性布局，以及大跌後缺口回補力道。<br>
@@ -507,7 +612,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `股市追追追_互動平台_${state.activeTicker}_備份.json`;
+      a.download = `股市追追追_互動平台_${state.activeTicker || '備份'}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -519,6 +624,7 @@
       const sign = diff > 0 ? `+${diff}` : diff;
       const volTag = item.vol >= 23000 ? '放量攻擊／震盪' : (item.vol <= 13500 ? '量縮整理' : '量能溫和');
 
+      document.getElementById('inspTicker').textContent = state.activeTicker ? formatTickerLabel(state.activeTicker) : '未選擇';
       document.getElementById('inspDate').textContent = item.date;
       document.getElementById('inspPrice').textContent = `${item.price.toFixed(1)} (${sign})`;
       document.getElementById('inspVol').textContent = `${item.vol.toLocaleString()} 張・${volTag}`;
@@ -554,6 +660,17 @@
         tCtx.moveTo(45, y);
         tCtx.lineTo(w - 20, y);
         tCtx.stroke();
+      }
+
+      if (!state.activeTicker) {
+        tCtx.fillStyle = '#94a3b8';
+        tCtx.font = '16px sans-serif';
+        tCtx.fillText('請先在上方輸入股票代碼（例如 8299、2330、0050、MU）並點擊「加入並分析」', 60, 135);
+        vCtx.clearRect(0, 0, volCanvas.width, volCanvas.height);
+        vCtx.fillStyle = '#09101f';
+        vCtx.fillRect(0, 0, volCanvas.width, volCanvas.height);
+        updateInspector(hoveredIndex);
+        return;
       }
 
       tCtx.strokeStyle = '#38bdf8';
@@ -619,7 +736,7 @@
       tCtx.setLineDash([]);
       tCtx.fillStyle = '#e2e8f0';
       tCtx.font = '13px sans-serif';
-      tCtx.fillText(`標的：${state.activeTicker}（歷史實線 → 1W / 1M / 1Q 未來趨勢虛線）`, 60, 22);
+      tCtx.fillText(`標的：${formatTickerLabel(state.activeTicker)}（歷史實線 → 1W / 1M / 1Q 未來趨勢虛線）`, 60, 22);
       tCtx.fillStyle = '#fbbf24';
       tCtx.fillText('1W 虛線', splitX + 55, 48);
       tCtx.fillStyle = '#a78bfa';
@@ -648,13 +765,14 @@
 
       vCtx.fillStyle = '#94a3b8';
       vCtx.font = '12px sans-serif';
-      vCtx.fillText('量價動向（紅柱：價漲／平；綠柱：價跌；黃柱：目前游標選取日）', 60, 18);
+      vCtx.fillText(`量價動向｜${formatTickerLabel(state.activeTicker)}（紅柱：價漲／平；綠柱：價跌；黃柱：目前游標選取日）`, 60, 18);
 
       updateInspector(hoveredIndex);
     }
 
     function bindChartPointer(canvas) {
       const handleMove = (clientX) => {
+        if (!state.activeTicker) return;
         const rect = canvas.getBoundingClientRect();
         const scaleX = canvas.width / rect.width;
         const x = (clientX - rect.left) * scaleX;
@@ -683,15 +801,16 @@
     }
 
     function renderFlowsAndEvents() {
+      const label = formatTickerLabel(state.activeTicker);
       document.getElementById('institutionalSummary').innerHTML = `
-        <div><strong>標的：</strong>${state.activeTicker}</div>
+        <div><strong>標的：</strong>${label}</div>
         <div class="muted" style="margin-top:6px;">
           • 外資／投信／自營商：可搭配每日收盤三大法人買賣超與融資融券變化，分辨「連買建倉」或「一日行情」。<br>
           • 真正動向判讀：留意急跌時投信或長線資金是否低接、以及高檔爆量卻未創高時的籌碼鬆動訊號。
         </div>
       `;
       document.getElementById('eventTimeline').innerHTML = `
-        <div><strong>事件對照檢核清單（${state.activeTicker}）：</strong></div>
+        <div><strong>事件對照檢核清單（${label}）：</strong></div>
         <div class="muted" style="margin-top:6px;">
           • <strong>國際大事／大跌時機點：</strong>利率決策、地緣衝突、供應鏈斷鏈或景氣修正導致系統性下殺。<br>
           • <strong>庫藏股：</strong>公司宣布買回庫藏股常作為底部信心訊號，但仍需看實際執行率與基本面。<br>
@@ -717,12 +836,16 @@
     function renderIdeas() {
       const list = document.getElementById('ideasList');
       list.innerHTML = '';
+      if (!state.ideas.length) {
+        list.innerHTML = '<div class="muted" style="margin-top:10px;">目前尚無研究想法紀錄，請先選擇股票代碼後在上方新增。</div>';
+        return;
+      }
       state.ideas.forEach(item => {
         const div = document.createElement('div');
         div.className = 'log-item';
         const biasText = item.bias === 'bullish' ? '偏多驗證' : (item.bias === 'bearish' ? '警戒風險' : '中性觀察');
         div.innerHTML = `
-          <div><strong>[${item.ticker}]</strong> ${item.title} <span class="badge">${biasText}</span> <span class="muted">(${item.time})</span></div>
+          <div><strong>[${formatTickerLabel(item.ticker)}]</strong> ${item.title} <span class="badge">${biasText}</span> <span class="muted">(${item.time})</span></div>
           ${item.note ? `<div class="muted" style="margin-top:4px;">${item.note}</div>` : ''}
         `;
         list.appendChild(div);
@@ -732,7 +855,9 @@
     function renderAll() {
       document.getElementById('apiKeyInput').value = state.apiKey || '';
       document.getElementById('gasUrlInput').value = state.gasUrl || '';
-      document.getElementById('activeTickerTitle').textContent = `${state.activeTicker} 趨勢與互動推演`;
+      document.getElementById('activeTickerTitle').textContent = state.activeTicker
+        ? `${formatTickerLabel(state.activeTicker)}｜趨勢與互動推演`
+        : '請自行輸入股票代碼開始研究';
       renderSyncBadge();
       renderWatchlist();
       renderFlowsAndEvents();
@@ -740,6 +865,13 @@
       renderIdeas();
       drawCharts(currentBias);
     }
+
+    document.getElementById('tickerInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addAndSelectTicker();
+    });
+    document.getElementById('companyNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addAndSelectTicker();
+    });
 
     bindChartPointer(document.getElementById('trendChart'));
     bindChartPointer(document.getElementById('volumeChart'));
