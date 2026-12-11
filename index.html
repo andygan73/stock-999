@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.27</title>
+ <title>股市追追追 互動平台 v4.2.30</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v4.2.27 欄位寬度與間距優化 */
+/* v4.2.30 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v4.2.27 上班低調白底文書主題 */
+/* v4.2.30 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -639,6 +639,73 @@
  color: #0f172a !important;
  }
 
+ 
+/* v4.2.30 紅/綠/橘燈與自然彈性欄位排版 */
+ .dot.warn { background: #ea580c !important; }
+ .dot.ok { background: #059669 !important; }
+ .dot.err { background: #dc2626 !important; }
+ .compact-strip {
+ display: flex !important;
+ flex-wrap: wrap !important;
+ align-items: center !important;
+ gap: 6px 12px !important;
+ padding: 10px 12px !important;
+ }
+ .compact-cell {
+ display: inline-flex !important;
+ align-items: center !important;
+ gap: 4px !important;
+ white-space: nowrap !important;
+ overflow: visible !important;
+ text-overflow: clip !important;
+ }
+ .compact-cell .val {
+ overflow: visible !important;
+ text-overflow: clip !important;
+ }
+
+ 
+    /* v4.2.30 AI診斷tips 介面排版與專業四維健康度模型 */
+    #aiDiagPanel .hero-head {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .health-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 780px) {
+      .health-breakdown-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .health-dim-card {
+      background: #ffffff !important;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--cyan);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .health-dim-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .health-dim-score {
+      font-size: 1.02rem;
+      font-weight: 850;
+      color: var(--ink);
+      margin: 2px 0 4px;
+    }
+    .health-dim-note {
+      font-size: 0.8rem;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
  </style>
 </head>
 <body>
@@ -647,9 +714,8 @@
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.27</span>
+ <span>v4.2.30</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
- <button type="button" class="status-pill" id="lightMarketBtn" title="行情與K線 狀態燈號"><span class="dot ok" id="marketDot"></span><span id="marketStatusText">行情燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
  </div>
@@ -897,54 +963,56 @@
 
  <!-- 2. 部位健檢 -->
  <section class="panel" id="aiSubPanelPosition" style="display:none;">
- <div class="hero-head">
- <div>
- <h3 style="margin:0 0 3px;font-size:1.05rem;">部位健檢</h3>
- <div class="muted">輸入持有張數／股數、成本均價與總資金，自動計算損益、部位比重、多空觀點與 100 分自檢評分。</div>
- </div>
- <span class="score-badge" id="selfCheckScoreBadge">自檢評分：— / 100</span>
- </div>
+          <div class="hero-head">
+            <div>
+              <h3 style="margin:0 0 3px;font-size:1.05rem;">部位健康度與風險健檢</h3>
+              <div class="muted">以「盈虧韌性、資金集中度、籌碼基本面共振、想法與查核紀律」四維度評估健康度（滿分 100 分）。</div>
+            </div>
+            <span class="score-badge" id="selfCheckScoreBadge">健康度：— / 100</span>
+          </div>
 
- <div class="pos-grid">
- <div>
- <div class="muted" style="margin-bottom:4px;">持有數量（台股填張／美股填股）</div>
- <input type="number" id="posQtyInput" step="any" placeholder="例：2" />
- </div>
- <div>
- <div class="muted" style="margin-bottom:4px;">買進均價（成本）</div>
- <input type="number" id="posCostInput" step="any" placeholder="例：1580" />
- </div>
- <div>
- <div class="muted" style="margin-bottom:4px;">可用總資金（選填）</div>
- <input type="number" id="posCapitalInput" step="any" placeholder="例：10000000" />
- </div>
- <div>
- <div class="muted" style="margin-bottom:4px;">持有週期／策略</div>
- <select id="posHorizonSelect">
- <option value="swing">波段（1W～1M）</option>
- <option value="mid">中長線（1Q以上）</option>
- <option value="short">短線觀察（1D～1W）</option>
- </select>
- </div>
- </div>
+          <div class="pos-grid">
+            <div>
+              <div class="muted" style="margin-bottom:4px;">持有數量（台股填張／美股填股）</div>
+              <input type="number" id="posQtyInput" step="any" placeholder="例：2" />
+            </div>
+            <div>
+              <div class="muted" style="margin-bottom:4px;">買進均價（成本）</div>
+              <input type="number" id="posCostInput" step="any" placeholder="例：1580" />
+            </div>
+            <div>
+              <div class="muted" style="margin-bottom:4px;">可用總資金（選填）</div>
+              <input type="number" id="posCapitalInput" step="any" placeholder="例：10000000" />
+            </div>
+            <div>
+              <div class="muted" style="margin-bottom:4px;">持有週期／策略</div>
+              <select id="posHorizonSelect">
+                <option value="swing">波段（1W～1M）</option>
+                <option value="mid">中長線（1Q以上）</option>
+                <option value="short">短線觀察（1D～1W）</option>
+              </select>
+            </div>
+          </div>
 
- <div class="action-pair" style="margin-top:10px;flex-wrap:wrap;">
- <button type="button" id="saveAndEvalPosBtn">儲存部位並檢查評分</button>
- <button type="button" class="btn-ghost" id="clearPosBtn">清除目前標的部位</button>
- </div>
+          <div class="action-pair" style="margin-top:10px;flex-wrap:wrap;">
+            <button type="button" id="saveAndEvalPosBtn">儲存部位並評估健康度</button>
+            <button type="button" class="btn-ghost" id="clearPosBtn">清除目前標的部位</button>
+          </div>
 
- <div class="compact-strip" style="margin-top:12px;">
- <span class="compact-cell"><span class="lbl">標的</span><span class="val" id="posTargetLabel">—</span></span>
- <span class="compact-cell"><span class="lbl">現價</span><span class="val" id="posCurPrice">—</span></span>
- <span class="compact-cell"><span class="lbl">未實現損益</span><span class="val" id="posPnlVal">—</span></span>
- <span class="compact-cell"><span class="lbl">報酬率</span><span class="val" id="posPnlPct">—</span></span>
- <span class="compact-cell"><span class="lbl">資金佔比</span><span class="val" id="posWeightVal">—</span></span>
- </div>
+          <div class="compact-strip" style="margin-top:12px;">
+            <span class="compact-cell"><span class="lbl">標的</span><span class="val" id="posTargetLabel">—</span></span>
+            <span class="compact-cell"><span class="lbl">現價</span><span class="val" id="posCurPrice">—</span></span>
+            <span class="compact-cell"><span class="lbl">未實現損益</span><span class="val" id="posPnlVal">—</span></span>
+            <span class="compact-cell"><span class="lbl">報酬率</span><span class="val" id="posPnlPct">—</span></span>
+            <span class="compact-cell"><span class="lbl">資金佔比</span><span class="val" id="posWeightVal">—</span></span>
+          </div>
 
- <div class="ai-grid has-cards" id="positionMultiViewCards" style="margin-top:12px;"></div>
- </section>
+          <div class="health-breakdown-grid" id="healthDimensionCards"></div>
 
- <!-- 想法演進（納入想法 + 新增想法 + 先前紀錄 擺在一起處理） -->
+          <div class="ai-grid has-cards" id="positionMultiViewCards" style="margin-top:12px;"></div>
+        </section>
+
+        <!-- 想法演進（納入想法 + 新增想法 + 先前紀錄 擺在一起處理） -->
  <div id="aiSubPanelIdeas" style="display:none;">
  <div class="compact-strip" style="margin-bottom:10px;justify-content:space-between;">
  <span class="compact-cell">
@@ -994,7 +1062,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4227";
+ const STORAGE_KEY = "stock_chase_platform_v4230";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1175,10 +1243,10 @@
  }
 
  function fetchWithTimeout(url, timeoutMs) {
- const ms = timeoutMs || 4500;
+ const ms = timeoutMs || 6000;
  return new Promise(function (resolve, reject) {
  const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
- fetch(url)
+ fetch(url, { cache: "no-store" })
  .then(function (r) {
  clearTimeout(timer);
  if (!r.ok) throw new Error("HTTP " + r.status);
@@ -1199,13 +1267,14 @@
  const endpoints = [
  url,
  "https://corsproxy.io/?" + encodeURIComponent(url),
- "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+ "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+ "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url)
  ];
  return await new Promise(function (resolve, reject) {
  let settled = false;
  let failCount = 0;
  endpoints.forEach(function (ep) {
- fetchWithTimeout(ep, 4500)
+ fetchWithTimeout(ep, 6000)
  .then(function (json) {
  if (!settled && json) { settled = true; resolve(json); }
  })
@@ -1267,28 +1336,28 @@
  }
 
  function buildLocalMarketSeries(code) {
-        return [];
-      }
+ return [];
+ }
 
-      function applyMarketDataImmediate(upper, points, sourceLabel, shortName, keepHover, isRealQuote) {
-        const wasAtEnd = !keepHover || (hoveredIndex >= Math.max(0, liveSeries.length - 1));
-        liveSeries = Array.isArray(points) ? points : [];
-        if (wasAtEnd) hoveredIndex = Math.max(0, liveSeries.length - 1);
-        const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
-        const realFlag = !!isRealQuote && !!lastPt && lastPt.price != null && !isNaN(lastPt.price);
-        liveMeta = {
-          source: realFlag ? (sourceLabel || "即時報價") : (sourceLabel || "尚未取得真實報價"),
-          shortName: shortName || getCompanyName(upper),
-          price: realFlag ? lastPt.price : null,
-          pct: realFlag ? lastPt.pct : null,
-          vol: realFlag ? lastPt.vol : 0,
-          isRealQuote: realFlag,
-          timeStr: realFlag ? new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }) : ""
-        };
-        renderAll();
-      }
+ function applyMarketDataImmediate(upper, points, sourceLabel, shortName, keepHover, isRealQuote) {
+ const wasAtEnd = !keepHover || (hoveredIndex >= Math.max(0, liveSeries.length - 1));
+ liveSeries = Array.isArray(points) ? points : [];
+ if (wasAtEnd) hoveredIndex = Math.max(0, liveSeries.length - 1);
+ const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
+ const realFlag = !!isRealQuote && !!lastPt && lastPt.price != null && !isNaN(lastPt.price);
+ liveMeta = {
+ source: realFlag ? (sourceLabel || "即時報價") : (sourceLabel || "尚未取得真實報價"),
+ shortName: shortName || getCompanyName(upper),
+ price: realFlag ? lastPt.price : null,
+ pct: realFlag ? lastPt.pct : null,
+ vol: realFlag ? lastPt.vol : 0,
+ isRealQuote: realFlag,
+ timeStr: realFlag ? new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }) : ""
+ };
+ renderAll();
+ }
 
-      // 台灣證交所／櫃買中心 MIS 即時盤中報價（支援上市 tse_ 與上櫃 otc_）
+ // 台灣證交所／櫃買中心 MIS 即時盤中報價（支援上市 tse_ 與上櫃 otc_）
  async function fetchTwseMisRealtime(cleanCode) {
  if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
  const misUrl = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
@@ -1495,6 +1564,18 @@
  }
  } catch (e) {}
  }
+ if (!isBackgroundPoll && (!liveMeta || !liveMeta.isRealQuote)) {
+ liveMeta = {
+ source: "查無即時報價（請按重抓或檢查網路）",
+ shortName: getCompanyName(upper),
+ price: null,
+ pct: null,
+ vol: 0,
+ isRealQuote: false,
+ timeStr: ""
+ };
+ renderAll();
+ }
  return true;
  }
 
@@ -1533,90 +1614,145 @@
  }
 
  function evaluatePositionAndSelfCheck() {
- const code = state.activeTicker || "8299";
- const label = formatTickerLabel(code);
- const saved = (state.positions && state.positions[code]) || {};
- const qty = parseFloat(saved.qty);
- const cost = parseFloat(saved.cost);
- const capital = parseFloat(saved.capital);
- const horizon = saved.horizon || "swing";
+        const code = state.activeTicker || "8299";
+        const label = formatTickerLabel(code);
+        const saved = (state.positions && state.positions[code]) || {};
+        const qty = parseFloat(saved.qty);
+        const cost = parseFloat(saved.cost);
+        const capital = parseFloat(saved.capital);
+        const horizon = saved.horizon || "swing";
 
- const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
- const curPrice = (liveMeta.price != null) ? Number(liveMeta.price) : (lastPt ? Number(lastPt.price) : 1665);
- const unitMultiplier = isTwStock(code) ? 1000 : 1;
+        const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
+        const curPrice = (liveMeta.price != null) ? Number(liveMeta.price) : (lastPt ? Number(lastPt.price) : null);
+        const unitMultiplier = isTwStock(code) ? 1000 : 1;
 
- if (byId("posTargetLabel")) byId("posTargetLabel").textContent = label;
- if (byId("posCurPrice")) byId("posCurPrice").textContent = curPrice.toFixed(2);
+        if (byId("posTargetLabel")) byId("posTargetLabel").textContent = label;
+        if (byId("posCurPrice")) byId("posCurPrice").textContent = (curPrice != null && !isNaN(curPrice)) ? curPrice.toFixed(2) : "—";
 
- const hasPos = !isNaN(qty) && qty > 0 && !isNaN(cost) && cost > 0;
- const pnlPerUnit = hasPos ? (curPrice - cost) : 0;
- const totalPnl = hasPos ? (pnlPerUnit * qty * unitMultiplier) : 0;
- const pnlPct = hasPos ? ((pnlPerUnit / cost) * 100) : 0;
- const marketVal = hasPos ? (curPrice * qty * unitMultiplier) : 0;
- const weightPct = (hasPos && !isNaN(capital) && capital > 0) ? ((marketVal / capital) * 100) : null;
+        const hasPos = !isNaN(qty) && qty > 0 && !isNaN(cost) && cost > 0;
+        const hasPrice = curPrice != null && !isNaN(curPrice) && curPrice > 0;
+        const pnlPerUnit = (hasPos && hasPrice) ? (curPrice - cost) : 0;
+        const totalPnl = (hasPos && hasPrice) ? (pnlPerUnit * qty * unitMultiplier) : 0;
+        const pnlPct = (hasPos && hasPrice) ? ((pnlPerUnit / cost) * 100) : 0;
+        const marketVal = (hasPos && hasPrice) ? (curPrice * qty * unitMultiplier) : 0;
+        const weightPct = (hasPos && hasPrice && !isNaN(capital) && capital > 0) ? ((marketVal / capital) * 100) : null;
 
- if (byId("posPnlVal")) {
- if (!hasPos) {
- byId("posPnlVal").textContent = "尚未填寫";
- byId("posPnlVal").className = "val";
- } else {
- byId("posPnlVal").textContent = (totalPnl >= 0 ? "+" : "") + Math.round(totalPnl).toLocaleString();
- byId("posPnlVal").className = "val " + (totalPnl > 0 ? "up" : (totalPnl < 0 ? "down" : ""));
- }
- }
- if (byId("posPnlPct")) {
- if (!hasPos) {
- byId("posPnlPct").textContent = "—";
- byId("posPnlPct").className = "val";
- } else {
- byId("posPnlPct").textContent = (pnlPct >= 0 ? "+" : "") + pnlPct.toFixed(2) + "%";
- byId("posPnlPct").className = "val " + (pnlPct > 0 ? "up" : (pnlPct < 0 ? "down" : ""));
- }
- }
- if (byId("posWeightVal")) {
- byId("posWeightVal").textContent = (weightPct != null) ? (weightPct.toFixed(1) + "%") : "未填資金";
- }
+        if (byId("posPnlVal")) {
+          if (!hasPos || !hasPrice) {
+            byId("posPnlVal").textContent = "尚未填寫";
+            byId("posPnlVal").className = "val";
+          } else {
+            byId("posPnlVal").textContent = (totalPnl >= 0 ? "+" : "") + Math.round(totalPnl).toLocaleString();
+            byId("posPnlVal").className = "val " + (totalPnl > 0 ? "up" : (totalPnl < 0 ? "down" : ""));
+          }
+        }
+        if (byId("posPnlPct")) {
+          if (!hasPos || !hasPrice) {
+            byId("posPnlPct").textContent = "—";
+            byId("posPnlPct").className = "val";
+          } else {
+            byId("posPnlPct").textContent = (pnlPct >= 0 ? "+" : "") + pnlPct.toFixed(2) + "%";
+            byId("posPnlPct").className = "val " + (pnlPct > 0 ? "up" : (pnlPct < 0 ? "down" : ""));
+          }
+        }
+        if (byId("posWeightVal")) {
+          byId("posWeightVal").textContent = (weightPct != null) ? (weightPct.toFixed(1) + "%") : "未填資金";
+        }
 
- let score = 50;
- const checks = [];
- if (hasPos) { score += 15; checks.push("已建立明確部位與成本（+15分）"); }
- else { checks.push("尚未填寫張數與成本，建議補齊以利風控自檢"); }
- if (weightPct != null) {
- if (weightPct <= 25) { score += 15; checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 屬可控範圍（+15分）"); }
- else if (weightPct <= 45) { score += 5; checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 偏集中（+5分）"); }
- else { score -= 10; checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 過高（-10分）"); }
- } else { score += 5; checks.push("未填總資金，建議補上以評估集中度"); }
+        // 1. 盈虧韌性（滿分 30）
+        let sPnl = 12;
+        let nPnl = "尚未填寫張數與成本";
+        if (hasPos && hasPrice) {
+          if (pnlPct >= 15) { sPnl = 28; nPnl = "獲利空間充裕（+" + pnlPct.toFixed(1) + "%），建議設移動停利鎖住戰果"; }
+          else if (pnlPct > 0) { sPnl = 25; nPnl = "帳面正報酬（+" + pnlPct.toFixed(1) + "%），可依週期防守"; }
+          else if (pnlPct >= -8) { sPnl = 18; nPnl = "小幅回檔（" + pnlPct.toFixed(1) + "%），留意關鍵支撐是否守穩"; }
+          else { sPnl = 8; nPnl = "回檔較深（" + pnlPct.toFixed(1) + "%），需嚴格檢視原論點與停損線"; }
+        }
 
- const tickerIdeas = state.ideas.filter(function (i) { return i.ticker === code; });
- if (tickerIdeas.length > 0) { score += 10; checks.push("已記錄「想法演進」論點（+10分）"); }
- else { checks.push("尚未記錄「想法演進」，建議寫下進場與停損條件"); }
+        // 2. 資金集中度（滿分 25）
+        let sCap = 10;
+        let nCap = "未填寫可用總資金";
+        if (weightPct != null) {
+          if (weightPct <= 20) { sCap = 25; nCap = "佔總資金 " + weightPct.toFixed(1) + "%（分散穩健）"; }
+          else if (weightPct <= 35) { sCap = 18; nCap = "佔總資金 " + weightPct.toFixed(1) + "%（比重適中）"; }
+          else { sCap = 8; nCap = "佔總資金 " + weightPct.toFixed(1) + "%（單押集中度偏高）"; }
+        }
 
- if (hasPos && pnlPct <= -10) { score -= 10; checks.push("目前報酬 " + pnlPct.toFixed(2) + "% 已達雙位數回檔，需檢視原論點（-10分）"); }
- else if (hasPos && pnlPct > 0) { score += 10; checks.push("目前成本有緩衝（" + pnlPct.toFixed(2) + "%），可設定移動停利（+10分）"); }
+        // 3. 籌碼與基本面共振（滿分 25）
+        let sChip = 12;
+        let nChip = "待刷新三大法人與月營收";
+        const instTotal = (liveInst && liveInst.total != null) ? Number(liveInst.total) : null;
+        const revYoy = (liveRev && liveRev.rows && liveRev.rows.length && liveRev.rows[0].revenue_year_growth_rate != null)
+          ? Number(liveRev.rows[0].revenue_year_growth_rate)
+          : null;
+        if (instTotal != null || revYoy != null) {
+          sChip = 15;
+          const parts = [];
+          if (instTotal != null) {
+            if (instTotal > 0) { sChip += 5; parts.push("法人偏買超"); }
+            else if (instTotal < 0) { sChip -= 4; parts.push("法人偏調節"); }
+          }
+          if (revYoy != null) {
+            if (revYoy >= 15) { sChip += 5; parts.push("營收年增 " + revYoy.toFixed(1) + "%"); }
+            else if (revYoy < 0) { sChip -= 3; parts.push("營收年減 " + revYoy.toFixed(1) + "%"); }
+          }
+          nChip = parts.length ? parts.join("・") : "籌碼與營收中性";
+        }
 
- score = Math.max(0, Math.min(100, score));
- const badge = byId("selfCheckScoreBadge");
- if (badge) {
- badge.textContent = "自檢評分：" + score + " / 100";
- badge.className = "score-badge" + (score >= 75 ? " high" : (score < 50 ? " low" : ""));
- }
+        // 4. 想法與查核紀律（滿分 20）
+        let sDisc = 6;
+        const tickerIdeas = state.ideas.filter(function (i) { return i.ticker === code; });
+        const tpChk = !!(byId("chkTargetPriceAligned") && byId("chkTargetPriceAligned").checked);
+        const scChk = !!(byId("chkSupplyChainVerified") && byId("chkSupplyChainVerified").checked);
+        if (tickerIdeas.length > 0) sDisc += 8;
+        if (tpChk) sDisc += 3;
+        if (scChk) sDisc += 3;
+        const nDisc = "想法 " + tickerIdeas.length + " 則・目標價" + (tpChk ? "✓" : "未核") + "・產業鏈" + (scChk ? "✓" : "未驗");
 
- const horizonName = (horizon === "mid") ? "中長線（1Q以上）" : ((horizon === "short") ? "短線觀察（1D～1W）" : "波段（1W～1M）");
- const multiCards = [
- { tag: "觀點一｜部位與風控視角", body: hasPos ? ("以成本 " + cost.toFixed(2) + " 對照現價 " + curPrice.toFixed(2) + "，定位「" + horizonName + "」。先確認原看法失效價位。") : "尚未輸入部位張數與成本；輸入後可立即查看損益與部位比重。" },
- { tag: "觀點二｜盤面價量視角", body: "最新變化 " + ((liveMeta.pct || 0) >= 0 ? "+" : "") + Number(liveMeta.pct || 0).toFixed(2) + "%、量 " + formatVol(liveMeta.vol || 0) + "。留意量價是否配合。" },
- { tag: "觀點三｜反向／懷疑視角", body: "假設看多或續抱理由錯誤，最可能的風險是什麼？例如產業景氣反轉或利多出盡。" },
- { tag: "自檢清單（" + score + "分）", type: "risk", body: "<ul style='margin:4px 0 0;padding-left:16px;'>" + checks.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul>" }
- ];
- const gridEl = byId("positionMultiViewCards");
- if (gridEl) {
- gridEl.innerHTML = multiCards.map(function (c) {
- return '<div class="ai-point-card ' + (c.type || "") + '"><span class="ai-point-tag">' + c.tag + '</span><div class="ai-point-body">' + c.body + '</div></div>';
- }).join("");
- }
- }
+        const score = Math.max(0, Math.min(100, sPnl + sCap + sChip + sDisc));
+        const badge = byId("selfCheckScoreBadge");
+        const levelTag = score >= 75 ? "健康穩健" : (score >= 55 ? "中性需控管" : "偏弱警戒");
+        if (badge) {
+          badge.textContent = "健康度：" + score + " / 100（" + levelTag + "）";
+          badge.className = "score-badge" + (score >= 75 ? " high" : (score < 55 ? " low" : ""));
+        }
 
- function savePositionFromInputs() {
+        const dimCards = [
+          { title: "1. 盈虧韌性", score: sPnl + " / 30", note: nPnl },
+          { title: "2. 資金集中度", score: sCap + " / 25", note: nCap },
+          { title: "3. 籌碼基本面共振", score: sChip + " / 25", note: nChip },
+          { title: "4. 想法與查核紀律", score: sDisc + " / 20", note: nDisc }
+        ];
+        const dimEl = byId("healthDimensionCards");
+        if (dimEl) {
+          dimEl.innerHTML = dimCards.map(function (d) {
+            return '<div class="health-dim-card"><div class="health-dim-title">' + d.title + '</div><div class="health-dim-score">' + d.score + '</div><div class="health-dim-note">' + d.note + '</div></div>';
+          }).join("");
+        }
+
+        const horizonName = (horizon === "mid") ? "中長線（1Q以上）" : ((horizon === "short") ? "短線觀察（1D～1W）" : "波段（1W～1M）");
+        const multiCards = [
+          {
+            tag: "部位風控判讀",
+            body: (hasPos && hasPrice)
+              ? ("成本 " + cost.toFixed(2) + " 對照現價 " + curPrice.toFixed(2) + "，定位「" + horizonName + "」。建議明確寫出失效價位與分批調整條件。")
+              : "填寫持有數量與成本均價後，可精準評估損益、報酬率與資金佔比。"
+          },
+          {
+            tag: "盤面與行動建議",
+            type: score < 55 ? "risk" : "",
+            body: "目前健康度 " + score + " 分（" + levelTag + "）。" + (score >= 75 ? "結構與紀律相對完整，可依原設定追蹤。" : "建議先檢視集中度或補齊「想法演進」與查核條件，避免情緒化操作。")
+          }
+        ];
+        const gridEl = byId("positionMultiViewCards");
+        if (gridEl) {
+          gridEl.innerHTML = multiCards.map(function (c) {
+            return '<div class="ai-point-card ' + (c.type || "") + '"><span class="ai-point-tag">' + c.tag + '</span><div class="ai-point-body">' + c.body + '</div></div>';
+          }).join("");
+        }
+      }
+
+      function savePositionFromInputs() {
  const code = state.activeTicker || "8299";
  if (!state.activeTicker) { state.activeTicker = code; touchRecentTicker(code); }
  const qtyVal = byId("posQtyInput") ? byId("posQtyInput").value.trim() : "";
@@ -3076,46 +3212,39 @@
  });
  }
 
- let marketLightState = "warn"; // "ok" | "warn" | "err"
-      let cloudLightState = "warn";  // "ok" | "warn" | "err"
-      let aiLightState = "warn";     // "ok" | "warn" | "err"
+ let marketLightState = "warn"; // "ok"(綠) | "warn"(橘) | "err"(紅)
+ let cloudLightState = "warn"; // "ok"(綠) | "warn"(橘) | "err"(紅)
+ let aiLightState = "warn"; // "ok"(綠) | "warn"(橘) | "err"(紅)
 
-      function setLightDot(dotEl, mode) {
-        if (!dotEl) return;
-        dotEl.className = "dot" + (mode === "ok" ? " ok" : (mode === "err" ? " err" : ""));
-      }
+ function setLightDot(dotEl, mode) {
+ if (!dotEl) return;
+ if (mode === "ok") dotEl.className = "dot ok";
+ else if (mode === "err") dotEl.className = "dot err";
+ else dotEl.className = "dot warn";
+ }
 
-      function renderStatus() {
-        // 1. AI 燈：未設定 Gemini API Key 時為琥珀燈（非綠燈）；已設定且正常為綠燈；失敗為紅燈
-        aiLightState = state.apiKey ? (aiLightState === "err" ? "err" : "ok") : "warn";
-        setLightDot(byId("apiDot"), aiLightState);
-        if (byId("apiStatusText")) {
-          byId("apiStatusText").textContent = state.apiKey ? (aiLightState === "err" ? "AI燈(異常)" : "AI燈(已設Key)") : "AI燈(未設Key)";
-        }
+ function renderStatus() {
+ aiLightState = state.apiKey ? (aiLightState === "err" ? "err" : "ok") : "warn";
+ setLightDot(byId("apiDot"), aiLightState);
+ if (byId("apiStatusText")) byId("apiStatusText").textContent = "AI燈";
 
-        // 2. 行情燈：必須有真正抓到即時／市場報價才亮綠燈；沒輸入或未抓到真實行情一律不亮綠燈
-        const hasReal = !!(state.activeTicker && liveMeta && liveMeta.isRealQuote && liveMeta.price != null && !isNaN(liveMeta.price));
-        if (!state.activeTicker) {
-          marketLightState = "warn";
-        } else if (hasReal) {
-          marketLightState = "ok";
-        } else {
-          marketLightState = (marketLightState === "err") ? "err" : "warn";
-        }
-        setLightDot(byId("marketDot"), marketLightState);
-        if (byId("marketStatusText")) {
-          byId("marketStatusText").textContent = hasReal ? ("行情燈(" + (liveMeta.source || "即時") + ")") : (state.activeTicker ? "行情燈(待真實報價)" : "行情燈(未選標的)");
-        }
+ const hasReal = !!(state.activeTicker && liveMeta && liveMeta.isRealQuote && liveMeta.price != null && !isNaN(liveMeta.price));
+ if (!state.activeTicker) {
+ marketLightState = "warn";
+ } else if (hasReal) {
+ marketLightState = "ok";
+ } else {
+ marketLightState = (marketLightState === "err") ? "err" : "warn";
+ }
+ setLightDot(byId("marketDot"), marketLightState);
+ if (byId("marketStatusText")) byId("marketStatusText").textContent = "行情燈";
 
-        // 3. 雲端燈：未輸入雲端網址時為琥珀燈（非綠燈）；有填寫才亮綠燈（同步失敗為紅燈）
-        cloudLightState = state.gasUrl ? (cloudLightState === "err" ? "err" : "ok") : "warn";
-        setLightDot(byId("cloudDot"), cloudLightState);
-        if (byId("cloudStatusText")) {
-          byId("cloudStatusText").textContent = state.gasUrl ? (cloudLightState === "err" ? "雲端燈(異常)" : "雲端燈(已連線)") : "雲端燈(未設網址)";
-        }
-      }
+ cloudLightState = state.gasUrl ? (cloudLightState === "err" ? "err" : "ok") : "warn";
+ setLightDot(byId("cloudDot"), cloudLightState);
+ if (byId("cloudStatusText")) byId("cloudStatusText").textContent = "雲端燈";
+ }
 
-      function toggleSettingsTab() {
+ function toggleSettingsTab() {
  const cloudPanel = byId("panel-cloud");
  const isCurrentlyCloud = cloudPanel && cloudPanel.style.display !== "none";
  if (isCurrentlyCloud) {
@@ -3258,10 +3387,6 @@
  showToast(state.apiKey
  ? "💡 AI燈（AI診斷tips）：已設定 Gemini API Key，可做 AI 深度診斷與本機診斷"
  : "💡 AI燈（AI診斷tips）：目前為本機分析模式（免金鑰可用，也可至「設定」填 Gemini Key）");
- });
- safeBind("lightMarketBtn", "click", function () {
- const src = liveMeta.source ? ("來源：" + liveMeta.source) : "尚未抓取標的";
- showToast("💡 行情燈（股價與K線）：" + src + "，可切換 1D/1W/1M/3M/6M/1Y 或按「重抓」");
  });
  safeBind("lightCloudBtn", "click", function () {
  showToast(state.gasUrl
