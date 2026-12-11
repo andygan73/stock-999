@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>股市追追追 互動平台 v3.7.0</title>
+  <title>股市追追追 互動平台 v3.8.0</title>
   <style>
     :root {
       --bg-0: #060914;
@@ -107,18 +107,27 @@
       border-radius: var(--radius-lg);
       padding: 16px;
     }
+    /* 紅框區：輸入框與兩顆按鈕在桌機與手機皆維持單行/緊湊不臃擠 */
     .search-bar {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 8px;
     }
-    @media (min-width: 820px) {
-      .search-bar { grid-template-columns: 1.55fr 1fr; align-items: center; }
+    @media (min-width: 760px) {
+      .search-bar {
+        grid-template-columns: minmax(180px, 1.45fr) auto auto;
+        align-items: center;
+      }
     }
     .action-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+    @media (min-width: 760px) {
+      .action-pair {
+        display: contents;
+      }
     }
     input, select, textarea {
       width: 100%;
@@ -158,7 +167,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .stock-chip {
       display: inline-flex;
@@ -217,6 +226,8 @@
     .compact-cell { display: inline-flex; align-items: center; gap: 6px; }
     .compact-cell .lbl { color: var(--muted); font-size: 0.79rem; }
     .compact-cell .val { font-weight: 800; color: var(--ink); }
+    .live-tick-val.up { color: var(--rose); }
+    .live-tick-val.down { color: var(--emerald); }
     .hero-head {
       display: flex;
       flex-wrap: wrap;
@@ -307,14 +318,14 @@
       <div>
         <h1 class="brand-title">股市追追追 互動平台</h1>
         <div class="brand-sub">
-          <span>v3.7.0</span>
+          <span>v3.8.0</span>
           <span class="status-pill"><span class="dot" id="apiDot"></span><span id="apiStatusText">Gemini 備援模式</span></span>
           <span class="status-pill"><span class="dot" id="marketDot"></span><span id="marketStatusText">待輸入代碼</span></span>
           <span class="status-pill"><span class="dot" id="cloudDot"></span><span id="cloudStatusText">雲端待設定</span></span>
         </div>
       </div>
       <div class="top-actions">
-        <button type="button" class="btn-ghost" id="syncRefreshBtn">🔄 重抓＋同步</button>
+        <button type="button" class="btn-ghost" id="syncRefreshBtn">⚡ 極速重抓</button>
         <button type="button" class="btn-ghost" id="openSettingsBtn">⚙️ 設定</button>
       </div>
     </div>
@@ -356,7 +367,15 @@
         </div>
       </div>
 
-      <div class="compact-strip">
+      <!-- 即時股市單行快顯列（最快刷新） -->
+      <div class="compact-strip" id="liveQuoteStrip">
+        <span class="compact-cell"><span class="lbl">即時股價</span><span class="val live-tick-val" id="liveQuotePrice">—</span></span>
+        <span class="compact-cell"><span class="lbl">漲跌幅度</span><span class="val live-tick-val" id="liveQuoteChange">—</span></span>
+        <span class="compact-cell"><span class="lbl">即時量</span><span class="val" id="liveQuoteVol">—</span></span>
+        <span class="compact-cell"><span class="lbl">更新時間</span><span class="val" id="liveQuoteTime">—</span></span>
+      </div>
+
+      <div class="compact-strip" style="margin-top:8px;">
         <span class="compact-cell"><span class="lbl">標的</span><span class="val" id="stripTarget">—</span></span>
         <span class="compact-cell"><span class="lbl">收盤／漲跌</span><span class="val" id="stripPrice">—</span></span>
         <span class="compact-cell"><span class="lbl">成交量</span><span class="val" id="stripVol">—</span></span>
@@ -433,7 +452,7 @@
 
     <section class="panel" id="panel-cloud" style="display:none;">
       <h3 style="margin:0 0 6px;">API 金鑰與雲端同步設定</h3>
-      <div class="muted">直接在下方輸入或貼上金鑰與 Google Apps Script 網址，按「儲存設定」即可生效。</div>
+      <div class="muted">直接在下方輸入或貼上金鑰與 Google Apps Script 網址，按「儲存設定」即可生效；再按一次「⚙️ 設定」可回到原本畫面。</div>
       <div class="settings-grid">
         <div>
           <div class="muted" style="margin-bottom:6px;">Gemini API Key（選填）</div>
@@ -459,7 +478,7 @@
 
   <script>
   (function () {
-    const STORAGE_KEY = "stock_chase_platform_v370";
+    const STORAGE_KEY = "stock_chase_platform_v380";
     const COMPANY_NAMES = {
       "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
       "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -488,10 +507,12 @@
     let state = loadState();
     let liveSeries = [];
     let liveMeta = { source: "", shortName: "", institutional: null, error: "" };
+    let previousTab = "overview";
     let currentBias = "neutral";
     let currentShiftFactor = 0;
     let hoveredIndex = 0;
     let toastTimer = null;
+    let fetchSeq = 0;
 
     function showToast(msg, isWarn) {
       const bar = document.getElementById("toastBar");
@@ -501,15 +522,15 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () {
         bar.className = "toast-bar";
-      }, 3600);
+      }, 3200);
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem("stock_chase_platform_v370")
           || localStorage.getItem("stock_chase_platform_v360")
-          || localStorage.getItem("stock_chase_platform_v350")
-          || localStorage.getItem("stock_chase_platform_v340");
+          || localStorage.getItem("stock_chase_platform_v350");
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
         return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed, {
@@ -627,27 +648,77 @@
       dl.innerHTML = options.join("");
     }
 
-    async function fetchJsonWithCorsFallback(url) {
+    // 極速競速抓取：直連與多個代理並行競速，誰先回傳就先用，縮短等待時間
+    async function fetchJsonFast(url) {
       try {
-        const res = await fetch(url);
-        if (res.ok) return await res.json();
+        const directRes = await fetch(url);
+        if (directRes.ok) return await directRes.json();
       } catch (e) {}
-      try {
-        const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
-        const pRes = await fetch(proxyUrl);
-        if (pRes.ok) return await pRes.json();
-      } catch (e) {}
-      const corsProxy = "https://corsproxy.io/?" + encodeURIComponent(url);
-      const cRes = await fetch(corsProxy);
-      if (!cRes.ok) throw new Error("HTTP " + cRes.status);
-      return await cRes.json();
+
+      const proxies = [
+        "https://corsproxy.io/?" + encodeURIComponent(url),
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+      ];
+
+      return await new Promise(function (resolve, reject) {
+        let settled = false;
+        let failCount = 0;
+
+        proxies.forEach(function (pUrl) {
+          fetch(pUrl)
+            .then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.json();
+            })
+            .then(function (json) {
+              if (!settled) {
+                settled = true;
+                resolve(json);
+              }
+            })
+            .catch(function (err) {
+              failCount++;
+              if (!settled && failCount === proxies.length) {
+                settled = true;
+                reject(err);
+              }
+            });
+        });
+      });
+    }
+
+    function updateLiveQuoteStrip(price, pct, vol, timeStr) {
+      const pEl = document.getElementById("liveQuotePrice");
+      const cEl = document.getElementById("liveQuoteChange");
+      const vEl = document.getElementById("liveQuoteVol");
+      const tEl = document.getElementById("liveQuoteTime");
+      if (!pEl || !cEl || !vEl || !tEl) return;
+
+      if (price == null || isNaN(price)) {
+        pEl.textContent = "—";
+        cEl.textContent = "—";
+        vEl.textContent = "—";
+        tEl.textContent = "—";
+        return;
+      }
+
+      const numPct = Number(pct || 0);
+      const sign = numPct >= 0 ? ("+" + numPct.toFixed(2) + "%") : (numPct.toFixed(2) + "%");
+      const cls = numPct > 0 ? "val live-tick-val up" : (numPct < 0 ? "val live-tick-val down" : "val live-tick-val");
+
+      pEl.className = cls;
+      cEl.className = cls;
+      pEl.textContent = Number(price).toFixed(2);
+      cEl.textContent = sign;
+      vEl.textContent = formatVol(vol);
+      tEl.textContent = timeStr || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
     }
 
     async function fetchTaiwanInstitutional(code) {
       const cleanCode = String(code).toUpperCase().replace(/\.TW$|\.TWO$/, "");
       if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
 
-      for (let offset = 0; offset < 7; offset++) {
+      for (let offset = 0; offset < 6; offset++) {
         const d = new Date(Date.now() - offset * 86400000);
         const yyyy = d.getFullYear();
         const rocYear = yyyy - 1911;
@@ -658,7 +729,7 @@
 
         try {
           const url = "https://www.twse.com.tw/rwd/zh/fund/T86?date=" + twseDate + "&selectType=ALLBUT0999&response=json";
-          const data = await fetchJsonWithCorsFallback(url);
+          const data = await fetchJsonFast(url);
           if (data && data.stat === "OK" && Array.isArray(data.data)) {
             const row = data.data.find(function (r) { return String(r[0]).trim() === cleanCode; });
             if (row) {
@@ -677,7 +748,7 @@
 
         try {
           const tpexUrl = "https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d=" + tpexDate + "&s=0,asc";
-          const tData = await fetchJsonWithCorsFallback(tpexUrl);
+          const tData = await fetchJsonFast(tpexUrl);
           const rows = (tData && tData.aaData) || (tData && tData.tables && tData.tables[0] && tData.tables[0].data);
           if (Array.isArray(rows) && rows.length > 0) {
             const row = rows.find(function (r) { return String(r[0]).trim() === cleanCode; });
@@ -714,9 +785,10 @@
 
     async function fetchRealMarketData(code) {
       if (!code) return false;
+      const mySeq = ++fetchSeq;
       const upper = String(code).trim().toUpperCase();
       const range = state.chartRange || "1mo";
-      document.getElementById("marketStatusText").textContent = "抓取 " + upper + " 中...";
+      document.getElementById("marketStatusText").textContent = "極速抓取 " + upper + "...";
       document.getElementById("marketDot").className = "dot";
       liveMeta.error = "";
 
@@ -730,7 +802,7 @@
       for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
         try {
           const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=1d";
-          const json = await fetchJsonWithCorsFallback(url);
+          const json = await fetchJsonFast(url);
           const result = json && json.chart && json.chart.result && json.chart.result[0];
           if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
             chartJson = result;
@@ -739,6 +811,8 @@
           }
         } catch (e) {}
       }
+
+      if (mySeq !== fetchSeq) return false;
 
       if (!chartJson) {
         liveSeries = [];
@@ -801,31 +875,57 @@
         state.customNames[upper] = apiName;
       }
 
-      const instData = await fetchTaiwanInstitutional(upper);
-      const finnhubData = await fetchFinnhubQuote(upper);
-
-      if (instData && instData.name && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
-        state.customNames[upper] = instData.name;
-      }
-
-      if (finnhubData && liveSeries.length > 0) {
-        liveSeries[liveSeries.length - 1].price = Number(finnhubData.price);
-        if (typeof finnhubData.percent === "number") {
-          liveSeries[liveSeries.length - 1].pct = Number(finnhubData.percent.toFixed(2));
-        }
-      }
+      const lastPt = liveSeries[liveSeries.length - 1];
+      const instantPrice = (meta.regularMarketPrice != null) ? Number(meta.regularMarketPrice) : (lastPt ? lastPt.price : null);
+      const prevClose = (meta.chartPreviousClose != null) ? Number(meta.chartPreviousClose) : (liveSeries.length > 1 ? liveSeries[liveSeries.length - 2].price : instantPrice);
+      const instantPct = (instantPrice != null && prevClose) ? Number((((instantPrice - prevClose) / prevClose) * 100).toFixed(2)) : (lastPt ? lastPt.pct : 0);
+      const instantVol = lastPt ? lastPt.vol : 0;
 
       liveMeta = {
-        source: usedSymbol + (finnhubData ? "/Finnhub" : "") + (instData ? ("/" + instData.market) : ""),
-        shortName: apiName || (instData ? instData.name : ""),
-        institutional: instData,
+        source: usedSymbol,
+        shortName: apiName,
+        institutional: liveMeta.institutional || null,
         error: ""
       };
 
+      // 先立即更新 K 線與即時股價列，不讓三大法人查詢拖慢首屏顯示
       saveState();
       document.getElementById("marketStatusText").textContent = "已同步 " + liveMeta.source;
       document.getElementById("marketDot").className = "dot ok";
       renderAll();
+      updateLiveQuoteStrip(instantPrice, instantPct, instantVol);
+
+      // 背景並行補抓三大法人與 Finnhub 報價
+      Promise.all([
+        fetchTaiwanInstitutional(upper),
+        fetchFinnhubQuote(upper)
+      ]).then(function (results) {
+        if (mySeq !== fetchSeq) return;
+        const instData = results[0];
+        const finnhubData = results[1];
+
+        if (instData && instData.name && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
+          state.customNames[upper] = instData.name;
+        }
+        if (finnhubData && liveSeries.length > 0) {
+          liveSeries[liveSeries.length - 1].price = Number(finnhubData.price);
+          if (typeof finnhubData.percent === "number") {
+            liveSeries[liveSeries.length - 1].pct = Number(finnhubData.percent.toFixed(2));
+          }
+          updateLiveQuoteStrip(finnhubData.price, finnhubData.percent, instantVol);
+        }
+        liveMeta = {
+          source: usedSymbol + (finnhubData ? "/Finnhub" : "") + (instData ? ("/" + instData.market) : ""),
+          shortName: apiName || (instData ? instData.name : ""),
+          institutional: instData,
+          error: ""
+        };
+        saveState();
+        document.getElementById("marketStatusText").textContent = "已同步 " + liveMeta.source;
+        renderFlowsAndEvents();
+        document.getElementById("stripSource").textContent = liveMeta.source;
+      }).catch(function () {});
+
       return true;
     }
 
@@ -897,6 +997,7 @@
       }
     }
 
+    // 最快刷新：優先極速抓行情，雲端同步改為背景非阻塞執行
     async function refreshAndSync() {
       const btn = document.getElementById("syncRefreshBtn");
       const tInput = document.getElementById("tickerInput");
@@ -911,23 +1012,20 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "⏳ 更新中...";
+      btn.textContent = "⚡ 更新中...";
       try {
-        const msgs = [];
         if (state.activeTicker) {
           const ok = await fetchRealMarketData(state.activeTicker);
-          msgs.push(ok ? (formatTickerLabel(state.activeTicker) + " 行情已更新") : (state.activeTicker + " 行情抓取失敗"));
+          showToast(ok ? ("⚡ " + formatTickerLabel(state.activeTicker) + " 即時行情已刷新") : (state.activeTicker + " 行情抓取失敗"), !ok);
+        } else {
+          showToast("⚡ 已觸發更新");
         }
         if (state.gasUrl) {
-          const synced = await syncToGasCloud(true);
-          if (synced) msgs.push("已同步至雲端");
-        } else {
-          msgs.push("雲端網址未設定（已存本機）");
+          syncToGasCloud(true);
         }
-        showToast("✅ " + msgs.join(" · "));
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔄 重抓＋同步";
+        btn.textContent = "⚡ 極速重抓";
       }
     }
 
@@ -963,14 +1061,23 @@
       }
     }
 
-    function jumpToSettingsTab() {
+    // 點「⚙️ 設定」進入設定分頁；若已在設定分頁，再按一次「⚙️ 設定」即回到原本畫面
+    function toggleSettingsTab() {
+      const cloudPanel = document.getElementById("panel-cloud");
+      const isCurrentlyCloud = cloudPanel && cloudPanel.style.display !== "none";
+      if (isCurrentlyCloud) {
+        const targetBack = (previousTab && previousTab !== "cloud") ? previousTab : "overview";
+        switchTab(targetBack);
+        showToast("↩️ 已返回原本畫面");
+        return;
+      }
       switchTab("cloud");
       const input = document.getElementById("apiKeyInput");
       if (input) {
         input.scrollIntoView({ behavior: "smooth", block: "center" });
         setTimeout(function () { input.focus(); }, 150);
       }
-      showToast("⚙️ 已切換至「雲端與金鑰設定」");
+      showToast("⚙️ 已開啟設定（再按一次「⚙️ 設定」可返回）");
     }
 
     function saveCloudAndKeys() {
@@ -989,6 +1096,14 @@
     }
 
     function switchTab(tabName) {
+      const activeBtn = document.querySelector(".tab-item.active");
+      const currentActiveName = activeBtn ? activeBtn.getAttribute("data-tab") : "overview";
+      if (tabName !== "cloud" && currentActiveName !== "cloud") {
+        previousTab = currentActiveName;
+      } else if (tabName === "cloud" && currentActiveName !== "cloud") {
+        previousTab = currentActiveName;
+      }
+
       document.querySelectorAll(".tab-item").forEach(function (btn) {
         btn.className = "tab-item" + (btn.getAttribute("data-tab") === tabName ? " active" : "");
       });
@@ -1153,7 +1268,8 @@
         "請嚴格以 JSON 格式回覆（不要加 ```json）：",
         '{"bias":"bullish|bearish|neutral","shiftFactor":0,"priceStructure":"盤面價量結構判讀","chipFlow":"籌碼與法人動向判讀","w1Summary":"未來一週(1W)觀察","m1Summary":"未來一月(1M)觀察","q1Summary":"未來一季(1Q)觀察","riskCondition":"關鍵風險與失效條件"}',
         JSON.stringify(payload)
-      ].join("\n");
+      ].join("
+");
 
       const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(state.apiKey);
       const res = await fetch(endpoint, {
@@ -1557,9 +1673,8 @@
       drawCharts(currentBias);
     }
 
-    // 綁定所有按鈕與事件（不依賴 inline onclick，避免字串跳脫問題）
     document.getElementById("syncRefreshBtn").addEventListener("click", refreshAndSync);
-    document.getElementById("openSettingsBtn").addEventListener("click", jumpToSettingsTab);
+    document.getElementById("openSettingsBtn").addEventListener("click", toggleSettingsTab);
     document.getElementById("analyzeBtn").addEventListener("click", addAndAnalyzeTicker);
     document.getElementById("aiDiagBtn").addEventListener("click", runAiDiagnosis);
     document.getElementById("addIdeaBtn").addEventListener("click", addResearchIdea);
