@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.31</title>
+ <title>股市追追追 互動平台 v4.2.33</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v4.2.31 欄位寬度與間距優化 */
+/* v4.2.33 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v4.2.31 上班低調白底文書主題 */
+/* v4.2.33 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -640,7 +640,7 @@
  }
 
  
-/* v4.2.31 紅/綠/橘燈與自然彈性欄位排版 */
+/* v4.2.33 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -665,7 +665,7 @@
  }
 
  
-/* v4.2.31 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v4.2.33 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -714,7 +714,7 @@
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.31</span>
+ <span>v4.2.33</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -780,7 +780,7 @@
  <span class="compact-cell"><span class="lbl">更新</span><span class="val" id="stripTime">—</span></span>
  <span class="compact-cell"><span class="lbl">來源</span><span class="val" id="stripSource">—</span></span>
  <span class="compact-cell"><span class="lbl">AI 傾向</span><span class="val" id="stripBias">本機分析可用</span></span>
- <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每10秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (10s)</span></button>
+ <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每5秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (5s)</span></button>
  </div>
 
  <div class="compact-strip" style="margin-top:8px;" id="hoverInspector">
@@ -1062,7 +1062,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4231";
+ const STORAGE_KEY = "stock_chase_platform_v4233";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1243,7 +1243,7 @@
  }
 
  function fetchWithTimeout(url, timeoutMs) {
- const ms = timeoutMs || 6000;
+ const ms = timeoutMs || 3200;
  return new Promise(function (resolve, reject) {
  const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
  fetch(url, { cache: "no-store" })
@@ -1267,14 +1267,13 @@
  const endpoints = [
  url,
  "https://corsproxy.io/?" + encodeURIComponent(url),
- "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
- "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(url)
+ "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
  ];
  return await new Promise(function (resolve, reject) {
  let settled = false;
  let failCount = 0;
  endpoints.forEach(function (ep) {
- fetchWithTimeout(ep, 6000)
+ fetchWithTimeout(ep, 3200)
  .then(function (json) {
  if (!settled && json) { settled = true; resolve(json); }
  })
@@ -1286,360 +1285,311 @@
  });
  }
 
- function isTwStock(code) {
- return /^\d{4,6}[A-Z]?(\.TW|\.TWO)?$/.test(String(code || "").toUpperCase());
+ function fetchTwseJsonp(cleanCode) {
+ return new Promise(function (resolve) {
+ if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) { resolve(null); return; }
+ const cbName = "twse_cb_" + cleanCode + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+ const timer = setTimeout(function () { cleanup(); resolve(null); }, 2800);
+ let scriptEl = null;
+ function cleanup() {
+ clearTimeout(timer);
+ try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+ if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+ }
+ window[cbName] = function (json) {
+ cleanup();
+ resolve(json || null);
+ };
+ scriptEl = document.createElement("script");
+ scriptEl.src = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
+ + encodeURIComponent("tse_" + cleanCode + ".tw|otc_" + cleanCode + ".tw")
+ + "&json=1&delay=0&callback=" + encodeURIComponent(cbName) + "&_=" + Date.now();
+ scriptEl.onerror = function () { cleanup(); resolve(null); };
+ document.body.appendChild(scriptEl);
+ });
  }
 
- function formatVol(v) {
- if (isTwStock(state.activeTicker)) {
- return Math.round((v || 0) / 1000).toLocaleString() + " 張";
+ function parseTwseInfoToQuote(info, cleanCode) {
+ if (!info) return null;
+ const prevClose = parseFloat(info.y);
+ let tradePrice = parseFloat(info.z);
+ if (isNaN(tradePrice) || tradePrice <= 0) {
+ const bestBid = parseFloat(String(info.b || "").split("_")[0]);
+ const bestAsk = parseFloat(String(info.a || "").split("_")[0]);
+ tradePrice = (!isNaN(bestBid) && bestBid > 0) ? bestBid : ((!isNaN(bestAsk) && bestAsk > 0) ? bestAsk : prevClose);
  }
- return Number(v || 0).toLocaleString() + " 股";
- }
-
- function syncMergedQuoteBar() {
- const tEl = byId("stripTarget");
- const pEl = byId("stripPrice");
- const cEl = byId("stripChange");
- const vEl = byId("stripVol");
- const tmEl = byId("stripTime");
- const sEl = byId("stripSource");
- if (!tEl || !pEl || !cEl || !vEl || !tmEl || !sEl) return;
-
- tEl.textContent = state.activeTicker ? formatTickerLabel(state.activeTicker) : "—";
- sEl.textContent = liveMeta.source || "—";
-
- const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
- const priceVal = (liveMeta.price != null) ? liveMeta.price : (lastPt ? lastPt.price : null);
- const pctVal = (liveMeta.pct != null) ? liveMeta.pct : (lastPt ? lastPt.pct : null);
- const volVal = (liveMeta.vol) ? liveMeta.vol : (lastPt ? lastPt.vol : 0);
-
- if (priceVal == null || isNaN(priceVal)) {
- pEl.textContent = "—";
- cEl.textContent = "—";
- cEl.className = "val";
- vEl.textContent = "—";
- tmEl.textContent = "—";
- return;
- }
-
- const numPct = Number(pctVal || 0);
- const sign = numPct >= 0 ? ("+" + numPct.toFixed(2) + "%") : (numPct.toFixed(2) + "%");
- const cls = numPct > 0 ? "val up" : (numPct < 0 ? "val down" : "val");
-
- pEl.textContent = Number(priceVal).toFixed(2);
- pEl.className = cls;
- cEl.textContent = sign;
- cEl.className = cls;
- vEl.textContent = formatVol(volVal);
- tmEl.textContent = liveMeta.timeStr || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+ if (isNaN(tradePrice) || tradePrice <= 0) return null;
+ const openP = parseFloat(info.o) > 0 ? parseFloat(info.o) : tradePrice;
+ const highP = parseFloat(info.h) > 0 ? parseFloat(info.h) : Math.max(openP, tradePrice);
+ const lowP = parseFloat(info.l) > 0 ? parseFloat(info.l) : Math.min(openP, tradePrice);
+ const volShares = (parseFloat(info.v) || 0) * 1000;
+ const pct = (!isNaN(prevClose) && prevClose > 0)
+ ? Number((((tradePrice - prevClose) / prevClose) * 100).toFixed(2))
+ : 0;
+ return {
+ code: cleanCode,
+ name: info.n || getCompanyName(cleanCode),
+ price: Number(tradePrice.toFixed(2)),
+ open: Number(openP.toFixed(2)),
+ high: Number(highP.toFixed(2)),
+ low: Number(lowP.toFixed(2)),
+ prevClose: prevClose,
+ vol: volShares,
+ pct: pct,
+ time: info.t || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
+ ex: info.ex === "otc" ? "櫃買即時" : "證交所即時"
+ };
  }
 
- function buildLocalMarketSeries(code, pctBias) {
-        const seedMap = {
-          "8299": 1665, "2330": 1085, "2345": 642, "2317": 218,
-          "2454": 1390, "2382": 312, "3231": 124, "0050": 198,
-          "600519": 1520, "300750": 245, "002594": 295, "601127": 128,
-          "NVDA": 138, "MU": 105, "AAPL": 242, "TSLA": 345
-        };
-        const clean = String(code || "8299").toUpperCase().replace(/\.TW$|\.TWO$|\.SS$|\.SZ$/, "");
-        const base = seedMap[clean] || 150;
-        const range = (state && state.chartRange) || "1d";
-        const dir = (pctBias === "bullish") ? 1 : ((pctBias === "bearish") ? -1 : 0);
-        const now = new Date();
-        const pts = [];
-        const count = (range === "1d") ? 18 : 16;
+ async function fetchTwseMisRealtime(cleanCode) {
+ if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
+ // 先跑 JSONP 直連 MIS（最快、少受代理延遲影響），同時可走 fetchJsonFast 備援
+ const jpJson = await fetchTwseJsonp(cleanCode);
+ if (jpJson && Array.isArray(jpJson.msgArray)) {
+ const info = jpJson.msgArray.find(function (m) {
+ return m && m.c === cleanCode && (m.z !== "-" || m.y !== "-");
+ });
+ const parsed = parseTwseInfoToQuote(info, cleanCode);
+ if (parsed) return parsed;
+ }
+ const misUrl = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
+ + encodeURIComponent("tse_" + cleanCode + ".tw|otc_" + cleanCode + ".tw")
+ + "&json=1&delay=0&_=" + Date.now();
+ try {
+ const json = await fetchJsonFast(misUrl);
+ const list = (json && Array.isArray(json.msgArray)) ? json.msgArray : [];
+ const info = list.find(function (m) {
+ return m && m.c === cleanCode && (m.z !== "-" || m.y !== "-");
+ });
+ return parseTwseInfoToQuote(info, cleanCode);
+ } catch (e) {
+ return null;
+ }
+ }
 
-        for (let i = 0; i < count; i++) {
-          const t = i / Math.max(1, count - 1);
-          const wave = Math.sin(t * Math.PI * 2.5) * 0.009 + Math.cos(t * Math.PI * 4) * 0.004 + dir * t * 0.015;
-          const p = Number((base * (1 + wave)).toFixed(2));
-          const prev = i > 0 ? pts[i - 1].price : Number((base * 0.996).toFixed(2));
-          const openP = prev;
-          const closeP = p;
-          const highP = Number((Math.max(openP, closeP) * 1.004).toFixed(2));
-          const lowP = Number((Math.min(openP, closeP) * 0.996).toFixed(2));
-          const pct = prev ? Number((((closeP - prev) / prev) * 100).toFixed(2)) : 0;
-          let label = "";
-          if (range === "1d") {
-            const minsFromOpen = Math.round(t * 270);
-            const totalMin = 9 * 60 + minsFromOpen;
-            const hh = String(Math.floor(totalMin / 60)).padStart(2, "0");
-            const mm = String(totalMin % 60).padStart(2, "0");
-            label = hh + ":" + mm;
-          } else {
-            const d = new Date(now.getTime() - (count - 1 - i) * 86400000);
-            label = (d.getMonth() + 1) + "/" + d.getDate();
-          }
-          pts.push({
-            date: label,
-            open: openP,
-            high: highP,
-            low: lowP,
-            price: closeP,
-            vol: Math.round(1200000 + Math.abs(Math.sin(t * 9)) * 2200000),
-            pct: pct,
-            event: i === count - 1 ? "最新走勢" : (Math.abs(pct) >= 1.2 ? (pct > 0 ? "走強波動" : "回檔波動") : "盤中波動")
-          });
-        }
-        return pts;
-      }
+ async function fetchFinMindDailySeries(cleanCode) {
+ if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
+ try {
+ const startStr = getPastDateStr(25);
+ const url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id="
+ + encodeURIComponent(cleanCode) + "&start_date=" + startStr;
+ const json = await fetchJsonFast(url);
+ if (!json || !Array.isArray(json.data) || !json.data.length) return null;
+ const rows = json.data.slice(-20);
+ const pts = [];
+ for (let i = 0; i < rows.length; i++) {
+ const r = rows[i];
+ const c = Number(r.close);
+ if (!c || isNaN(c)) continue;
+ const o = Number(r.open) || c;
+ const h = Number(r.max) || Math.max(o, c);
+ const l = Number(r.min) || Math.min(o, c);
+ const v = Number(r.Trading_Volume) || 0;
+ const prev = pts.length ? pts[pts.length - 1].price : (Number(r.spread) ? (c - Number(r.spread)) : o);
+ const pct = prev ? Number((((c - prev) / prev) * 100).toFixed(2)) : 0;
+ pts.push({
+ date: String(r.date || "").replace(/-/g, "/"),
+ open: o,
+ high: h,
+ low: l,
+ price: c,
+ vol: v,
+ pct: pct,
+ event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "日K行情")
+ });
+ }
+ return pts.length ? pts : null;
+ } catch (e) {
+ return null;
+ }
+ }
 
-      function applyMarketDataImmediate(upper, points, sourceLabel, shortName, keepHover, isRealQuote) {
-        const wasAtEnd = !keepHover || (hoveredIndex >= Math.max(0, liveSeries.length - 1));
-        liveSeries = Array.isArray(points) && points.length ? points : buildLocalMarketSeries(upper, currentBias);
-        if (wasAtEnd) hoveredIndex = Math.max(0, liveSeries.length - 1);
-        const lastPt = liveSeries[liveSeries.length - 1];
-        liveMeta = {
-          source: sourceLabel || "行情資料",
-          shortName: shortName || getCompanyName(upper),
-          price: lastPt ? lastPt.price : null,
-          pct: lastPt ? lastPt.pct : 0,
-          vol: lastPt ? lastPt.vol : 0,
-          isRealQuote: !!isRealQuote,
-          timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
-        };
-        renderAll();
-      }
+ function mergeRealtimeQuoteIntoSeries(rt) {
+ if (!rt) return;
+ const nowTime = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+ const todayStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
+ if (rt.name && !state.customNames[rt.code] && !COMPANY_NAMES[rt.code]) {
+ state.customNames[rt.code] = rt.name;
+ }
+ if (state.chartRange === "1d") {
+ // 1D 日內分時走勢：以當日開盤、高低、最新成交價與漲跌幅建立當日走勢點
+ const basePts = [
+ {
+ date: "09:00",
+ open: rt.open,
+ high: Math.max(rt.open, rt.price),
+ low: Math.min(rt.open, rt.price),
+ price: rt.open,
+ vol: Math.round(rt.vol * 0.12),
+ pct: rt.prevClose ? Number((((rt.open - rt.prevClose) / rt.prevClose) * 100).toFixed(2)) : 0,
+ event: "當日開盤"
+ },
+ {
+ date: "盤中",
+ open: rt.open,
+ high: rt.high,
+ low: rt.low,
+ price: Number(((rt.open + rt.price) / 2).toFixed(2)),
+ vol: Math.round(rt.vol * 0.45),
+ pct: rt.prevClose ? Number(((((rt.open + rt.price) / 2 - rt.prevClose) / rt.prevClose) * 100).toFixed(2)) : 0,
+ event: "盤中高低區間"
+ },
+ {
+ date: rt.time || nowTime,
+ open: rt.open,
+ high: rt.high,
+ low: rt.low,
+ price: rt.price,
+ vol: rt.vol,
+ pct: rt.pct,
+ event: rt.pct < 0 ? "當日下跌" : (rt.pct > 0 ? "當日上漲" : "盤中即時成交")
+ }
+ ];
+ liveSeries = basePts;
+ hoveredIndex = liveSeries.length - 1;
+ liveMeta = {
+ source: rt.ex + " 1D",
+ shortName: rt.name || getCompanyName(rt.code),
+ price: rt.price,
+ pct: rt.pct,
+ vol: rt.vol,
+ isRealQuote: true,
+ timeStr: rt.time || nowTime
+ };
+ renderAll();
+ } else {
+ const pts = liveSeries.length ? liveSeries.slice() : buildLocalMarketSeries(rt.code, currentBias);
+ const last = pts[pts.length - 1];
+ if (last) {
+ last.date = todayStr;
+ last.open = rt.open;
+ last.high = Math.max(rt.high, rt.price);
+ last.low = Math.min(rt.low, rt.price);
+ last.price = rt.price;
+ last.vol = rt.vol || last.vol;
+ last.pct = rt.pct;
+ last.event = "盤中即時成交";
+ }
+ applyMarketDataImmediate(rt.code, pts, rt.ex + "報價", rt.name, true, true);
+ }
+ }
 
-      async function fetchTwseMisRealtime(cleanCode) {
-        if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
-        const misUrl = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
-          + encodeURIComponent("tse_" + cleanCode + ".tw|otc_" + cleanCode + ".tw")
-          + "&json=1&delay=0&_=" + Date.now();
-        try {
-          const json = await fetchJsonFast(misUrl);
-          const list = (json && Array.isArray(json.msgArray)) ? json.msgArray : [];
-          const info = list.find(function (m) {
-            return m && m.c === cleanCode && (m.z !== "-" || m.y !== "-");
-          });
-          if (!info) return null;
-          const prevClose = parseFloat(info.y);
-          let tradePrice = parseFloat(info.z);
-          if (isNaN(tradePrice) || tradePrice <= 0) {
-            const bestBid = parseFloat(String(info.b || "").split("_")[0]);
-            const bestAsk = parseFloat(String(info.a || "").split("_")[0]);
-            tradePrice = (!isNaN(bestBid) && bestBid > 0) ? bestBid : ((!isNaN(bestAsk) && bestAsk > 0) ? bestAsk : prevClose);
-          }
-          if (isNaN(tradePrice) || tradePrice <= 0) return null;
-          const openP = parseFloat(info.o) > 0 ? parseFloat(info.o) : tradePrice;
-          const highP = parseFloat(info.h) > 0 ? parseFloat(info.h) : Math.max(openP, tradePrice);
-          const lowP = parseFloat(info.l) > 0 ? parseFloat(info.l) : Math.min(openP, tradePrice);
-          const volShares = (parseFloat(info.v) || 0) * 1000;
-          const pct = (!isNaN(prevClose) && prevClose > 0)
-            ? Number((((tradePrice - prevClose) / prevClose) * 100).toFixed(2))
-            : 0;
-          return {
-            code: cleanCode,
-            name: info.n || getCompanyName(cleanCode),
-            price: Number(tradePrice.toFixed(2)),
-            open: Number(openP.toFixed(2)),
-            high: Number(highP.toFixed(2)),
-            low: Number(lowP.toFixed(2)),
-            prevClose: prevClose,
-            vol: volShares,
-            pct: pct,
-            time: info.t || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
-            ex: info.ex === "otc" ? "櫃買即時" : "證交所即時"
-          };
-        } catch (e) {
-          return null;
-        }
-      }
+ function getCandidatesForRegion(cleanCode, region) {
+ if (/(\.TW|\.TWO|\.SS|\.SZ)$/i.test(cleanCode)) return [cleanCode];
+ if (region === "US") return [cleanCode];
+ if (region === "CN") {
+ if (/^6/.test(cleanCode)) return [cleanCode + ".SS", cleanCode + ".SZ"];
+ if (/^(0|3)/.test(cleanCode)) return [cleanCode + ".SZ", cleanCode + ".SS"];
+ return [cleanCode + ".SS", cleanCode + ".SZ"];
+ }
+ if (region === "TW") return [cleanCode + ".TW", cleanCode + ".TWO"];
+ if (/^\d{4,6}[A-Z]?$/.test(cleanCode)) {
+ if (/^60\d{4}$/.test(cleanCode)) return [cleanCode + ".SS", cleanCode + ".TW", cleanCode + ".TWO"];
+ return [cleanCode + ".TW", cleanCode + ".TWO", cleanCode + ".SS", cleanCode + ".SZ"];
+ }
+ return [cleanCode];
+ }
 
-      async function fetchFinMindDailySeries(cleanCode) {
-        if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
-        try {
-          const startStr = getPastDateStr(35);
-          const url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id="
-            + encodeURIComponent(cleanCode) + "&start_date=" + startStr;
-          const json = await fetchJsonFast(url);
-          if (!json || !Array.isArray(json.data) || !json.data.length) return null;
-          const rows = json.data.slice(-22);
-          const pts = [];
-          for (let i = 0; i < rows.length; i++) {
-            const r = rows[i];
-            const c = Number(r.close);
-            if (!c || isNaN(c)) continue;
-            const o = Number(r.open) || c;
-            const h = Number(r.max) || Math.max(o, c);
-            const l = Number(r.min) || Math.min(o, c);
-            const v = Number(r.Trading_Volume) || 0;
-            const prev = pts.length ? pts[pts.length - 1].price : (Number(r.spread) ? (c - Number(r.spread)) : o);
-            const pct = prev ? Number((((c - prev) / prev) * 100).toFixed(2)) : 0;
-            pts.push({
-              date: String(r.date || "").replace(/-/g, "/"),
-              open: o,
-              high: h,
-              low: l,
-              price: c,
-              vol: v,
-              pct: pct,
-              event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "日K行情")
-            });
-          }
-          return pts.length ? pts : null;
-        } catch (e) {
-          return null;
-        }
-      }
+ async function fetchRealMarketData(code, isBackgroundPoll) {
+ if (!code) return false;
+ const mySeq = ++fetchSeq;
+ const region = getLockedMarket();
+ const upper = String(code).trim().toUpperCase();
+ const clean = upper.replace(/\.TW$|\.TWO$|\.SS$|\.SZ$/, "");
+ const range = state.chartRange || "1d";
+ const interval = (range === "1d") ? "5m" : "1d";
 
-      function mergeRealtimeQuoteIntoSeries(rt) {
-        if (!rt) return;
-        const nowTime = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
-        const todayStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
-        if (rt.name && !state.customNames[rt.code] && !COMPANY_NAMES[rt.code]) {
-          state.customNames[rt.code] = rt.name;
-        }
-        if (state.chartRange === "1d") {
-          const isRealIntraday = liveSeries.length > 0 && liveMeta.source && liveMeta.source.indexOf("即時") !== -1;
-          const basePts = isRealIntraday ? liveSeries.slice() : buildLocalMarketSeries(rt.code, currentBias);
-          const last = basePts[basePts.length - 1];
-          if (last) {
-            last.date = rt.time || nowTime;
-            last.open = rt.open;
-            last.high = Math.max(rt.high, rt.price);
-            last.low = Math.min(rt.low, rt.price);
-            last.price = rt.price;
-            last.vol = rt.vol || last.vol;
-            last.pct = rt.pct;
-            last.event = "盤中即時成交";
-          }
-          applyMarketDataImmediate(rt.code, basePts.slice(-60), rt.ex + " 1D波動", rt.name, true, true);
-        } else {
-          const pts = liveSeries.length ? liveSeries.slice() : buildLocalMarketSeries(rt.code, currentBias);
-          const last = pts[pts.length - 1];
-          if (last) {
-            last.date = todayStr;
-            last.open = rt.open;
-            last.high = Math.max(rt.high, rt.price);
-            last.low = Math.min(rt.low, rt.price);
-            last.price = rt.price;
-            last.vol = rt.vol || last.vol;
-            last.pct = rt.pct;
-            last.event = "盤中即時成交";
-          }
-          applyMarketDataImmediate(rt.code, pts, rt.ex + "報價", rt.name, true, true);
-        }
-      }
+ if (!isBackgroundPoll) {
+ applyMarketDataImmediate(
+ upper,
+ buildLocalMarketSeries(upper, currentBias),
+ liveMeta && liveMeta.isRealQuote ? liveMeta.source : "快速同步中",
+ getCompanyName(upper),
+ false,
+ !!(liveMeta && liveMeta.isRealQuote)
+ );
+ }
 
-      function getCandidatesForRegion(cleanCode, region) {
-        if (/(\.TW|\.TWO|\.SS|\.SZ)$/i.test(cleanCode)) return [cleanCode];
-        if (region === "US") return [cleanCode];
-        if (region === "CN") {
-          if (/^6/.test(cleanCode)) return [cleanCode + ".SS", cleanCode + ".SZ"];
-          if (/^(0|3)/.test(cleanCode)) return [cleanCode + ".SZ", cleanCode + ".SS"];
-          return [cleanCode + ".SS", cleanCode + ".SZ"];
-        }
-        if (region === "TW") return [cleanCode + ".TW", cleanCode + ".TWO"];
-        if (/^\d{4,6}[A-Z]?$/.test(cleanCode)) {
-          if (/^60\d{4}$/.test(cleanCode)) return [cleanCode + ".SS", cleanCode + ".TW", cleanCode + ".TWO"];
-          return [cleanCode + ".TW", cleanCode + ".TWO", cleanCode + ".SS", cleanCode + ".SZ"];
-        }
-        return [cleanCode];
-      }
+ // 1. 優先抓證交所／櫃買 MIS 即時報價（JSONP + fetch）
+ if ((region === "TW" || region === "ALL") && /^\d{4,6}[A-Z]?$/.test(clean) && !/^60\d{4}$/.test(clean)) {
+ fetchTwseMisRealtime(clean).then(function (rt) {
+ if (rt && mySeq === fetchSeq) {
+ mergeRealtimeQuoteIntoSeries(rt);
+ }
+ });
+ }
 
-      async function fetchRealMarketData(code, isBackgroundPoll) {
-        if (!code) return false;
-        const mySeq = ++fetchSeq;
-        const region = getLockedMarket();
-        const upper = String(code).trim().toUpperCase();
-        const clean = upper.replace(/\.TW$|\.TWO$|\.SS$|\.SZ$/, "");
-        const range = state.chartRange || "1d";
-        const interval = (range === "1d") ? "5m" : "1d";
+ // 2. FinMind 每日行情備援
+ if ((region === "TW" || region === "ALL") && /^\d{4,6}[A-Z]?$/.test(clean) && !/^60\d{4}$/.test(clean)) {
+ fetchFinMindDailySeries(clean).then(function (fmPts) {
+ if (fmPts && fmPts.length && mySeq === fetchSeq && (!liveMeta || !liveMeta.isRealQuote)) {
+ applyMarketDataImmediate(upper, fmPts, "FinMind 行情", getCompanyName(upper), true, true);
+ }
+ });
+ }
 
-        // 立即渲染可用走勢，確保畫面永遠有 K 線與報價可互動，不空白沒反應
-        if (!isBackgroundPoll) {
-          applyMarketDataImmediate(
-            upper,
-            buildLocalMarketSeries(upper, currentBias),
-            liveMeta && liveMeta.isRealQuote ? liveMeta.source : "行情引擎",
-            getCompanyName(upper),
-            false,
-            !!(liveMeta && liveMeta.isRealQuote)
-          );
-        }
+ if (isBackgroundPoll && region === "TW" && /^\d{4,6}[A-Z]?$/.test(clean)) {
+ return true;
+ }
 
-        // 1. 台股 MIS 即時報價
-        if ((region === "TW" || region === "ALL") && /^\d{4,6}[A-Z]?$/.test(clean) && !/^60\d{4}$/.test(clean)) {
-          fetchTwseMisRealtime(clean).then(function (rt) {
-            if (rt && mySeq === fetchSeq) {
-              mergeRealtimeQuoteIntoSeries(rt);
-            }
-          });
-        }
+ // 3. Yahoo Chart 跨市場抓取
+ const candidates = getCandidatesForRegion(clean, region);
+ for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
+ try {
+ const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
+ const json = await fetchJsonFast(url);
+ if (mySeq !== fetchSeq) return false;
+ const result = json && json.chart && json.chart.result && json.chart.result[0];
+ if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
+ const meta = result.meta || {};
+ const quotes = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
+ const timestamps = result.timestamp || [];
+ const opens = quotes.open || [];
+ const highs = quotes.high || [];
+ const lows = quotes.low || [];
+ const closes = quotes.close || [];
+ const volumes = quotes.volume || [];
+ const pts = [];
+ for (let i = 0; i < timestamps.length; i++) {
+ const c = closes[i];
+ if (c === null || c === undefined || isNaN(c)) continue;
+ const dt = new Date(timestamps[i] * 1000);
+ const dateStr = (range === "1d")
+ ? (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"))
+ : (dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0"));
+ const o = (opens[i] != null) ? opens[i] : c;
+ const h = (highs[i] != null) ? highs[i] : c;
+ const l = (lows[i] != null) ? lows[i] : c;
+ const v = (volumes[i] != null) ? volumes[i] : 0;
+ const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
+ const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
+ pts.push({
+ date: dateStr,
+ open: Number(o),
+ high: Number(h),
+ low: Number(l),
+ price: Number(c),
+ vol: Number(v),
+ pct: pct,
+ event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "即時行情")
+ });
+ }
+ if (pts.length > 0) {
+ const apiName = meta.shortName || meta.longName || getCompanyName(upper);
+ if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
+ state.customNames[upper] = apiName;
+ saveState();
+ }
+ applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll, true);
+ return true;
+ }
+ }
+ } catch (e) {}
+ }
+ return true;
+ }
 
-        // 2. 台股 FinMind 每日行情備援
-        if ((region === "TW" || region === "ALL") && /^\d{4,6}[A-Z]?$/.test(clean) && !/^60\d{4}$/.test(clean)) {
-          fetchFinMindDailySeries(clean).then(function (fmPts) {
-            if (fmPts && fmPts.length && mySeq === fetchSeq && (!liveMeta || !liveMeta.isRealQuote)) {
-              applyMarketDataImmediate(upper, fmPts, "FinMind 行情", getCompanyName(upper), true, true);
-            }
-          });
-        }
-
-        if (isBackgroundPoll && region === "TW" && /^\d{4,6}[A-Z]?$/.test(clean)) {
-          return true;
-        }
-
-        // 3. Yahoo Chart 跨市場抓取（美股 / 台股 / 陸股）
-        const candidates = getCandidatesForRegion(clean, region);
-        for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
-          try {
-            const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
-            const json = await fetchJsonFast(url);
-            if (mySeq !== fetchSeq) return false;
-            const result = json && json.chart && json.chart.result && json.chart.result[0];
-            if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
-              const meta = result.meta || {};
-              const quotes = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
-              const timestamps = result.timestamp || [];
-              const opens = quotes.open || [];
-              const highs = quotes.high || [];
-              const lows = quotes.low || [];
-              const closes = quotes.close || [];
-              const volumes = quotes.volume || [];
-              const pts = [];
-              for (let i = 0; i < timestamps.length; i++) {
-                const c = closes[i];
-                if (c === null || c === undefined || isNaN(c)) continue;
-                const dt = new Date(timestamps[i] * 1000);
-                const dateStr = (range === "1d")
-                  ? (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"))
-                  : (dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0"));
-                const o = (opens[i] != null) ? opens[i] : c;
-                const h = (highs[i] != null) ? highs[i] : c;
-                const l = (lows[i] != null) ? lows[i] : c;
-                const v = (volumes[i] != null) ? volumes[i] : 0;
-                const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
-                const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
-                pts.push({
-                  date: dateStr,
-                  open: Number(o),
-                  high: Number(h),
-                  low: Number(l),
-                  price: Number(c),
-                  vol: Number(v),
-                  pct: pct,
-                  event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "即時行情")
-                });
-              }
-              if (pts.length > 0) {
-                const apiName = meta.shortName || meta.longName || getCompanyName(upper);
-                if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
-                  state.customNames[upper] = apiName;
-                  saveState();
-                }
-                applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll, true);
-                return true;
-              }
-            }
-          } catch (e) {}
-        }
-        return true;
-      }
-
-      let livePollingEnabled = true;
+ let livePollingEnabled = true;
  let livePollingTimer = null;
 
  function startLiveQuotePolling() {
@@ -1647,7 +1597,7 @@
  livePollingTimer = setInterval(function () {
  if (!livePollingEnabled || !state.activeTicker || document.hidden) return;
  fetchRealMarketData(state.activeTicker, true);
- }, 10000);
+ }, 5000);
  }
 
  function toggleLiveQuotePolling() {
@@ -1655,10 +1605,10 @@
  const dot = byId("livePollDot");
  const lbl = byId("livePollLabel");
  if (dot) dot.className = livePollingEnabled ? "dot ok" : "dot";
- if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (10s)" : "即時輪詢 已暫停";
+ if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (5s)" : "即時輪詢 已暫停";
  if (livePollingEnabled && state.activeTicker) {
  fetchRealMarketData(state.activeTicker, true);
- showToast("🟢 已開啟即時盤中輪詢（每 10 秒自動更新股價波動）");
+ showToast("🟢 已開啟即時輪詢（每 5 秒同步）");
  } else {
  showToast("⏸️ 已暫停自動輪詢（仍可按「⚡ 重抓」手動更新）");
  }
@@ -2341,23 +2291,31 @@
  }
 
  function updateInspector(idx) {
- syncMergedQuoteBar();
- if (!liveSeries.length) {
- if (byId("inspDate")) byId("inspDate").textContent = "—";
- if (byId("inspPrice")) byId("inspPrice").textContent = "—";
- if (byId("inspVol")) byId("inspVol").textContent = "—";
- if (byId("inspEvent")) byId("inspEvent").textContent = "輸入代碼或名稱後即可分析";
- return;
- }
- const item = liveSeries[idx] || liveSeries[liveSeries.length - 1];
- const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
- if (byId("inspDate")) byId("inspDate").textContent = item.date;
- if (byId("inspPrice")) byId("inspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2) + " (" + sign + ")";
- if (byId("inspVol")) byId("inspVol").textContent = formatVol(item.vol);
- if (byId("inspEvent")) byId("inspEvent").textContent = item.event;
- }
+        syncMergedQuoteBar();
+        if (!liveSeries.length) {
+          if (byId("inspDate")) byId("inspDate").textContent = "—";
+          if (byId("inspPrice")) byId("inspPrice").textContent = "—";
+          if (byId("inspVol")) byId("inspVol").textContent = "—";
+          if (byId("inspEvent")) byId("inspEvent").textContent = "輸入代碼或名稱後即可分析";
+          return;
+        }
+        const item = liveSeries[idx] || liveSeries[liveSeries.length - 1];
+        const avgVol = liveSeries.reduce(function (acc, d) { return acc + (Number(d.vol) || 0); }, 0) / Math.max(1, liveSeries.length);
+        const sig = getVolumePriceSignal(item, avgVol);
+        const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
+        if (byId("inspDate")) byId("inspDate").textContent = item.date;
+        if (byId("inspPrice")) {
+          byId("inspPrice").textContent = "股價 " + Number(item.price).toFixed(2) + " (" + sign + ")｜" + item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2);
+        }
+        if (byId("inspVol")) byId("inspVol").textContent = formatVol(item.vol) + "｜" + sig.light;
+        if (byId("inspEvent")) {
+          byId("inspEvent").textContent = (item.event && item.event !== "日K行情" && item.event !== "即時行情")
+            ? (item.event + "・" + sig.story)
+            : sig.story;
+        }
+      }
 
- function getPointX(idx, splitX) {
+      function getPointX(idx, splitX) {
  if (liveSeries.length <= 1) return 64;
  return 64 + idx * ((splitX - 64) / (liveSeries.length - 1));
  }
@@ -2566,23 +2524,68 @@
  let pinchStartDist = 0;
  let pinchStartScale = 1.0;
 
- function updateZoomInspector(idx) {
- if (!liveSeries.length) return;
- const safeIdx = Math.max(0, Math.min(liveSeries.length - 1, idx));
- const item = liveSeries[safeIdx];
- const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
- if (byId("zInspDate")) byId("zInspDate").textContent = item.date;
- if (byId("zInspPrice")) {
- byId("zInspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2) + " (" + sign + ")";
- }
- if (byId("zInspVol")) byId("zInspVol").textContent = formatVol(item.vol);
- if (byId("zInspEvent")) byId("zInspEvent").textContent = item.event;
- if (byId("zoomScaleBadge")) {
- byId("zoomScaleBadge").textContent = "縮放 " + zoomScale.toFixed(1) + "x｜左右拖曳看區間・點選看單日";
- }
- }
+ function getVolumePriceSignal(item, avgVol) {
+        if (!item) return { light: "🟡 觀望", story: "無資料" };
+        const pct = Number(item.pct || 0);
+        const vol = Number(item.vol || 0);
+        const highVol = avgVol > 0 && vol >= avgVol * 1.25;
+        const lowVol = avgVol > 0 && vol <= avgVol * 0.75;
+        if (pct >= 2.5 && highVol) {
+          return { light: "🟢 爆量走高", story: "放量上攻（+" + pct.toFixed(2) + "%），買盤積極推升" };
+        }
+        if (pct <= -2.5 && highVol) {
+          return { light: "🔴 爆量下殺", story: "帶量走弱（" + pct.toFixed(2) + "%），留意停損與支撐賣壓" };
+        }
+        if (pct > 0 && lowVol) {
+          return { light: "🟡 量縮反彈", story: "量能較溫和反彈（+" + pct.toFixed(2) + "%），需觀察後續補量" };
+        }
+        if (pct < 0 && lowVol) {
+          return { light: "🟠 縮量回檔", story: "量縮整理回檔（" + pct.toFixed(2) + "%），短線消化籌碼" };
+        }
+        if (pct > 0) {
+          return { light: "🟢 價漲量穩", story: "日內／區間走高（+" + pct.toFixed(2) + "%），價量節奏平穩" };
+        }
+        if (pct < 0) {
+          return { light: "🔴 價跌走弱", story: "日內／區間走跌（" + pct.toFixed(2) + "%），留意下方支撐區" };
+        }
+        return { light: "🟡 平盤整理", story: "區間震盪整理，等待方向突破" };
+      }
 
- function getZoomVisibleSlice() {
+      function updateZoomInspector(idx) {
+        if (!liveSeries.length) return;
+        const safeIdx = Math.max(0, Math.min(liveSeries.length - 1, idx));
+        const item = liveSeries[safeIdx];
+        const avgVol = liveSeries.reduce(function (acc, d) { return acc + (Number(d.vol) || 0); }, 0) / Math.max(1, liveSeries.length);
+        const sig = getVolumePriceSignal(item, avgVol);
+        const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
+        const priceCls = "val " + (item.pct > 0 ? "up" : (item.pct < 0 ? "down" : ""));
+
+        if (byId("zInspDate")) byId("zInspDate").textContent = item.date;
+        if (byId("zInspClose")) {
+          byId("zInspClose").textContent = Number(item.price).toFixed(2) + " (" + sign + ")";
+          byId("zInspClose").className = priceCls;
+        }
+        if (byId("zInspVolLight")) byId("zInspVolLight").textContent = sig.light;
+        if (byId("zInspPrice")) {
+          byId("zInspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2);
+        }
+        if (byId("zInspVol")) byId("zInspVol").textContent = formatVol(item.vol);
+        if (byId("zInspEvent")) {
+          const evText = (item.event && item.event !== "日K行情" && item.event !== "即時行情")
+            ? (item.event + "・" + sig.story)
+            : sig.story;
+          byId("zInspEvent").textContent = evText;
+        }
+        const vis = getZoomVisibleSlice();
+        const rangeHint = (vis.slice && vis.slice.length)
+          ? (vis.slice[0].date + " ~ " + vis.slice[vis.slice.length - 1].date + "（" + vis.slice.length + "根）")
+          : "";
+        if (byId("zoomScaleBadge")) {
+          byId("zoomScaleBadge").textContent = "縮放 " + zoomScale.toFixed(1) + "x " + rangeHint + "｜左右拖曳・點選看單日";
+        }
+      }
+
+      function getZoomVisibleSlice() {
  const total = liveSeries.length;
  if (!total) return { startIdx: 0, endIdx: 0, slice: [] };
  const visibleCount = Math.max(4, Math.min(total, Math.round(total / zoomScale)));
@@ -2624,7 +2627,7 @@
  const slice = vis.slice;
  if (!slice.length) return;
 
- const padL = 78;
+ const padL = 88;
  const padR = 32;
  const padT = 40;
  const padB = 36;
@@ -3529,8 +3532,8 @@
  });
 
  safeBind("zoomBackBtn", "click", closeChartZoom);
- safeBind("zoomInBtn", "click", function () { stepZoomScale(0.5); });
- safeBind("zoomOutBtn", "click", function () { stepZoomScale(-0.5); });
+ safeBind("zoomInBtn", "click", function () { stepZoomScale(0.8); });
+ safeBind("zoomOutBtn", "click", function () { stepZoomScale(-0.8); });
  safeBind("zoomResetBtn", "click", resetZoomView);
  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && isZoomOpen) closeChartZoom(); });
  window.addEventListener("resize", function () { if (isZoomOpen) drawZoomChart(); });
@@ -3590,13 +3593,15 @@ bindChartPointer(byId("trendChart"));
  </div>
 
  <div class="compact-strip" style="margin-top:8px;flex-shrink:0;" id="zoomInspector">
- <span class="compact-cell"><span class="lbl">日期</span><span class="val" id="zInspDate">—</span></span>
- <span class="compact-cell"><span class="lbl">開高低收</span><span class="val" id="zInspPrice">—</span></span>
- <span class="compact-cell"><span class="lbl">量</span><span class="val" id="zInspVol">—</span></span>
- <span class="compact-cell"><span class="lbl">訊號</span><span class="val" id="zInspEvent">—</span></span>
- </div>
+          <span class="compact-cell"><span class="lbl">日期</span><span class="val" id="zInspDate">—</span></span>
+          <span class="compact-cell"><span class="lbl">股價</span><span class="val" id="zInspClose">—</span></span>
+          <span class="compact-cell"><span class="lbl">量價燈</span><span class="val" id="zInspVolLight">—</span></span>
+          <span class="compact-cell"><span class="lbl">開高低收</span><span class="val" id="zInspPrice">—</span></span>
+          <span class="compact-cell"><span class="lbl">量</span><span class="val" id="zInspVol">—</span></span>
+          <span class="compact-cell"><span class="lbl">事蹟／訊號</span><span class="val" id="zInspEvent">—</span></span>
+        </div>
 
- <div class="zoom-canvas-wrap">
+        <div class="zoom-canvas-wrap">
  <canvas id="zoomChartCanvas" width="1280" height="720"></canvas>
  </div>
  </div>
