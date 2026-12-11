@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v3.9.1</title>
+ <title>股市追追追 互動平台 v3.9.2</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -325,7 +325,7 @@
  <div>
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub">
- <span>v3.9.1</span>
+ <span>v3.9.2</span>
  <span class="status-pill"><span class="dot" id="apiDot"></span><span id="apiStatusText">Gemini 備援模式</span></span>
  <span class="status-pill"><span class="dot" id="marketDot"></span><span id="marketStatusText">待輸入代碼</span></span>
  <span class="status-pill"><span class="dot" id="cloudDot"></span><span id="cloudStatusText">雲端待設定</span></span>
@@ -400,9 +400,9 @@
  <div class="ai-grid" id="aiDiagnosisCards">
  <div class="ai-point-card">
  <span class="ai-point-tag">AI 動向診斷指引</span>
- <ul class="ai-point-body" style="margin:6px 0 0;padding-left:18px;">
-            <li>輸入股票代碼或中文名稱（優先比對自訂與最近查過標的），系統會抓取行情並顯示「代碼＋簡稱」。</li>
-            <li>按下「AI 想法診斷」，依<b>價量結構</b>與<b>籌碼法人</b>分析現況。</li>
+ <ul class="ai-point-body" style="margin:6px 0 0;padding-left:16px;font-size:0.78rem;line-height:1.5;">
+            <li style="margin-bottom:3px;">輸入股票代碼或中文名稱（優先比對自訂與最近查過標的），抓取行情並顯示「代碼＋簡稱」。</li>
+            <li style="margin-bottom:3px;">按下「AI 想法診斷」，依<b>價量結構</b>與<b>籌碼法人</b>分析現況。</li>
             <li>推演 <b>1W／1M／1Q</b> 週期動向，並列出<b>風險與失效條件</b>。</li>
           </ul>
  </div>
@@ -484,7 +484,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v391";
+ const STORAGE_KEY = "stock_chase_platform_v392";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
