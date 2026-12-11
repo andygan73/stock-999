@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.48</title>
+ <title>股市追追追 互動平台 v5.0.0</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v4.2.48 欄位寬度與間距優化 */
+/* v5.0.0 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v4.2.48 上班低調白底文書主題 */
+/* v5.0.0 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -648,7 +648,7 @@
  }
 
  
-/* v4.2.48 紅/綠/橘燈與自然彈性欄位排版 */
+/* v5.0.0 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -673,7 +673,7 @@
  }
 
  
-/* v4.2.48 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v5.0.0 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -715,7 +715,7 @@
  }
 
  
-/* v4.2.48 全域按鈕高對比可辨識樣式 */
+/* v5.0.0 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -740,7 +740,7 @@ button.btn-ghost {
 }
 
  
-/* v4.2.48 窄螢幕全面防溢位與完整顯示修正 */
+/* v5.0.0 窄螢幕全面防溢位與完整顯示修正 */
 html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .market-lock-bar {
  max-width: 100% !important;
  box-sizing: border-box !important;
@@ -842,7 +842,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.48</span>
+ <span>v5.0.0</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -908,7 +908,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <span class="compact-cell"><span class="lbl">更新</span><span class="val" id="stripTime">—</span></span>
  <span class="compact-cell"><span class="lbl">來源</span><span class="val" id="stripSource">—</span></span>
  <span class="compact-cell"><span class="lbl">AI 傾向</span><span class="val" id="stripBias">本機分析可用</span></span>
- <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每5秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (5s)</span></button>
+ <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每5秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (2.5s)</span></button>
  </div>
 
  <div class="compact-strip" style="margin-top:8px;" id="hoverInspector">
@@ -1200,7 +1200,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4248";
+ const STORAGE_KEY = "stock_chase_platform_v500";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1531,7 +1531,7 @@ function isTwStock(code) {
  }
 
  function fetchWithTimeout(url, timeoutMs) {
- const ms = timeoutMs || 4200;
+ const ms = timeoutMs || 1400;
  return new Promise(function (resolve, reject) {
  const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
  fetch(url, { cache: "no-store" })
@@ -1555,14 +1555,13 @@ function isTwStock(code) {
  const endpoints = [
  url,
  "https://corsproxy.io/?" + encodeURIComponent(url),
- "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
- "https://thingproxy.freeboard.io/fetch/" + url
+ "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
  ];
  return await new Promise(function (resolve, reject) {
  let settled = false;
  let failCount = 0;
  endpoints.forEach(function (ep) {
- fetchWithTimeout(ep, 1800)
+ fetchWithTimeout(ep, 900)
  .then(function (json) {
  if (!settled && json) { settled = true; resolve(json); }
  })
@@ -1578,7 +1577,7 @@ function isTwStock(code) {
  return new Promise(function (resolve) {
  if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) { resolve(null); return; }
  const cbName = "twse_cb_" + cleanCode + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
- const timer = setTimeout(function () { cleanup(); resolve(null); }, 2800);
+ const timer = setTimeout(function () { cleanup(); resolve(null); }, 1300);
  let scriptEl = null;
  function cleanup() {
  clearTimeout(timer);
@@ -1791,9 +1790,16 @@ function isTwStock(code) {
  return [cleanCode];
  }
 
+ const __quoteCache = {};
  async function fetchRealMarketData(code, isBackgroundPoll) {
  if (!code) return false;
  const mySeq = ++fetchSeq;
+ const __cacheKey = String(code).toUpperCase() + "|" + (state.chartRange || "1mo") + "|" + getLockedMarket();
+ const __cached = __quoteCache[__cacheKey];
+ if (!isBackgroundPoll && __cached && (Date.now() - __cached.ts < 1500)) {
+ applyMarketDataImmediate(String(code).toUpperCase(), __cached.pts, __cached.source + " (快取)", __cached.name, false, true);
+ return true;
+ }
  const region = getLockedMarket();
  const upper = String(code).trim().toUpperCase();
  const clean = upper.replace(/\.TW$|\.TWO$|\.SS$|\.SZ$/, "");
@@ -1949,6 +1955,7 @@ function isTwStock(code) {
  state.customNames[upper] = apiName;
  saveState();
  }
+ __quoteCache[__cacheKey] = { ts: Date.now(), pts: pts, source: candidates[sIdx] + " 即時", name: apiName };
  applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll, true);
  return true;
  }
@@ -1966,7 +1973,7 @@ function isTwStock(code) {
  livePollingTimer = setInterval(function () {
  if (!livePollingEnabled || !state.activeTicker || document.hidden) return;
  fetchRealMarketData(state.activeTicker, true);
- }, 5000);
+ }, 2500);
  }
 
  function toggleLiveQuotePolling() {
@@ -1974,10 +1981,10 @@ function isTwStock(code) {
  const dot = byId("livePollDot");
  const lbl = byId("livePollLabel");
  if (dot) dot.className = livePollingEnabled ? "dot ok" : "dot";
- if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (5s)" : "即時輪詢 已暫停";
+ if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (2.5s)" : "即時輪詢 已暫停";
  if (livePollingEnabled && state.activeTicker) {
  fetchRealMarketData(state.activeTicker, true);
- showToast("🟢 已開啟即時輪詢（每 5 秒同步）");
+ showToast("🟢 已開啟即時輪詢（每 2.5 秒同步）");
  } else {
  showToast("⏸️ 已暫停自動輪詢（仍可按「⚡ 重抓」手動更新）");
  }
