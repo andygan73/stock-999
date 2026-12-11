@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v3.8.0</title>
+ <title>股市追追追 互動平台 v3.8.1</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -318,7 +318,7 @@
  <div>
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub">
- <span>v3.8.0</span>
+ <span>v3.8.1</span>
  <span class="status-pill"><span class="dot" id="apiDot"></span><span id="apiStatusText">Gemini 備援模式</span></span>
  <span class="status-pill"><span class="dot" id="marketDot"></span><span id="marketStatusText">待輸入代碼</span></span>
  <span class="status-pill"><span class="dot" id="cloudDot"></span><span id="cloudStatusText">雲端待設定</span></span>
@@ -478,7 +478,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v380";
+ const STORAGE_KEY = "stock_chase_platform_v381";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -514,8 +514,12 @@
  let toastTimer = null;
  let fetchSeq = 0;
 
+ function byId(id) {
+ return document.getElementById(id);
+ }
+
  function showToast(msg, isWarn) {
- const bar = document.getElementById("toastBar");
+ const bar = byId("toastBar");
  if (!bar) return;
  bar.textContent = msg;
  bar.className = "toast-bar show" + (isWarn ? " warn" : "");
@@ -528,9 +532,9 @@
  function loadState() {
  try {
  const raw = localStorage.getItem(STORAGE_KEY)
+ || localStorage.getItem("stock_chase_platform_v380")
  || localStorage.getItem("stock_chase_platform_v370")
- || localStorage.getItem("stock_chase_platform_v360")
- || localStorage.getItem("stock_chase_platform_v350");
+ || localStorage.getItem("stock_chase_platform_v360");
  if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
  const parsed = JSON.parse(raw);
  return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed, {
@@ -618,7 +622,7 @@
  }
 
  function populateDatalist() {
- const dl = document.getElementById("stockSuggestions");
+ const dl = byId("stockSuggestions");
  if (!dl) return;
  const seen = {};
  const options = [];
@@ -648,7 +652,6 @@
  dl.innerHTML = options.join("");
  }
 
- // 極速競速抓取：直連與多個代理並行競速，誰先回傳就先用，縮短等待時間
  async function fetchJsonFast(url) {
  try {
  const directRes = await fetch(url);
@@ -688,10 +691,10 @@
  }
 
  function updateLiveQuoteStrip(price, pct, vol, timeStr) {
- const pEl = document.getElementById("liveQuotePrice");
- const cEl = document.getElementById("liveQuoteChange");
- const vEl = document.getElementById("liveQuoteVol");
- const tEl = document.getElementById("liveQuoteTime");
+ const pEl = byId("liveQuotePrice");
+ const cEl = byId("liveQuoteChange");
+ const vEl = byId("liveQuoteVol");
+ const tEl = byId("liveQuoteTime");
  if (!pEl || !cEl || !vEl || !tEl) return;
 
  if (price == null || isNaN(price)) {
@@ -788,8 +791,8 @@
  const mySeq = ++fetchSeq;
  const upper = String(code).trim().toUpperCase();
  const range = state.chartRange || "1mo";
- document.getElementById("marketStatusText").textContent = "極速抓取 " + upper + "...";
- document.getElementById("marketDot").className = "dot";
+ if (byId("marketStatusText")) byId("marketStatusText").textContent = "極速抓取 " + upper + "...";
+ if (byId("marketDot")) byId("marketDot").className = "dot";
  liveMeta.error = "";
 
  const candidates = (/^\d{4,6}[A-Z]?$/.test(upper) && !upper.endsWith(".TW") && !upper.endsWith(".TWO"))
@@ -817,8 +820,8 @@
  if (!chartJson) {
  liveSeries = [];
  liveMeta = { source: "連線失敗", shortName: "", institutional: null, error: "無法取得 " + upper + " 行情，請檢查代碼或稍後重試。" };
- document.getElementById("marketStatusText").textContent = "行情連線失敗";
- document.getElementById("marketDot").className = "dot err";
+ if (byId("marketStatusText")) byId("marketStatusText").textContent = "行情連線失敗";
+ if (byId("marketDot")) byId("marketDot").className = "dot err";
  renderAll();
  return false;
  }
@@ -888,14 +891,12 @@
  error: ""
  };
 
- // 先立即更新 K 線與即時股價列，不讓三大法人查詢拖慢首屏顯示
  saveState();
- document.getElementById("marketStatusText").textContent = "已同步 " + liveMeta.source;
- document.getElementById("marketDot").className = "dot ok";
+ if (byId("marketStatusText")) byId("marketStatusText").textContent = "已同步 " + liveMeta.source;
+ if (byId("marketDot")) byId("marketDot").className = "dot ok";
  renderAll();
  updateLiveQuoteStrip(instantPrice, instantPct, instantVol);
 
- // 背景並行補抓三大法人與 Finnhub 報價
  Promise.all([
  fetchTaiwanInstitutional(upper),
  fetchFinnhubQuote(upper)
@@ -921,16 +922,16 @@
  error: ""
  };
  saveState();
- document.getElementById("marketStatusText").textContent = "已同步 " + liveMeta.source;
+ if (byId("marketStatusText")) byId("marketStatusText").textContent = "已同步 " + liveMeta.source;
  renderFlowsAndEvents();
- document.getElementById("stripSource").textContent = liveMeta.source;
+ if (byId("stripSource")) byId("stripSource").textContent = liveMeta.source;
  }).catch(function () {});
 
  return true;
  }
 
  async function syncToGasCloud(silent) {
- const gasInput = document.getElementById("gasUrlInput");
+ const gasInput = byId("gasUrlInput");
  const url = ((gasInput && gasInput.value) || state.gasUrl || "").trim();
  if (!url) return false;
  state.gasUrl = url;
@@ -950,7 +951,7 @@
  })
  });
  const nowStr = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
- const logEl = document.getElementById("cloudSyncLog");
+ const logEl = byId("cloudSyncLog");
  if (logEl) {
  logEl.innerHTML = "<strong>✅ 已同步至雲端（" + nowStr + "）：</strong>自選股 " + state.watchlist.length + " 檔、研究想法 " + state.ideas.length + " 筆。";
  }
@@ -962,7 +963,7 @@
  }
 
  async function pullFromGasCloud() {
- const gasInput = document.getElementById("gasUrlInput");
+ const gasInput = byId("gasUrlInput");
  const url = ((gasInput && gasInput.value) || state.gasUrl || "").trim();
  if (!url) {
  showToast("請先輸入 Google Apps Script 網址再還原。", true);
@@ -997,10 +998,9 @@
  }
  }
 
- // 最快刷新：優先極速抓行情，雲端同步改為背景非阻塞執行
  async function refreshAndSync() {
- const btn = document.getElementById("syncRefreshBtn");
- const tInput = document.getElementById("tickerInput");
+ const btn = byId("syncRefreshBtn");
+ const tInput = byId("tickerInput");
  const typedRaw = (tInput && tInput.value) ? tInput.value.trim() : "";
  if (!state.activeTicker && typedRaw) {
  addAndAnalyzeTicker();
@@ -1011,8 +1011,10 @@
  return;
  }
 
+ if (btn) {
  btn.disabled = true;
  btn.textContent = "⚡ 更新中...";
+ }
  try {
  if (state.activeTicker) {
  const ok = await fetchRealMarketData(state.activeTicker);
@@ -1024,8 +1026,10 @@
  syncToGasCloud(true);
  }
  } finally {
+ if (btn) {
  btn.disabled = false;
  btn.textContent = "⚡ 極速重抓";
+ }
  }
  }
 
@@ -1039,11 +1043,12 @@
  }
 
  function renderStatus() {
- const apiDot = document.getElementById("apiDot");
- const apiText = document.getElementById("apiStatusText");
- const cloudDot = document.getElementById("cloudDot");
- const cloudText = document.getElementById("cloudStatusText");
+ const apiDot = byId("apiDot");
+ const apiText = byId("apiStatusText");
+ const cloudDot = byId("cloudDot");
+ const cloudText = byId("cloudStatusText");
 
+ if (apiDot && apiText) {
  if (state.apiKey) {
  apiDot.className = "dot ok";
  apiText.textContent = "Gemini 已連線";
@@ -1051,7 +1056,9 @@
  apiDot.className = "dot";
  apiText.textContent = "Gemini 備援模式";
  }
+ }
 
+ if (cloudDot && cloudText) {
  if (state.gasUrl) {
  cloudDot.className = "dot ok";
  cloudText.textContent = "雲端已設定";
@@ -1060,10 +1067,10 @@
  cloudText.textContent = "雲端待設定";
  }
  }
+ }
 
- // 點「⚙️ 設定」進入設定分頁；若已在設定分頁，再按一次「⚙️ 設定」即回到原本畫面
  function toggleSettingsTab() {
- const cloudPanel = document.getElementById("panel-cloud");
+ const cloudPanel = byId("panel-cloud");
  const isCurrentlyCloud = cloudPanel && cloudPanel.style.display !== "none";
  if (isCurrentlyCloud) {
  const targetBack = (previousTab && previousTab !== "cloud") ? previousTab : "overview";
@@ -1072,7 +1079,7 @@
  return;
  }
  switchTab("cloud");
- const input = document.getElementById("apiKeyInput");
+ const input = byId("apiKeyInput");
  if (input) {
  input.scrollIntoView({ behavior: "smooth", block: "center" });
  setTimeout(function () { input.focus(); }, 150);
@@ -1081,16 +1088,18 @@
  }
 
  function saveCloudAndKeys() {
- const apiEl = document.getElementById("apiKeyInput");
- const quoteEl = document.getElementById("quoteApiKeyInput");
- const gasEl = document.getElementById("gasUrlInput");
+ const apiEl = byId("apiKeyInput");
+ const quoteEl = byId("quoteApiKeyInput");
+ const gasEl = byId("gasUrlInput");
  state.apiKey = apiEl ? apiEl.value.trim() : "";
  state.quoteApiKey = quoteEl ? quoteEl.value.trim() : "";
  state.gasUrl = gasEl ? gasEl.value.trim() : "";
  saveState();
- document.getElementById("cloudSyncLog").innerHTML = state.gasUrl
+ if (byId("cloudSyncLog")) {
+ byId("cloudSyncLog").innerHTML = state.gasUrl
  ? "<strong>✅ 設定已儲存：</strong>Gemini " + (state.apiKey ? "已設定" : "未設定") + "｜雲端網址已儲存。"
  : "<strong>✅ 設定已儲存：</strong>Gemini " + (state.apiKey ? "已設定" : "未設定") + "｜尚未設定 GAS 雲端網址。";
+ }
  showToast("✅ 設定已儲存");
  if (state.activeTicker) fetchRealMarketData(state.activeTicker);
  }
@@ -1098,9 +1107,7 @@
  function switchTab(tabName) {
  const activeBtn = document.querySelector(".tab-item.active");
  const currentActiveName = activeBtn ? activeBtn.getAttribute("data-tab") : "overview";
- if (tabName !== "cloud" && currentActiveName !== "cloud") {
- previousTab = currentActiveName;
- } else if (tabName === "cloud" && currentActiveName !== "cloud") {
+ if (currentActiveName !== "cloud") {
  previousTab = currentActiveName;
  }
 
@@ -1108,19 +1115,20 @@
  btn.className = "tab-item" + (btn.getAttribute("data-tab") === tabName ? " active" : "");
  });
  ["overview", "flows", "reports", "ideas", "cloud"].forEach(function (name) {
- const el = document.getElementById("panel-" + name);
+ const el = byId("panel-" + name);
  if (el) el.style.display = (name === tabName) ? "block" : "none";
  });
  if (tabName === "cloud") {
- document.getElementById("apiKeyInput").value = state.apiKey || "";
- document.getElementById("quoteApiKeyInput").value = state.quoteApiKey || "";
- document.getElementById("gasUrlInput").value = state.gasUrl || "";
+ if (byId("apiKeyInput")) byId("apiKeyInput").value = state.apiKey || "";
+ if (byId("quoteApiKeyInput")) byId("quoteApiKeyInput").value = state.quoteApiKey || "";
+ if (byId("gasUrlInput")) byId("gasUrlInput").value = state.gasUrl || "";
  }
  if (tabName === "overview") drawCharts(currentBias);
  }
 
  function renderWatchlist() {
- const container = document.getElementById("watchlistChips");
+ const container = byId("watchlistChips");
+ if (!container) return;
  container.innerHTML = "";
  if (!state.watchlist.length) {
  container.innerHTML = '<span class="muted">輸入股票代碼或名稱並按「開始分析」即可加入追蹤。</span>';
@@ -1144,7 +1152,7 @@
  }
 
  function addAndAnalyzeTicker() {
- const input = document.getElementById("tickerInput");
+ const input = byId("tickerInput");
  const raw = input ? input.value.trim() : "";
  if (!raw) {
  showToast("請先輸入股票代碼或名稱（例如 2330 或 群聯）", true);
@@ -1193,9 +1201,9 @@
  showToast("請先輸入並選擇股票代碼。", true);
  return;
  }
- const titleEl = document.getElementById("ideaTitleInput");
- const noteEl = document.getElementById("ideaNoteInput");
- const biasEl = document.getElementById("ideaBiasSelect");
+ const titleEl = byId("ideaTitleInput");
+ const noteEl = byId("ideaNoteInput");
+ const biasEl = byId("ideaBiasSelect");
  const title = titleEl ? titleEl.value.trim() : "";
  const note = noteEl ? noteEl.value.trim() : "";
  if (!title && !note) {
@@ -1222,7 +1230,8 @@
  }
 
  function renderAiCards(cards) {
- const container = document.getElementById("aiDiagnosisCards");
+ const container = byId("aiDiagnosisCards");
+ if (!container) return;
  container.className = cards.length > 1 ? "ai-grid has-cards" : "ai-grid";
  container.innerHTML = cards.map(function (c) {
  return '<div class="ai-point-card ' + (c.type || "") + '">'
@@ -1290,7 +1299,7 @@
  }
 
  async function runAiDiagnosis() {
- const tInput = document.getElementById("tickerInput");
+ const tInput = byId("tickerInput");
  if (!state.activeTicker && tInput && tInput.value.trim()) {
  addAndAnalyzeTicker();
  }
@@ -1303,13 +1312,13 @@
  const tickerIdeas = state.ideas.filter(function (i) { return i.ticker === state.activeTicker; });
  const latestIdea = tickerIdeas[0];
  const payload = buildMarketPayloadForAi(tickerLabel, tickerIdeas);
- const btn = document.getElementById("aiDiagBtn");
+ const btn = byId("aiDiagBtn");
 
  if (!state.apiKey) {
  currentBias = latestIdea ? latestIdea.bias : "neutral";
  currentShiftFactor = (currentBias === "bullish") ? 1 : ((currentBias === "bearish") ? -1 : 0);
  const biasLabel = (currentBias === "bullish") ? "偏多驗證" : ((currentBias === "bearish") ? "警戒風險" : "中性觀察");
- document.getElementById("stripBias").textContent = biasLabel;
+ if (byId("stripBias")) byId("stripBias").textContent = biasLabel;
 
  const pt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
  const highs = liveSeries.map(function (d) { return d.high; });
@@ -1347,16 +1356,20 @@
  return;
  }
 
+ if (btn) {
  btn.disabled = true;
  btn.textContent = "分析中...";
+ }
  renderAiCards([{ tag: "Gemini 分析中", body: "正在分析 " + tickerLabel + " 真實 K 線、成交量與籌碼數據..." }]);
 
  try {
  const res = await callGeminiDeepDiagnosis(payload);
  currentBias = (["bullish", "bearish", "neutral"].indexOf(res.bias) !== -1) ? res.bias : "neutral";
  currentShiftFactor = (typeof res.shiftFactor === "number") ? Math.max(-1.5, Math.min(1.5, res.shiftFactor)) : 0;
- document.getElementById("stripBias").textContent =
+ if (byId("stripBias")) {
+ byId("stripBias").textContent =
  (currentBias === "bullish") ? "Gemini 偏多" : ((currentBias === "bearish") ? "Gemini 警戒" : "Gemini 中性");
+ }
 
  const cards = [];
  if (res.priceStructure) cards.push({ tag: "1. 價量結構", body: res.priceStructure });
@@ -1376,8 +1389,10 @@
  body: "Gemini 呼叫未成功（" + (err.message || err) + "），請檢查「雲端與金鑰設定」中的 API Key。"
  }]);
  } finally {
+ if (btn) {
  btn.disabled = false;
  btn.textContent = "AI 想法診斷";
+ }
  }
  }
 
@@ -1402,30 +1417,32 @@
 
  function updateInspector(idx) {
  const label = state.activeTicker ? formatTickerLabel(state.activeTicker) : "—";
- document.getElementById("stripTarget").textContent = label;
- document.getElementById("stripSource").textContent = liveMeta.source || "—";
+ if (byId("stripTarget")) byId("stripTarget").textContent = label;
+ if (byId("stripSource")) byId("stripSource").textContent = liveMeta.source || "—";
 
  if (!liveSeries.length) {
- document.getElementById("stripPrice").textContent = "—";
- document.getElementById("stripVol").textContent = "—";
- document.getElementById("inspDate").textContent = "—";
- document.getElementById("inspPrice").textContent = "—";
- document.getElementById("inspVol").textContent = "—";
- document.getElementById("inspEvent").textContent = liveMeta.error || "輸入代碼或名稱後自動抓行情";
+ if (byId("stripPrice")) byId("stripPrice").textContent = "—";
+ if (byId("stripVol")) byId("stripVol").textContent = "—";
+ if (byId("inspDate")) byId("inspDate").textContent = "—";
+ if (byId("inspPrice")) byId("inspPrice").textContent = "—";
+ if (byId("inspVol")) byId("inspVol").textContent = "—";
+ if (byId("inspEvent")) byId("inspEvent").textContent = liveMeta.error || "輸入代碼或名稱後自動抓行情";
  return;
  }
 
  const item = liveSeries[idx] || liveSeries[liveSeries.length - 1];
  const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
 
- document.getElementById("stripPrice").textContent = item.price.toFixed(2) + " (" + sign + ")";
- document.getElementById("stripVol").textContent = formatVol(item.vol);
+ if (byId("stripPrice")) byId("stripPrice").textContent = item.price.toFixed(2) + " (" + sign + ")";
+ if (byId("stripVol")) byId("stripVol").textContent = formatVol(item.vol);
 
- document.getElementById("inspDate").textContent = item.date;
- document.getElementById("inspPrice").textContent =
+ if (byId("inspDate")) byId("inspDate").textContent = item.date;
+ if (byId("inspPrice")) {
+ byId("inspPrice").textContent =
  item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2) + " (" + sign + ")";
- document.getElementById("inspVol").textContent = formatVol(item.vol);
- document.getElementById("inspEvent").textContent = item.event;
+ }
+ if (byId("inspVol")) byId("inspVol").textContent = formatVol(item.vol);
+ if (byId("inspEvent")) byId("inspEvent").textContent = item.event;
  }
 
  function getPointX(idx, splitX) {
@@ -1434,8 +1451,8 @@
  }
 
  function drawCharts(bias) {
- const trendCanvas = document.getElementById("trendChart");
- const volCanvas = document.getElementById("volumeChart");
+ const trendCanvas = byId("trendChart");
+ const volCanvas = byId("volumeChart");
  if (!trendCanvas || !volCanvas) return;
 
  const tCtx = trendCanvas.getContext("2d");
@@ -1605,42 +1622,51 @@
 
  function renderFlowsAndEvents() {
  const label = formatTickerLabel(state.activeTicker);
- document.getElementById("flowsTicker").textContent = state.activeTicker ? label : "—";
+ if (byId("flowsTicker")) byId("flowsTicker").textContent = state.activeTicker ? label : "—";
  const inst = liveMeta.institutional;
 
  if (inst) {
- document.getElementById("flowsForeign").textContent = inst.foreignNet;
- document.getElementById("flowsTrust").textContent = inst.trustNet;
- document.getElementById("flowsDealer").textContent = inst.dealerNet;
- document.getElementById("flowsTotal").textContent = inst.totalNet;
- document.getElementById("institutionalSummary").innerHTML =
+ if (byId("flowsForeign")) byId("flowsForeign").textContent = inst.foreignNet;
+ if (byId("flowsTrust")) byId("flowsTrust").textContent = inst.trustNet;
+ if (byId("flowsDealer")) byId("flowsDealer").textContent = inst.dealerNet;
+ if (byId("flowsTotal")) byId("flowsTotal").textContent = inst.totalNet;
+ if (byId("institutionalSummary")) {
+ byId("institutionalSummary").innerHTML =
  "<strong>" + label + "（" + inst.market + "・" + inst.date + "）</strong><br>外資：<b>" + inst.foreignNet + "</b>｜投信：<b>" + inst.trustNet + "</b>｜自營商：<b>" + inst.dealerNet + "</b>｜合計：<b>" + inst.totalNet + "</b>";
+ }
  } else {
- document.getElementById("flowsForeign").textContent = "—";
- document.getElementById("flowsTrust").textContent = "—";
- document.getElementById("flowsDealer").textContent = "—";
- document.getElementById("flowsTotal").textContent = "—";
- document.getElementById("institutionalSummary").innerHTML = state.activeTicker
+ if (byId("flowsForeign")) byId("flowsForeign").textContent = "—";
+ if (byId("flowsTrust")) byId("flowsTrust").textContent = "—";
+ if (byId("flowsDealer")) byId("flowsDealer").textContent = "—";
+ if (byId("flowsTotal")) byId("flowsTotal").textContent = "—";
+ if (byId("institutionalSummary")) {
+ byId("institutionalSummary").innerHTML = state.activeTicker
  ? (label + "：無台股三大法人買賣超欄位（美股或近期無交易日資料），請搭配 K 線與成交量觀察。")
  : "尚未抓取標的資料。";
  }
+ }
 
  const notables = liveSeries.filter(function (d) { return Math.abs(d.pct) >= 3.0; });
- document.getElementById("eventTimeline").innerHTML = notables.length
+ if (byId("eventTimeline")) {
+ byId("eventTimeline").innerHTML = notables.length
  ? notables.map(function (n) {
  return "<div><b>" + n.date + "</b> 收 " + n.price.toFixed(2) + "（" + (n.pct >= 0 ? "+" : "") + n.pct + "%）・量 " + formatVol(n.vol) + "・" + n.event + "</div>";
  }).join("")
  : '<div class="muted">所選區間內無單日漲跌幅超過 ±3.0% 的劇烈波動日。</div>';
  }
+ }
 
  function renderReports() {
- document.getElementById("reportCredibilityList").innerHTML =
+ if (byId("reportCredibilityList")) {
+ byId("reportCredibilityList").innerHTML =
  '<div class="sub-box"><strong>目標價兌現率</strong><br><span class="muted">觀察機構是否隨財報務實調整，而非單純喊高目標價。</span></div>'
  + '<div class="sub-box"><strong>產業鏈與籌碼驗證</strong><br><span class="muted">對照上下游出貨、產能利用率與實際量價，避免受模糊話術誤導。</span></div>';
  }
+ }
 
  function renderIdeas() {
- const list = document.getElementById("ideasList");
+ const list = byId("ideasList");
+ if (!list) return;
  if (!state.ideas.length) {
  list.innerHTML = '<div class="muted">尚無研究想法紀錄。</div>';
  return;
@@ -1655,11 +1681,13 @@
  }
 
  function renderAll() {
- const gasEl = document.getElementById("gasUrlInput");
+ const gasEl = byId("gasUrlInput");
  if (gasEl) gasEl.value = state.gasUrl || "";
- document.getElementById("activeTickerTitle").textContent = state.activeTicker
+ if (byId("activeTickerTitle")) {
+ byId("activeTickerTitle").textContent = state.activeTicker
  ? (formatTickerLabel(state.activeTicker) + "｜K 線與趨勢推演")
  : "請輸入股票代碼或名稱開始分析";
+ }
  document.querySelectorAll(".range-btn").forEach(function (btn) {
  btn.className = "range-btn" + (btn.getAttribute("data-range") === (state.chartRange || "1mo") ? " active" : "");
  });
@@ -1672,14 +1700,19 @@
  drawCharts(currentBias);
  }
 
- document.getElementById("syncRefreshBtn").addEventListener("click", refreshAndSync);
- document.getElementById("openSettingsBtn").addEventListener("click", toggleSettingsTab);
- document.getElementById("analyzeBtn").addEventListener("click", addAndAnalyzeTicker);
- document.getElementById("aiDiagBtn").addEventListener("click", runAiDiagnosis);
- document.getElementById("addIdeaBtn").addEventListener("click", addResearchIdea);
- document.getElementById("saveSettingsBtn").addEventListener("click", saveCloudAndKeys);
- document.getElementById("pullCloudBtn").addEventListener("click", pullFromGasCloud);
- document.getElementById("exportJsonBtn").addEventListener("click", exportBackupJson);
+ function safeBind(id, evtName, fn) {
+ const el = byId(id);
+ if (el) el.addEventListener(evtName, fn);
+ }
+
+ safeBind("syncRefreshBtn", "click", refreshAndSync);
+ safeBind("openSettingsBtn", "click", toggleSettingsTab);
+ safeBind("analyzeBtn", "click", addAndAnalyzeTicker);
+ safeBind("aiDiagBtn", "click", runAiDiagnosis);
+ safeBind("addIdeaBtn", "click", addResearchIdea);
+ safeBind("saveSettingsBtn", "click", saveCloudAndKeys);
+ safeBind("pullCloudBtn", "click", pullFromGasCloud);
+ safeBind("exportJsonBtn", "click", exportBackupJson);
 
  document.querySelectorAll(".tab-item").forEach(function (btn) {
  btn.addEventListener("click", function () {
@@ -1693,12 +1726,12 @@
  });
  });
 
- document.getElementById("tickerInput").addEventListener("keydown", function (e) {
+ safeBind("tickerInput", "keydown", function (e) {
  if (e.key === "Enter") addAndAnalyzeTicker();
  });
 
- bindChartPointer(document.getElementById("trendChart"));
- bindChartPointer(document.getElementById("volumeChart"));
+ bindChartPointer(byId("trendChart"));
+ bindChartPointer(byId("volumeChart"));
  renderAll();
  if (state.activeTicker) fetchRealMarketData(state.activeTicker);
  })();
