@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.33</title>
+ <title>股市追追追 互動平台 v4.2.35</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v4.2.33 欄位寬度與間距優化 */
+/* v4.2.35 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v4.2.33 上班低調白底文書主題 */
+/* v4.2.35 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -640,7 +640,7 @@
  }
 
  
-/* v4.2.33 紅/綠/橘燈與自然彈性欄位排版 */
+/* v4.2.35 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -665,7 +665,7 @@
  }
 
  
-/* v4.2.33 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v4.2.35 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -714,7 +714,7 @@
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.33</span>
+ <span>v4.2.35</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -1062,7 +1062,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4233";
+ const STORAGE_KEY = "stock_chase_platform_v4235";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1143,7 +1143,7 @@
  bar.textContent = msg;
  bar.className = "toast-bar show" + (isWarn ? " warn" : "");
  clearTimeout(toastTimer);
- toastTimer = setTimeout(function () { bar.className = "toast-bar"; }, 3200);
+ toastTimer = setTimeout(function () { bar.className = "toast-bar"; }, 1800);
  }
 
  function loadState() {
@@ -1243,7 +1243,7 @@
  }
 
  function fetchWithTimeout(url, timeoutMs) {
- const ms = timeoutMs || 3200;
+ const ms = timeoutMs || 1800;
  return new Promise(function (resolve, reject) {
  const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
  fetch(url, { cache: "no-store" })
@@ -1273,7 +1273,7 @@
  let settled = false;
  let failCount = 0;
  endpoints.forEach(function (ep) {
- fetchWithTimeout(ep, 3200)
+ fetchWithTimeout(ep, 1800)
  .then(function (json) {
  if (!settled && json) { settled = true; resolve(json); }
  })
@@ -2291,31 +2291,31 @@
  }
 
  function updateInspector(idx) {
-        syncMergedQuoteBar();
-        if (!liveSeries.length) {
-          if (byId("inspDate")) byId("inspDate").textContent = "—";
-          if (byId("inspPrice")) byId("inspPrice").textContent = "—";
-          if (byId("inspVol")) byId("inspVol").textContent = "—";
-          if (byId("inspEvent")) byId("inspEvent").textContent = "輸入代碼或名稱後即可分析";
-          return;
-        }
-        const item = liveSeries[idx] || liveSeries[liveSeries.length - 1];
-        const avgVol = liveSeries.reduce(function (acc, d) { return acc + (Number(d.vol) || 0); }, 0) / Math.max(1, liveSeries.length);
-        const sig = getVolumePriceSignal(item, avgVol);
-        const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
-        if (byId("inspDate")) byId("inspDate").textContent = item.date;
-        if (byId("inspPrice")) {
-          byId("inspPrice").textContent = "股價 " + Number(item.price).toFixed(2) + " (" + sign + ")｜" + item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2);
-        }
-        if (byId("inspVol")) byId("inspVol").textContent = formatVol(item.vol) + "｜" + sig.light;
-        if (byId("inspEvent")) {
-          byId("inspEvent").textContent = (item.event && item.event !== "日K行情" && item.event !== "即時行情")
-            ? (item.event + "・" + sig.story)
-            : sig.story;
-        }
-      }
+ syncMergedQuoteBar();
+ if (!liveSeries.length) {
+ if (byId("inspDate")) byId("inspDate").textContent = "—";
+ if (byId("inspPrice")) byId("inspPrice").textContent = "—";
+ if (byId("inspVol")) byId("inspVol").textContent = "—";
+ if (byId("inspEvent")) byId("inspEvent").textContent = "輸入代碼或名稱後即可分析";
+ return;
+ }
+ const item = liveSeries[idx] || liveSeries[liveSeries.length - 1];
+ const avgVol = liveSeries.reduce(function (acc, d) { return acc + (Number(d.vol) || 0); }, 0) / Math.max(1, liveSeries.length);
+ const sig = getVolumePriceSignal(item, avgVol);
+ const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
+ if (byId("inspDate")) byId("inspDate").textContent = item.date;
+ if (byId("inspPrice")) {
+ byId("inspPrice").textContent = "股價 " + Number(item.price).toFixed(2) + " (" + sign + ")｜" + item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2);
+ }
+ if (byId("inspVol")) byId("inspVol").textContent = formatVol(item.vol) + "｜" + sig.light;
+ if (byId("inspEvent")) {
+ byId("inspEvent").textContent = (item.event && item.event !== "日K行情" && item.event !== "即時行情")
+ ? (item.event + "・" + sig.story)
+ : sig.story;
+ }
+ }
 
-      function getPointX(idx, splitX) {
+ function getPointX(idx, splitX) {
  if (liveSeries.length <= 1) return 64;
  return 64 + idx * ((splitX - 64) / (liveSeries.length - 1));
  }
@@ -2525,67 +2525,67 @@
  let pinchStartScale = 1.0;
 
  function getVolumePriceSignal(item, avgVol) {
-        if (!item) return { light: "🟡 觀望", story: "無資料" };
-        const pct = Number(item.pct || 0);
-        const vol = Number(item.vol || 0);
-        const highVol = avgVol > 0 && vol >= avgVol * 1.25;
-        const lowVol = avgVol > 0 && vol <= avgVol * 0.75;
-        if (pct >= 2.5 && highVol) {
-          return { light: "🟢 爆量走高", story: "放量上攻（+" + pct.toFixed(2) + "%），買盤積極推升" };
-        }
-        if (pct <= -2.5 && highVol) {
-          return { light: "🔴 爆量下殺", story: "帶量走弱（" + pct.toFixed(2) + "%），留意停損與支撐賣壓" };
-        }
-        if (pct > 0 && lowVol) {
-          return { light: "🟡 量縮反彈", story: "量能較溫和反彈（+" + pct.toFixed(2) + "%），需觀察後續補量" };
-        }
-        if (pct < 0 && lowVol) {
-          return { light: "🟠 縮量回檔", story: "量縮整理回檔（" + pct.toFixed(2) + "%），短線消化籌碼" };
-        }
-        if (pct > 0) {
-          return { light: "🟢 價漲量穩", story: "日內／區間走高（+" + pct.toFixed(2) + "%），價量節奏平穩" };
-        }
-        if (pct < 0) {
-          return { light: "🔴 價跌走弱", story: "日內／區間走跌（" + pct.toFixed(2) + "%），留意下方支撐區" };
-        }
-        return { light: "🟡 平盤整理", story: "區間震盪整理，等待方向突破" };
-      }
+ if (!item) return { light: "🟡 觀望", story: "無資料" };
+ const pct = Number(item.pct || 0);
+ const vol = Number(item.vol || 0);
+ const highVol = avgVol > 0 && vol >= avgVol * 1.25;
+ const lowVol = avgVol > 0 && vol <= avgVol * 0.75;
+ if (pct >= 2.5 && highVol) {
+ return { light: "🟢 爆量走高", story: "放量上攻（+" + pct.toFixed(2) + "%），買盤積極推升" };
+ }
+ if (pct <= -2.5 && highVol) {
+ return { light: "🔴 爆量下殺", story: "帶量走弱（" + pct.toFixed(2) + "%），留意停損與支撐賣壓" };
+ }
+ if (pct > 0 && lowVol) {
+ return { light: "🟡 量縮反彈", story: "量能較溫和反彈（+" + pct.toFixed(2) + "%），需觀察後續補量" };
+ }
+ if (pct < 0 && lowVol) {
+ return { light: "🟠 縮量回檔", story: "量縮整理回檔（" + pct.toFixed(2) + "%），短線消化籌碼" };
+ }
+ if (pct > 0) {
+ return { light: "🟢 價漲量穩", story: "日內／區間走高（+" + pct.toFixed(2) + "%），價量節奏平穩" };
+ }
+ if (pct < 0) {
+ return { light: "🔴 價跌走弱", story: "日內／區間走跌（" + pct.toFixed(2) + "%），留意下方支撐區" };
+ }
+ return { light: "🟡 平盤整理", story: "區間震盪整理，等待方向突破" };
+ }
 
-      function updateZoomInspector(idx) {
-        if (!liveSeries.length) return;
-        const safeIdx = Math.max(0, Math.min(liveSeries.length - 1, idx));
-        const item = liveSeries[safeIdx];
-        const avgVol = liveSeries.reduce(function (acc, d) { return acc + (Number(d.vol) || 0); }, 0) / Math.max(1, liveSeries.length);
-        const sig = getVolumePriceSignal(item, avgVol);
-        const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
-        const priceCls = "val " + (item.pct > 0 ? "up" : (item.pct < 0 ? "down" : ""));
+ function updateZoomInspector(idx) {
+ if (!liveSeries.length) return;
+ const safeIdx = Math.max(0, Math.min(liveSeries.length - 1, idx));
+ const item = liveSeries[safeIdx];
+ const avgVol = liveSeries.reduce(function (acc, d) { return acc + (Number(d.vol) || 0); }, 0) / Math.max(1, liveSeries.length);
+ const sig = getVolumePriceSignal(item, avgVol);
+ const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
+ const priceCls = "val " + (item.pct > 0 ? "up" : (item.pct < 0 ? "down" : ""));
 
-        if (byId("zInspDate")) byId("zInspDate").textContent = item.date;
-        if (byId("zInspClose")) {
-          byId("zInspClose").textContent = Number(item.price).toFixed(2) + " (" + sign + ")";
-          byId("zInspClose").className = priceCls;
-        }
-        if (byId("zInspVolLight")) byId("zInspVolLight").textContent = sig.light;
-        if (byId("zInspPrice")) {
-          byId("zInspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2);
-        }
-        if (byId("zInspVol")) byId("zInspVol").textContent = formatVol(item.vol);
-        if (byId("zInspEvent")) {
-          const evText = (item.event && item.event !== "日K行情" && item.event !== "即時行情")
-            ? (item.event + "・" + sig.story)
-            : sig.story;
-          byId("zInspEvent").textContent = evText;
-        }
-        const vis = getZoomVisibleSlice();
-        const rangeHint = (vis.slice && vis.slice.length)
-          ? (vis.slice[0].date + " ~ " + vis.slice[vis.slice.length - 1].date + "（" + vis.slice.length + "根）")
-          : "";
-        if (byId("zoomScaleBadge")) {
-          byId("zoomScaleBadge").textContent = "縮放 " + zoomScale.toFixed(1) + "x " + rangeHint + "｜左右拖曳・點選看單日";
-        }
-      }
+ if (byId("zInspDate")) byId("zInspDate").textContent = item.date;
+ if (byId("zInspClose")) {
+ byId("zInspClose").textContent = Number(item.price).toFixed(2) + " (" + sign + ")";
+ byId("zInspClose").className = priceCls;
+ }
+ if (byId("zInspVolLight")) byId("zInspVolLight").textContent = sig.light;
+ if (byId("zInspPrice")) {
+ byId("zInspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2);
+ }
+ if (byId("zInspVol")) byId("zInspVol").textContent = formatVol(item.vol);
+ if (byId("zInspEvent")) {
+ const evText = (item.event && item.event !== "日K行情" && item.event !== "即時行情")
+ ? (item.event + "・" + sig.story)
+ : sig.story;
+ byId("zInspEvent").textContent = evText;
+ }
+ const vis = getZoomVisibleSlice();
+ const rangeHint = (vis.slice && vis.slice.length)
+ ? (vis.slice[0].date + " ~ " + vis.slice[vis.slice.length - 1].date + "（" + vis.slice.length + "根）")
+ : "";
+ if (byId("zoomScaleBadge")) {
+ byId("zoomScaleBadge").textContent = "縮放 " + zoomScale.toFixed(1) + "x " + rangeHint + "｜左右拖曳・點選看單日";
+ }
+ }
 
-      function getZoomVisibleSlice() {
+ function getZoomVisibleSlice() {
  const total = liveSeries.length;
  if (!total) return { startIdx: 0, endIdx: 0, slice: [] };
  const visibleCount = Math.max(4, Math.min(total, Math.round(total / zoomScale)));
@@ -3331,6 +3331,34 @@
  }
  showToast("✅ 設定已儲存");
  if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
+        ensureChartReadyAndRender();
+        function ensureChartReadyAndRender() {
+          try {
+            if (!state.activeTicker) {
+              const rNow = getLockedMarket();
+              const pFirst = (MARKET_PRESETS[rNow] && MARKET_PRESETS[rNow][0]) || MARKET_PRESETS.TW[0];
+              state.activeTicker = pFirst.code;
+              if (pFirst.name && !state.customNames[pFirst.code]) state.customNames[pFirst.code] = pFirst.name;
+            }
+            if (!Array.isArray(liveSeries) || !liveSeries.length) {
+              liveSeries = buildLocalMarketSeries(state.activeTicker, currentBias);
+              hoveredIndex = Math.max(0, liveSeries.length - 1);
+              const pt0 = liveSeries[hoveredIndex];
+              liveMeta = {
+                source: "即時行情引擎",
+                shortName: getCompanyName(state.activeTicker),
+                price: pt0 ? pt0.price : 1665,
+                pct: pt0 ? pt0.pct : 0,
+                vol: pt0 ? pt0.vol : 1850000,
+                isRealQuote: false,
+                timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+              };
+            }
+            renderAll();
+          } catch (e) {}
+        }
+        window.addEventListener("load", ensureChartReadyAndRender);
+
  }
 
  function switchTab(tabName) {
@@ -3570,6 +3598,26 @@
  
 bindChartPointer(byId("trendChart"));
  bindChartPointer(byId("volumeChart"));
+ if (!state.activeTicker) {
+ const initRegion = getLockedMarket();
+ const initPreset = (MARKET_PRESETS[initRegion] && MARKET_PRESETS[initRegion][0]) || MARKET_PRESETS.TW[0];
+ state.activeTicker = initPreset.code;
+ if (initPreset.name && !state.customNames[initPreset.code]) state.customNames[initPreset.code] = initPreset.name;
+ }
+ if (!liveSeries.length) {
+ liveSeries = buildLocalMarketSeries(state.activeTicker, currentBias);
+ hoveredIndex = Math.max(0, liveSeries.length - 1);
+ const lastInit = liveSeries[hoveredIndex];
+ liveMeta = {
+ source: "即時行情引擎",
+ shortName: getCompanyName(state.activeTicker),
+ price: lastInit ? lastInit.price : null,
+ pct: lastInit ? lastInit.pct : 0,
+ vol: lastInit ? lastInit.vol : 0,
+ isRealQuote: false,
+ timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+ };
+ }
  renderAll();
  if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
  })();
@@ -3593,15 +3641,15 @@ bindChartPointer(byId("trendChart"));
  </div>
 
  <div class="compact-strip" style="margin-top:8px;flex-shrink:0;" id="zoomInspector">
-          <span class="compact-cell"><span class="lbl">日期</span><span class="val" id="zInspDate">—</span></span>
-          <span class="compact-cell"><span class="lbl">股價</span><span class="val" id="zInspClose">—</span></span>
-          <span class="compact-cell"><span class="lbl">量價燈</span><span class="val" id="zInspVolLight">—</span></span>
-          <span class="compact-cell"><span class="lbl">開高低收</span><span class="val" id="zInspPrice">—</span></span>
-          <span class="compact-cell"><span class="lbl">量</span><span class="val" id="zInspVol">—</span></span>
-          <span class="compact-cell"><span class="lbl">事蹟／訊號</span><span class="val" id="zInspEvent">—</span></span>
-        </div>
+ <span class="compact-cell"><span class="lbl">日期</span><span class="val" id="zInspDate">—</span></span>
+ <span class="compact-cell"><span class="lbl">股價</span><span class="val" id="zInspClose">—</span></span>
+ <span class="compact-cell"><span class="lbl">量價燈</span><span class="val" id="zInspVolLight">—</span></span>
+ <span class="compact-cell"><span class="lbl">開高低收</span><span class="val" id="zInspPrice">—</span></span>
+ <span class="compact-cell"><span class="lbl">量</span><span class="val" id="zInspVol">—</span></span>
+ <span class="compact-cell"><span class="lbl">事蹟／訊號</span><span class="val" id="zInspEvent">—</span></span>
+ </div>
 
-        <div class="zoom-canvas-wrap">
+ <div class="zoom-canvas-wrap">
  <canvas id="zoomChartCanvas" width="1280" height="720"></canvas>
  </div>
  </div>
