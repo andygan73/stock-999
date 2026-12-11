@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.45</title>
+ <title>股市追追追 互動平台 v4.2.47</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v4.2.45 欄位寬度與間距優化 */
+/* v4.2.47 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v4.2.45 上班低調白底文書主題 */
+/* v4.2.47 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -573,9 +573,14 @@
  --amber: #d97706;
  --emerald: #059669;
  }
+ html, body {
+ overflow-x: hidden !important;
+ overflow-y: visible !important;
+ height: auto !important;
+ max-height: none !important;
+ }
  body {
  background: #f8fafc !important;
- overflow-x: clip !important;
  color: var(--ink) !important;
  }
  .topbar {
@@ -643,7 +648,7 @@
  }
 
  
-/* v4.2.45 紅/綠/橘燈與自然彈性欄位排版 */
+/* v4.2.47 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -668,7 +673,7 @@
  }
 
  
-/* v4.2.45 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v4.2.47 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -710,7 +715,7 @@
  }
 
  
-/* v4.2.45 全域按鈕高對比可辨識樣式 */
+/* v4.2.47 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -742,7 +747,7 @@ button.btn-ghost {
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.45</span>
+ <span>v4.2.47</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -1100,7 +1105,7 @@ button.btn-ghost {
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4245";
+ const STORAGE_KEY = "stock_chase_platform_v4247";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1130,10 +1135,10 @@ button.btn-ghost {
 
  const MARKET_PRESETS = {
  US: [
- { code: "NVDA", name: "輝達 NVIDIA", seed: 138 },
- { code: "MU", name: "美光 Micron", seed: 105 },
- { code: "AAPL", name: "蘋果 Apple", seed: 242 },
- { code: "TSLA", name: "特斯拉 Tesla", seed: 345 }
+ { code: "NVDA", name: "輝達 NVIDIA", seed: 175 },
+ { code: "MU", name: "美光 Micron", seed: 125 },
+ { code: "AAPL", name: "蘋果 Apple", seed: 248 },
+ { code: "TSLA", name: "特斯拉 Tesla", seed: 415 }
  ],
  TW: [
  { code: "8299", name: "群聯", seed: 1665 },
@@ -1188,6 +1193,29 @@ let newsItems = [];
  let newsSeq = 0;
 
  
+function isGreenUpMarket(code) {
+ const r = getLockedMarket();
+ if (r === "US") return true;
+ if (r === "TW") return false;
+ return /^[A-Z]{1,5}$/.test(String(code || "").toUpperCase());
+ }
+ function getCandleColors(code, isUp) {
+ if (isGreenUpMarket(code)) {
+ return {
+ main: isUp ? "#059669" : "#dc2626",
+ fillGradTop: isUp ? "rgba(5, 150, 105, 0.85)" : "rgba(220, 38, 38, 0.85)",
+ fillGradBot: isUp ? "rgba(5, 150, 105, 0.25)" : "rgba(220, 38, 38, 0.25)",
+ tagText: isUp ? "#6ee7b7" : "#fca5a5"
+ };
+ }
+ return {
+ main: isUp ? "#dc2626" : "#059669",
+ fillGradTop: isUp ? "rgba(220, 38, 38, 0.85)" : "rgba(5, 150, 105, 0.85)",
+ fillGradBot: isUp ? "rgba(220, 38, 38, 0.25)" : "rgba(5, 150, 105, 0.25)",
+ tagText: isUp ? "#fca5a5" : "#6ee7b7"
+ };
+ }
+
 function isTwStock(code) {
  const clean = String(code || "").toUpperCase().replace(/\.TW$|\.TWO$/, "");
  return /^\d{4,6}[A-Z]?$/.test(clean) && !/^60\d{4}$/.test(clean);
@@ -1239,7 +1267,7 @@ function isTwStock(code) {
  price: closeP,
  vol: vol,
  pct: pct,
- event: pct >= 2.0 ? "放量走高" : (pct <= -2.0 ? "回檔修正" : "日K行情")
+ event: "模擬推演"
  });
  prev = closeP;
  }
@@ -1256,14 +1284,17 @@ function isTwStock(code) {
  const srcStr = (liveMeta && liveMeta.source) ? liveMeta.source : "即時行情引擎";
 
  if (byId("stripTarget")) byId("stripTarget").textContent = code ? formatTickerLabel(code) : "—";
+ const greenUp = isGreenUpMarket(code);
  if (byId("stripPrice")) {
  byId("stripPrice").textContent = (priceVal != null) ? priceVal.toFixed(2) : "—";
- byId("stripPrice").className = "val " + ((pctVal || 0) > 0 ? "up" : ((pctVal || 0) < 0 ? "down" : ""));
+ const dirP = (pctVal || 0) > 0 ? (greenUp ? "down" : "up") : ((pctVal || 0) < 0 ? (greenUp ? "up" : "down") : "");
+ byId("stripPrice").className = "val " + dirP;
  }
  if (byId("stripChange")) {
  if (pctVal != null) {
+ const dirC = pctVal > 0 ? (greenUp ? "down" : "up") : (pctVal < 0 ? (greenUp ? "up" : "down") : "");
  byId("stripChange").textContent = (pctVal >= 0 ? "+" : "") + pctVal.toFixed(2) + "%";
- byId("stripChange").className = "val " + (pctVal > 0 ? "up" : (pctVal < 0 ? "down" : ""));
+ byId("stripChange").className = "val " + dirC;
  } else {
  byId("stripChange").textContent = "—";
  byId("stripChange").className = "val";
@@ -1281,13 +1312,17 @@ function isTwStock(code) {
  hoveredIndex = pts.length - 1;
  }
  const last = (Array.isArray(liveSeries) && liveSeries.length) ? liveSeries[liveSeries.length - 1] : null;
+ const keepReal = (isReal === undefined) ? !!(liveMeta && liveMeta.isRealQuote) : !!isReal;
+ const finalSrc = keepReal
+ ? (sourceLabel || (liveMeta && liveMeta.source) || "即時行情")
+ : ("模擬推演（非即時）");
  liveMeta = {
- source: sourceLabel || "即時行情引擎",
+ source: finalSrc,
  shortName: shortName || getCompanyName(code),
  price: last ? Number(last.price) : null,
  pct: last ? Number(last.pct) : 0,
  vol: last ? Number(last.vol) : 0,
- isRealQuote: !!isReal,
+ isRealQuote: keepReal,
  timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
  };
  renderAll();
@@ -1401,7 +1436,7 @@ function isTwStock(code) {
  }
 
  function fetchWithTimeout(url, timeoutMs) {
- const ms = timeoutMs || 1800;
+ const ms = timeoutMs || 4200;
  return new Promise(function (resolve, reject) {
  const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
  fetch(url, { cache: "no-store" })
@@ -1425,7 +1460,8 @@ function isTwStock(code) {
  const endpoints = [
  url,
  "https://corsproxy.io/?" + encodeURIComponent(url),
- "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+ "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+ "https://thingproxy.freeboard.io/fetch/" + url
  ];
  return await new Promise(function (resolve, reject) {
  let settled = false;
@@ -1709,7 +1745,68 @@ function isTwStock(code) {
  return true;
  }
 
- // 3. Yahoo Chart 跨市場抓取
+ // 3a. 若有設定 Finnhub Key 且為美股，優先抓真實即時報價
+ if (region === "US" && state.quoteApiKey && /^[A-Z]{1,5}$/.test(clean)) {
+ fetchWithTimeout("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(clean) + "&token=" + encodeURIComponent(state.quoteApiKey), 3500)
+ .then(function (q) {
+ if (mySeq === fetchSeq && q && typeof q.c === "number" && q.c > 0) {
+ const nowT = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+ const pts = buildLocalMarketSeries(upper, currentBias);
+ const last = pts[pts.length - 1];
+ if (last) {
+ last.date = nowT.slice(0, 5);
+ last.open = Number(q.o || q.c);
+ last.high = Number(q.h || q.c);
+ last.low = Number(q.l || q.c);
+ last.price = Number(q.c);
+ last.pct = Number(q.dp || 0);
+ last.event = "Finnhub 即時";
+ }
+ liveMeta.price = Number(q.c);
+ liveMeta.pct = Number(q.dp || 0);
+ applyMarketDataImmediate(upper, pts, "Finnhub 即時", getCompanyName(upper), isBackgroundPoll, true);
+ }
+ }).catch(function () {});
+ }
+
+ // 3a-2. 美股 Stooq 免費行情備援（支援 MU.US / NVDA.US / AAPL.US / TSLA.US）
+ if ((region === "US" || region === "ALL") && /^[A-Z]{1,5}$/.test(clean)) {
+ const stooqSym = clean.toLowerCase() + ".us";
+ const stooqUrl = "https://stooq.com/q/l/?s=" + encodeURIComponent(stooqSym) + "&f=sd2t2ohlcvn&h&e=csv";
+ fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(stooqUrl))
+ .then(function (r) { return r.ok ? r.text() : ""; })
+ .then(function (csvTxt) {
+ if (!csvTxt || mySeq !== fetchSeq) return;
+ const lines = csvTxt.trim().split(/\r?\n/);
+ if (lines.length < 2) return;
+ const cols = lines[1].split(",");
+ if (cols.length < 7) return;
+ const o = parseFloat(cols[3]);
+ const h = parseFloat(cols[4]);
+ const l = parseFloat(cols[5]);
+ const c = parseFloat(cols[6]);
+ const v = parseFloat(cols[7]) || 0;
+ if (!isNaN(c) && c > 0) {
+ const pct = (!isNaN(o) && o > 0) ? Number((((c - o) / o) * 100).toFixed(2)) : 0;
+ const pts = buildLocalMarketSeries(upper, currentBias);
+ const last = pts[pts.length - 1];
+ if (last) {
+ last.date = cols[1] || last.date;
+ last.open = !isNaN(o) ? o : c;
+ last.high = !isNaN(h) ? h : c;
+ last.low = !isNaN(l) ? l : c;
+ last.price = c;
+ last.vol = v || last.vol;
+ last.pct = pct;
+ last.event = "Stooq 美股行情";
+ }
+ applyMarketDataImmediate(upper, pts, "Stooq 美股行情", getCompanyName(upper), isBackgroundPoll, true);
+ }
+ })
+ .catch(function () {});
+ }
+
+ // 3b. Yahoo Chart 跨市場抓取
  const candidates = getCandidatesForRegion(clean, region);
  for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
  try {
@@ -2713,7 +2810,8 @@ function isTwStock(code) {
  const yClose = mapY(d.price);
  const isUp = d.price >= d.open;
  const isSel = (idx === safeIdx);
- const baseColor = isUp ? "#dc2626" : "#059669";
+ const cPair = getCandleColors(state.activeTicker, isUp);
+ const baseColor = cPair.main;
 
  tCtx.strokeStyle = baseColor;
  tCtx.lineWidth = (isSel ? 2.0 : 1.3) * dpr;
@@ -2843,8 +2941,8 @@ function isTwStock(code) {
  tCtx.fillStyle = "#7c3aed";
  tCtx.fillText("··· BB(20,2)", legX, Math.round(18 * dpr));
  }
- tCtx.fillStyle = "#2563eb";
- tCtx.fillText("雙擊放大全螢幕", w - padR - Math.round(92 * dpr), Math.round(18 * dpr));
+ tCtx.fillStyle = isGreenUpMarket(state.activeTicker) ? "#059669" : "#dc2626";
+ tCtx.fillText(isGreenUpMarket(state.activeTicker) ? "綠漲紅跌・雙擊放大" : "紅漲綠跌・雙擊放大", w - padR - Math.round(116 * dpr), Math.round(18 * dpr));
 
  // 量能圖（漸層紅綠柱 + 5日均量線）
  const vh = volCanvas.height;
@@ -2862,12 +2960,10 @@ function isTwStock(code) {
  if (idx === safeIdx) {
  grad.addColorStop(0, "#f59e0b");
  grad.addColorStop(1, "rgba(245, 158, 11, 0.35)");
- } else if (isUp) {
- grad.addColorStop(0, "rgba(220, 38, 38, 0.85)");
- grad.addColorStop(1, "rgba(220, 38, 38, 0.25)");
  } else {
- grad.addColorStop(0, "rgba(5, 150, 105, 0.85)");
- grad.addColorStop(1, "rgba(5, 150, 105, 0.25)");
+ const vc = getCandleColors(state.activeTicker, isUp);
+ grad.addColorStop(0, vc.fillGradTop);
+ grad.addColorStop(1, vc.fillGradBot);
  }
  vCtx.fillStyle = grad;
  vCtx.fillRect(x - vBarW / 2, y, vBarW, barH);
@@ -2990,7 +3086,7 @@ function isTwStock(code) {
  const selKd = kdSeries[safeIdx] || { k: 50, d: 50 };
  oCtx.fillStyle = "#0f172a";
  oCtx.font = "700 " + Math.round(10.5 * dpr) + "px sans-serif";
- oCtx.fillText("KD(9,3,3)  K: " + selKd.k.toFixed(1) + "  D: " + selKd.d.toFixed(1), padL, Math.round(15 * dpr));
+ oCtx.fillText("KD(9,3,3) K: " + selKd.k.toFixed(1) + " D: " + selKd.d.toFixed(1), padL, Math.round(15 * dpr));
  } else {
  let avgGain = 0;
  let avgLoss = 0;
