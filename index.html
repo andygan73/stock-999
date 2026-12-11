@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.22</title>
+ <title>股市追追追 互動平台 v4.2.26</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -484,6 +484,161 @@
  }
  #zoomChartCanvas:active { cursor: grabbing; }
 
+ 
+.market-lock-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 6px;
+ margin-bottom: 8px;
+ flex-wrap: wrap;
+ }
+ .market-lock-pills {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ flex-wrap: wrap;
+ }
+ .mkt-btn {
+ min-height: 32px;
+ padding: 4px 10px;
+ border-radius: 999px;
+ font-size: 0.8rem;
+ font-weight: 750;
+ background: #0f172d;
+ color: var(--ink-2);
+ border: 1px solid var(--line);
+ }
+ .mkt-btn.active {
+ background: #1d4ed8;
+ color: #ffffff;
+ border-color: var(--cyan);
+ }
+ .lock-status-tag {
+ font-size: 0.78rem;
+ font-weight: 750;
+ color: var(--cyan);
+ }
+
+ 
+/* v4.2.26 欄位寬度與間距優化 */
+ .compact-strip {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 6px 10px;
+ padding: 10px 12px;
+ }
+ @media (min-width: 680px) {
+ .compact-strip {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 6px 14px;
+ }
+ }
+ .compact-cell {
+ min-width: 0;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ }
+ .compact-cell .val {
+ overflow: hidden;
+ text-overflow: ellipsis;
+ }
+ #rangeSelect {
+ width: auto !important;
+ min-width: 54px !important;
+ max-width: 66px !important;
+ min-height: 32px !important;
+ padding: 2px 6px !important;
+ font-size: 0.84rem !important;
+ font-weight: 800 !important;
+ border-radius: 8px !important;
+ flex-shrink: 0 !important;
+ }
+
+ 
+    /* v4.2.26 上班低調白底文書主題 */
+    :root {
+      --bg-0: #f1f5f9;
+      --bg-1: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.14);
+      --cyan: #0284c7;
+      --indigo: #4f46e5;
+      --rose: #dc2626;
+      --amber: #d97706;
+      --emerald: #059669;
+    }
+    body {
+      background: #f8fafc !important;
+      color: var(--ink) !important;
+    }
+    .topbar {
+      background: #ffffff !important;
+      border-bottom: 1px solid var(--line) !important;
+    }
+    .brand-title {
+      color: #0f172a !important;
+    }
+    .panel {
+      background: #ffffff !important;
+      border-color: var(--line) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    input, select, textarea {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.22) !important;
+    }
+    .status-pill, .stock-chip, .mkt-btn {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+    }
+    .stock-chip.active, .mkt-btn.active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: #2563eb !important;
+    }
+    .tab-item {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border-color: var(--line) !important;
+    }
+    .tab-item.active {
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+      border-color: #1d4ed8 !important;
+    }
+    .compact-strip, .sub-box, .news-card, .ai-point-card {
+      background: #f8fafc !important;
+      border-color: var(--line) !important;
+    }
+    .toast-bar {
+      background: #e0f2fe !important;
+      border-color: #38bdf8 !important;
+      color: #0c4a6e !important;
+    }
+    .toast-bar.warn {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #78350f !important;
+    }
+    canvas, #zoomChartCanvas {
+      background: #ffffff !important;
+      border-color: var(--line) !important;
+    }
+    .chart-zoom-overlay {
+      background: #f8fafc !important;
+    }
+    #zoomTitle {
+      color: #0f172a !important;
+    }
+
  </style>
 </head>
 <body>
@@ -492,7 +647,7 @@
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.22</span>
+ <span>v4.2.26</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightMarketBtn" title="行情與K線 狀態燈號"><span class="dot ok" id="marketDot"></span><span id="marketStatusText">行情燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
@@ -508,6 +663,15 @@
 
  <main class="shell">
  <section class="panel">
+ <div class="market-lock-bar" id="marketRegionBar">
+ <div class="market-lock-pills">
+ <button type="button" class="mkt-btn" data-region="US">🇺🇸 美股</button>
+ <button type="button" class="mkt-btn active" data-region="TW">🇹🇼 台股</button>
+ <button type="button" class="mkt-btn" data-region="CN">🇨🇳 陸股</button>
+ <button type="button" class="mkt-btn" data-region="ALL">🌐 全部</button>
+ </div>
+ <span class="lock-status-tag" id="marketLockBadge">🔒 已鎖定：台股 (TW)</span>
+ </div>
  <div class="search-bar">
  <input type="text" id="tickerInput" list="stockSuggestions" autocomplete="off" placeholder="代碼／名稱（8299、2330）" />
  <datalist id="stockSuggestions"></datalist>
@@ -531,9 +695,9 @@
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:nowrap;">
  <h2 class="hero-title" id="activeTickerTitle" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">請輸入股票代碼或名稱開始分析</h2>
  <select id="rangeSelect" aria-label="K線週期選單" style="width:auto;min-width:60px;max-width:72px;min-height:32px;padding:3px 7px;font-size:0.84rem;font-weight:700;border-radius:8px;flex-shrink:0;">
- <option value="1d">1D</option>
+ <option value="1d" selected>1D</option>
  <option value="5d">1W</option>
- <option value="1mo" selected>1M</option>
+ <option value="1d" selected>1M</option>
  <option value="3mo">3M</option>
  <option value="6mo">6M</option>
  <option value="1y">1Y</option>
@@ -550,7 +714,7 @@
  <span class="compact-cell"><span class="lbl">更新</span><span class="val" id="stripTime">—</span></span>
  <span class="compact-cell"><span class="lbl">來源</span><span class="val" id="stripSource">—</span></span>
  <span class="compact-cell"><span class="lbl">AI 傾向</span><span class="val" id="stripBias">本機分析可用</span></span>
-        <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每10秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (10s)</span></button>
+ <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每10秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (10s)</span></button>
  </div>
 
  <div class="compact-strip" style="margin-top:8px;" id="hoverInspector">
@@ -830,7 +994,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4222";
+ const STORAGE_KEY = "stock_chase_platform_v4226";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -850,13 +1014,45 @@
  quoteApiKey: "",
  gasUrl: "",
  activeTicker: "",
- chartRange: "1mo",
+ chartRange: "1d",
  watchlist: [],
  customNames: {},
  positions: {},
  auditRecords: [],
  ideas: []
  };
+
+ const MARKET_PRESETS = {
+ US: [
+ { code: "NVDA", name: "輝達 NVIDIA", seed: 138 },
+ { code: "MU", name: "美光 Micron", seed: 105 },
+ { code: "AAPL", name: "蘋果 Apple", seed: 242 },
+ { code: "TSLA", name: "特斯拉 Tesla", seed: 345 }
+ ],
+ TW: [
+ { code: "8299", name: "群聯", seed: 1665 },
+ { code: "2330", name: "台積電", seed: 1085 },
+ { code: "2345", name: "智邦", seed: 642 },
+ { code: "0050", name: "元大台灣50", seed: 198 }
+ ],
+ CN: [
+ { code: "600519", name: "貴州茅台", seed: 1520 },
+ { code: "300750", name: "寧德時代", seed: 245 },
+ { code: "002594", name: "比亞迪", seed: 295 },
+ { code: "601127", name: "賽力斯", seed: 128 }
+ ]
+ };
+
+ function getLockedMarket() {
+ return (state && state.marketRegion) ? state.marketRegion : "TW";
+ }
+
+ function getMarketLabel(region) {
+ if (region === "US") return "🇺🇸 美股 (US)";
+ if (region === "CN") return "🇨🇳 陸股 (CN)";
+ if (region === "ALL") return "🌐 全市場 (ALL)";
+ return "🇹🇼 台股 (TW)";
+ }
 
  let state = loadState();
  let liveSeries = [];
@@ -926,13 +1122,26 @@
 
  function resolveTickerOrName(rawQuery) {
  const q = String(rawQuery || "").trim();
- if (!q) return { code: "", name: "" };
- const leadingCodeMatch = q.match(/^([A-Z0-9]{2,8}(?:\.TW|\.TWO)?)\s+(.+)$/i);
+ const region = getLockedMarket();
+ if (!q) {
+ const preset = (MARKET_PRESETS[region] && MARKET_PRESETS[region][0]) || MARKET_PRESETS.TW[0];
+ return { code: preset.code, name: preset.name };
+ }
+ const leadingCodeMatch = q.match(/^([A-Z0-9]{2,8}(?:\.TW|\.TWO|\.SS|\.SZ)?)\s+(.+)$/i);
  if (leadingCodeMatch) {
  return { code: leadingCodeMatch[1].toUpperCase(), name: leadingCodeMatch[2].trim() };
  }
  const qLower = q.toLowerCase();
- const upper = q.toUpperCase().replace(/\.TW$|\.TWO$/, "");
+ const upper = q.toUpperCase().replace(/\.TW$|\.TWO$|\.SS$|\.SZ$/, "");
+
+ // 先在已鎖定國家的預設清單比對中文名稱或代碼
+ const regionPresets = MARKET_PRESETS[region] || [];
+ for (let p = 0; p < regionPresets.length; p++) {
+ if (regionPresets[p].code === upper || regionPresets[p].name.toLowerCase().indexOf(qLower) !== -1) {
+ return { code: regionPresets[p].code, name: regionPresets[p].name };
+ }
+ }
+
  const customMap = state.customNames || {};
  const allEntries = Object.entries(customMap)
  .concat((state.watchlist || []).map(function (c) { return [c, customMap[c] || COMPANY_NAMES[c] || ""]; }))
@@ -966,369 +1175,388 @@
  }
 
  function fetchWithTimeout(url, timeoutMs) {
-        const ms = timeoutMs || 4500;
-        return new Promise(function (resolve, reject) {
-          const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
-          fetch(url)
-            .then(function (r) {
-              clearTimeout(timer);
-              if (!r.ok) throw new Error("HTTP " + r.status);
-              return r.json();
-            })
-            .then(function (json) {
-              clearTimeout(timer);
-              resolve(json);
-            })
-            .catch(function (err) {
-              clearTimeout(timer);
-              reject(err);
-            });
-        });
-      }
+ const ms = timeoutMs || 4500;
+ return new Promise(function (resolve, reject) {
+ const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
+ fetch(url)
+ .then(function (r) {
+ clearTimeout(timer);
+ if (!r.ok) throw new Error("HTTP " + r.status);
+ return r.json();
+ })
+ .then(function (json) {
+ clearTimeout(timer);
+ resolve(json);
+ })
+ .catch(function (err) {
+ clearTimeout(timer);
+ reject(err);
+ });
+ });
+ }
 
-      async function fetchJsonFast(url) {
-        const endpoints = [
-          url,
-          "https://corsproxy.io/?" + encodeURIComponent(url),
-          "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
-        ];
-        return await new Promise(function (resolve, reject) {
-          let settled = false;
-          let failCount = 0;
-          endpoints.forEach(function (ep) {
-            fetchWithTimeout(ep, 4500)
-              .then(function (json) {
-                if (!settled && json) { settled = true; resolve(json); }
-              })
-              .catch(function (err) {
-                failCount++;
-                if (!settled && failCount === endpoints.length) { settled = true; reject(err); }
-              });
-          });
-        });
-      }
+ async function fetchJsonFast(url) {
+ const endpoints = [
+ url,
+ "https://corsproxy.io/?" + encodeURIComponent(url),
+ "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+ ];
+ return await new Promise(function (resolve, reject) {
+ let settled = false;
+ let failCount = 0;
+ endpoints.forEach(function (ep) {
+ fetchWithTimeout(ep, 4500)
+ .then(function (json) {
+ if (!settled && json) { settled = true; resolve(json); }
+ })
+ .catch(function (err) {
+ failCount++;
+ if (!settled && failCount === endpoints.length) { settled = true; reject(err); }
+ });
+ });
+ });
+ }
 
-      function isTwStock(code) {
-        return /^\d{4,6}[A-Z]?(\.TW|\.TWO)?$/.test(String(code || "").toUpperCase());
-      }
+ function isTwStock(code) {
+ return /^\d{4,6}[A-Z]?(\.TW|\.TWO)?$/.test(String(code || "").toUpperCase());
+ }
 
-      function formatVol(v) {
-        if (isTwStock(state.activeTicker)) {
-          return Math.round((v || 0) / 1000).toLocaleString() + " 張";
-        }
-        return Number(v || 0).toLocaleString() + " 股";
-      }
+ function formatVol(v) {
+ if (isTwStock(state.activeTicker)) {
+ return Math.round((v || 0) / 1000).toLocaleString() + " 張";
+ }
+ return Number(v || 0).toLocaleString() + " 股";
+ }
 
-      function syncMergedQuoteBar() {
-        const tEl = byId("stripTarget");
-        const pEl = byId("stripPrice");
-        const cEl = byId("stripChange");
-        const vEl = byId("stripVol");
-        const tmEl = byId("stripTime");
-        const sEl = byId("stripSource");
-        if (!tEl || !pEl || !cEl || !vEl || !tmEl || !sEl) return;
+ function syncMergedQuoteBar() {
+ const tEl = byId("stripTarget");
+ const pEl = byId("stripPrice");
+ const cEl = byId("stripChange");
+ const vEl = byId("stripVol");
+ const tmEl = byId("stripTime");
+ const sEl = byId("stripSource");
+ if (!tEl || !pEl || !cEl || !vEl || !tmEl || !sEl) return;
 
-        tEl.textContent = state.activeTicker ? formatTickerLabel(state.activeTicker) : "—";
-        sEl.textContent = liveMeta.source || "—";
+ tEl.textContent = state.activeTicker ? formatTickerLabel(state.activeTicker) : "—";
+ sEl.textContent = liveMeta.source || "—";
 
-        const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
-        const priceVal = (liveMeta.price != null) ? liveMeta.price : (lastPt ? lastPt.price : null);
-        const pctVal = (liveMeta.pct != null) ? liveMeta.pct : (lastPt ? lastPt.pct : null);
-        const volVal = (liveMeta.vol) ? liveMeta.vol : (lastPt ? lastPt.vol : 0);
+ const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
+ const priceVal = (liveMeta.price != null) ? liveMeta.price : (lastPt ? lastPt.price : null);
+ const pctVal = (liveMeta.pct != null) ? liveMeta.pct : (lastPt ? lastPt.pct : null);
+ const volVal = (liveMeta.vol) ? liveMeta.vol : (lastPt ? lastPt.vol : 0);
 
-        if (priceVal == null || isNaN(priceVal)) {
-          pEl.textContent = "—";
-          cEl.textContent = "—";
-          cEl.className = "val";
-          vEl.textContent = "—";
-          tmEl.textContent = "—";
-          return;
-        }
+ if (priceVal == null || isNaN(priceVal)) {
+ pEl.textContent = "—";
+ cEl.textContent = "—";
+ cEl.className = "val";
+ vEl.textContent = "—";
+ tmEl.textContent = "—";
+ return;
+ }
 
-        const numPct = Number(pctVal || 0);
-        const sign = numPct >= 0 ? ("+" + numPct.toFixed(2) + "%") : (numPct.toFixed(2) + "%");
-        const cls = numPct > 0 ? "val up" : (numPct < 0 ? "val down" : "val");
+ const numPct = Number(pctVal || 0);
+ const sign = numPct >= 0 ? ("+" + numPct.toFixed(2) + "%") : (numPct.toFixed(2) + "%");
+ const cls = numPct > 0 ? "val up" : (numPct < 0 ? "val down" : "val");
 
-        pEl.textContent = Number(priceVal).toFixed(2);
-        pEl.className = cls;
-        cEl.textContent = sign;
-        cEl.className = cls;
-        vEl.textContent = formatVol(volVal);
-        tmEl.textContent = liveMeta.timeStr || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
-      }
+ pEl.textContent = Number(priceVal).toFixed(2);
+ pEl.className = cls;
+ cEl.textContent = sign;
+ cEl.className = cls;
+ vEl.textContent = formatVol(volVal);
+ tmEl.textContent = liveMeta.timeStr || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+ }
 
-      function buildLocalMarketSeries(code, pctBias) {
-        const seedMap = {
-          "8299": 1665, "2330": 1085, "2345": 642, "2317": 218,
-          "2454": 1390, "2382": 312, "3231": 124, "0050": 198, "NVDA": 138
-        };
-        const clean = String(code || "").toUpperCase().replace(/\.TW$|\.TWO$/, "");
-        const base = seedMap[clean] || 120;
-        const nowStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
-        const dir = (pctBias === "bullish") ? 1 : ((pctBias === "bearish") ? -1 : 0);
-        const pts = [];
-        for (let k = 6; k >= 1; k--) {
-          const wave = ((k % 2 === 0) ? 0.006 : -0.005) + dir * 0.003;
-          const p = Number((base * (1 - k * 0.004 * dir + wave)).toFixed(2));
-          pts.push({
-            date: nowStr,
-            open: p,
-            high: Number((p * 1.007).toFixed(2)),
-            low: Number((p * 0.993).toFixed(2)),
-            price: p,
-            vol: Math.round(1500000 + k * 180000),
-            pct: Number((wave * 100).toFixed(2)),
-            event: "基準參考"
-          });
-        }
-        const lastPct = (dir === 1) ? 1.45 : ((dir === -1) ? -1.85 : 0.35);
-        pts.push({
-          date: nowStr,
-          open: Number((base / (1 + lastPct / 100)).toFixed(2)),
-          high: Number((base * 1.008).toFixed(2)),
-          low: Number((base * 0.991).toFixed(2)),
-          price: Number(base.toFixed(2)),
-          vol: 1859000,
-          pct: lastPct,
-          event: "等待即時報價"
-        });
-        return pts;
-      }
+ function buildLocalMarketSeries(code, pctBias) {
+ const seedMap = {
+ "8299": 1665, "2330": 1085, "2345": 642, "2317": 218,
+ "2454": 1390, "2382": 312, "3231": 124, "0050": 198, "NVDA": 138
+ };
+ const clean = String(code || "").toUpperCase().replace(/\.TW$|\.TWO$/, "");
+ const base = seedMap[clean] || 120;
+ const nowStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
+ const dir = (pctBias === "bullish") ? 1 : ((pctBias === "bearish") ? -1 : 0);
+ const pts = [];
+ for (let k = 6; k >= 1; k--) {
+ const wave = ((k % 2 === 0) ? 0.006 : -0.005) + dir * 0.003;
+ const p = Number((base * (1 - k * 0.004 * dir + wave)).toFixed(2));
+ pts.push({
+ date: nowStr,
+ open: p,
+ high: Number((p * 1.007).toFixed(2)),
+ low: Number((p * 0.993).toFixed(2)),
+ price: p,
+ vol: Math.round(1500000 + k * 180000),
+ pct: Number((wave * 100).toFixed(2)),
+ event: "基準參考"
+ });
+ }
+ const lastPct = (dir === 1) ? 1.45 : ((dir === -1) ? -1.85 : 0.35);
+ pts.push({
+ date: nowStr,
+ open: Number((base / (1 + lastPct / 100)).toFixed(2)),
+ high: Number((base * 1.008).toFixed(2)),
+ low: Number((base * 0.991).toFixed(2)),
+ price: Number(base.toFixed(2)),
+ vol: 1859000,
+ pct: lastPct,
+ event: "等待即時報價"
+ });
+ return pts;
+ }
 
-      function applyMarketDataImmediate(upper, points, sourceLabel, shortName, keepHover) {
-        const wasAtEnd = !keepHover || (hoveredIndex >= Math.max(0, liveSeries.length - 1));
-        liveSeries = points;
-        if (wasAtEnd) hoveredIndex = Math.max(0, liveSeries.length - 1);
-        const lastPt = liveSeries[liveSeries.length - 1];
-        liveMeta = {
-          source: sourceLabel,
-          shortName: shortName || getCompanyName(upper),
-          price: lastPt.price,
-          pct: lastPt.pct,
-          vol: lastPt.vol,
-          timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
-        };
-        if (byId("marketDot")) byId("marketDot").className = "dot ok";
-        renderAll();
-      }
+ function applyMarketDataImmediate(upper, points, sourceLabel, shortName, keepHover) {
+ const wasAtEnd = !keepHover || (hoveredIndex >= Math.max(0, liveSeries.length - 1));
+ liveSeries = points;
+ if (wasAtEnd) hoveredIndex = Math.max(0, liveSeries.length - 1);
+ const lastPt = liveSeries[liveSeries.length - 1];
+ liveMeta = {
+ source: sourceLabel,
+ shortName: shortName || getCompanyName(upper),
+ price: lastPt.price,
+ pct: lastPt.pct,
+ vol: lastPt.vol,
+ timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+ };
+ if (byId("marketDot")) byId("marketDot").className = "dot ok";
+ renderAll();
+ }
 
-      // 台灣證交所／櫃買中心 MIS 即時盤中報價（支援上市 tse_ 與上櫃 otc_）
-      async function fetchTwseMisRealtime(cleanCode) {
-        if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
-        const misUrl = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
-          + encodeURIComponent("tse_" + cleanCode + ".tw|otc_" + cleanCode + ".tw")
-          + "&json=1&delay=0&_=" + Date.now();
-        try {
-          const json = await fetchJsonFast(misUrl);
-          const list = (json && Array.isArray(json.msgArray)) ? json.msgArray : [];
-          const info = list.find(function (m) {
-            return m && m.c === cleanCode && (m.z !== "-" || m.y !== "-");
-          });
-          if (!info) return null;
-          const prevClose = parseFloat(info.y);
-          // 若盤中撮合中 z 為 "-"，取最佳一檔買賣價或昨收
-          let tradePrice = parseFloat(info.z);
-          if (isNaN(tradePrice) || tradePrice <= 0) {
-            const bestBid = parseFloat(String(info.b || "").split("_")[0]);
-            const bestAsk = parseFloat(String(info.a || "").split("_")[0]);
-            tradePrice = (!isNaN(bestBid) && bestBid > 0) ? bestBid : ((!isNaN(bestAsk) && bestAsk > 0) ? bestAsk : prevClose);
-          }
-          if (isNaN(tradePrice) || tradePrice <= 0) return null;
-          const openP = parseFloat(info.o) > 0 ? parseFloat(info.o) : tradePrice;
-          const highP = parseFloat(info.h) > 0 ? parseFloat(info.h) : Math.max(openP, tradePrice);
-          const lowP = parseFloat(info.l) > 0 ? parseFloat(info.l) : Math.min(openP, tradePrice);
-          const volShares = (parseFloat(info.v) || 0) * 1000;
-          const pct = (!isNaN(prevClose) && prevClose > 0)
-            ? Number((((tradePrice - prevClose) / prevClose) * 100).toFixed(2))
-            : 0;
-          return {
-            code: cleanCode,
-            name: info.n || getCompanyName(cleanCode),
-            price: Number(tradePrice.toFixed(2)),
-            open: Number(openP.toFixed(2)),
-            high: Number(highP.toFixed(2)),
-            low: Number(lowP.toFixed(2)),
-            prevClose: prevClose,
-            vol: volShares,
-            pct: pct,
-            time: info.t || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
-            ex: info.ex === "otc" ? "櫃買即時" : "證交所即時"
-          };
-        } catch (e) {
-          return null;
-        }
-      }
+ // 台灣證交所／櫃買中心 MIS 即時盤中報價（支援上市 tse_ 與上櫃 otc_）
+ async function fetchTwseMisRealtime(cleanCode) {
+ if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
+ const misUrl = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
+ + encodeURIComponent("tse_" + cleanCode + ".tw|otc_" + cleanCode + ".tw")
+ + "&json=1&delay=0&_=" + Date.now();
+ try {
+ const json = await fetchJsonFast(misUrl);
+ const list = (json && Array.isArray(json.msgArray)) ? json.msgArray : [];
+ const info = list.find(function (m) {
+ return m && m.c === cleanCode && (m.z !== "-" || m.y !== "-");
+ });
+ if (!info) return null;
+ const prevClose = parseFloat(info.y);
+ // 若盤中撮合中 z 為 "-"，取最佳一檔買賣價或昨收
+ let tradePrice = parseFloat(info.z);
+ if (isNaN(tradePrice) || tradePrice <= 0) {
+ const bestBid = parseFloat(String(info.b || "").split("_")[0]);
+ const bestAsk = parseFloat(String(info.a || "").split("_")[0]);
+ tradePrice = (!isNaN(bestBid) && bestBid > 0) ? bestBid : ((!isNaN(bestAsk) && bestAsk > 0) ? bestAsk : prevClose);
+ }
+ if (isNaN(tradePrice) || tradePrice <= 0) return null;
+ const openP = parseFloat(info.o) > 0 ? parseFloat(info.o) : tradePrice;
+ const highP = parseFloat(info.h) > 0 ? parseFloat(info.h) : Math.max(openP, tradePrice);
+ const lowP = parseFloat(info.l) > 0 ? parseFloat(info.l) : Math.min(openP, tradePrice);
+ const volShares = (parseFloat(info.v) || 0) * 1000;
+ const pct = (!isNaN(prevClose) && prevClose > 0)
+ ? Number((((tradePrice - prevClose) / prevClose) * 100).toFixed(2))
+ : 0;
+ return {
+ code: cleanCode,
+ name: info.n || getCompanyName(cleanCode),
+ price: Number(tradePrice.toFixed(2)),
+ open: Number(openP.toFixed(2)),
+ high: Number(highP.toFixed(2)),
+ low: Number(lowP.toFixed(2)),
+ prevClose: prevClose,
+ vol: volShares,
+ pct: pct,
+ time: info.t || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
+ ex: info.ex === "otc" ? "櫃買即時" : "證交所即時"
+ };
+ } catch (e) {
+ return null;
+ }
+ }
 
-      function mergeRealtimeQuoteIntoSeries(rt) {
-        if (!rt) return;
-        const nowTime = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
-        const todayStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
-        if (rt.name && !state.customNames[rt.code] && !COMPANY_NAMES[rt.code]) {
-          state.customNames[rt.code] = rt.name;
-        }
-        if (state.chartRange === "1d") {
-          // 1D 日內分時波動模式：累積盤中每次抓取的跳動點
-          const isRealIntraday = liveSeries.length > 0 && liveMeta.source && liveMeta.source.indexOf("即時") !== -1;
-          const basePts = isRealIntraday ? liveSeries.slice() : [{
-            date: "開盤",
-            open: rt.open,
-            high: rt.open,
-            low: rt.open,
-            price: rt.open,
-            vol: Math.round(rt.vol * 0.15),
-            pct: rt.prevClose ? Number((((rt.open - rt.prevClose) / rt.prevClose) * 100).toFixed(2)) : 0,
-            event: "開盤價"
-          }];
-          const last = basePts[basePts.length - 1];
-          if (last && last.date === rt.time) {
-            last.price = rt.price;
-            last.high = Math.max(last.high, rt.price);
-            last.low = Math.min(last.low, rt.price);
-            last.vol = rt.vol;
-            last.pct = rt.pct;
-          } else {
-            basePts.push({
-              date: rt.time || nowTime,
-              open: last ? last.price : rt.open,
-              high: Math.max(last ? last.price : rt.open, rt.price),
-              low: Math.min(last ? last.price : rt.open, rt.price),
-              price: rt.price,
-              vol: rt.vol,
-              pct: rt.pct,
-              event: "盤中即時成交"
-            });
-          }
-          applyMarketDataImmediate(rt.code, basePts.slice(-60), rt.ex + " 1D波動", rt.name, true);
-        } else {
-          // 日K（1W/1M/3M/6M/1Y）：更新最後一根 K 棒為即時開高低收與成交量
-          const pts = liveSeries.length ? liveSeries.slice() : buildLocalMarketSeries(rt.code, currentBias);
-          const last = pts[pts.length - 1];
-          if (last) {
-            last.date = todayStr;
-            last.open = rt.open;
-            last.high = Math.max(rt.high, rt.price);
-            last.low = Math.min(rt.low, rt.price);
-            last.price = rt.price;
-            last.vol = rt.vol || last.vol;
-            last.pct = rt.pct;
-            last.event = "盤中即時成交";
-          }
-          applyMarketDataImmediate(rt.code, pts, rt.ex + "報價", rt.name, true);
-        }
-      }
+ function mergeRealtimeQuoteIntoSeries(rt) {
+ if (!rt) return;
+ const nowTime = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+ const todayStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
+ if (rt.name && !state.customNames[rt.code] && !COMPANY_NAMES[rt.code]) {
+ state.customNames[rt.code] = rt.name;
+ }
+ if (state.chartRange === "1d") {
+ // 1D 日內分時波動模式：累積盤中每次抓取的跳動點
+ const isRealIntraday = liveSeries.length > 0 && liveMeta.source && liveMeta.source.indexOf("即時") !== -1;
+ const basePts = isRealIntraday ? liveSeries.slice() : [{
+ date: "開盤",
+ open: rt.open,
+ high: rt.open,
+ low: rt.open,
+ price: rt.open,
+ vol: Math.round(rt.vol * 0.15),
+ pct: rt.prevClose ? Number((((rt.open - rt.prevClose) / rt.prevClose) * 100).toFixed(2)) : 0,
+ event: "開盤價"
+ }];
+ const last = basePts[basePts.length - 1];
+ if (last && last.date === rt.time) {
+ last.price = rt.price;
+ last.high = Math.max(last.high, rt.price);
+ last.low = Math.min(last.low, rt.price);
+ last.vol = rt.vol;
+ last.pct = rt.pct;
+ } else {
+ basePts.push({
+ date: rt.time || nowTime,
+ open: last ? last.price : rt.open,
+ high: Math.max(last ? last.price : rt.open, rt.price),
+ low: Math.min(last ? last.price : rt.open, rt.price),
+ price: rt.price,
+ vol: rt.vol,
+ pct: rt.pct,
+ event: "盤中即時成交"
+ });
+ }
+ applyMarketDataImmediate(rt.code, basePts.slice(-60), rt.ex + " 1D波動", rt.name, true);
+ } else {
+ // 日K（1W/1M/3M/6M/1Y）：更新最後一根 K 棒為即時開高低收與成交量
+ const pts = liveSeries.length ? liveSeries.slice() : buildLocalMarketSeries(rt.code, currentBias);
+ const last = pts[pts.length - 1];
+ if (last) {
+ last.date = todayStr;
+ last.open = rt.open;
+ last.high = Math.max(rt.high, rt.price);
+ last.low = Math.min(rt.low, rt.price);
+ last.price = rt.price;
+ last.vol = rt.vol || last.vol;
+ last.pct = rt.pct;
+ last.event = "盤中即時成交";
+ }
+ applyMarketDataImmediate(rt.code, pts, rt.ex + "報價", rt.name, true);
+ }
+ }
 
-      async function fetchRealMarketData(code, isBackgroundPoll) {
-        if (!code) return false;
-        const mySeq = ++fetchSeq;
-        const upper = String(code).trim().toUpperCase();
-        const clean = upper.replace(/\.TW$|\.TWO$/, "");
-        const range = state.chartRange || "1mo";
-        const interval = (range === "1d") ? "5m" : "1d";
+ function getCandidatesForRegion(cleanCode, region) {
+ if (/(\.TW|\.TWO|\.SS|\.SZ)$/i.test(cleanCode)) return [cleanCode];
+ if (region === "US") {
+ return [cleanCode];
+ }
+ if (region === "CN") {
+ if (/^6/.test(cleanCode)) return [cleanCode + ".SS", cleanCode + ".SZ"];
+ if (/^(0|3)/.test(cleanCode)) return [cleanCode + ".SZ", cleanCode + ".SS"];
+ return [cleanCode + ".SS", cleanCode + ".SZ"];
+ }
+ if (region === "TW") {
+ return [cleanCode + ".TW", cleanCode + ".TWO"];
+ }
+ // ALL 全部模式
+ if (/^\d{4,6}[A-Z]?$/.test(cleanCode)) {
+ if (/^60\d{4}$/.test(cleanCode)) return [cleanCode + ".SS", cleanCode + ".TW", cleanCode + ".TWO"];
+ return [cleanCode + ".TW", cleanCode + ".TWO", cleanCode + ".SS", cleanCode + ".SZ"];
+ }
+ return [cleanCode];
+ }
 
-        if (!isBackgroundPoll && (!liveSeries.length || liveMeta.source === "")) {
-          applyMarketDataImmediate(upper, buildLocalMarketSeries(upper, currentBias), "載入報價中...", getCompanyName(upper));
-        }
+ async function fetchRealMarketData(code, isBackgroundPoll) {
+ if (!code) return false;
+ const mySeq = ++fetchSeq;
+ const region = getLockedMarket();
+ const upper = String(code).trim().toUpperCase();
+ const clean = upper.replace(/\.TW$|\.TWO$|\.SS$|\.SZ$/, "");
+ const range = state.chartRange || "1d";
+ const interval = (range === "1d") ? "5m" : "1d";
 
-        // 1. 台股優先并行抓取證交所/櫃買 MIS 即時盤中成交價（解決無即時波動問題）
-        if (/^\d{4,6}[A-Z]?$/.test(clean)) {
-          fetchTwseMisRealtime(clean).then(function (rt) {
-            if (rt && state.activeTicker && state.activeTicker.replace(/\.TW$|\.TWO$/, "") === clean) {
-              mergeRealtimeQuoteIntoSeries(rt);
-            }
-          });
-        }
+ if (!isBackgroundPoll && (!liveSeries.length || liveMeta.source === "")) {
+ applyMarketDataImmediate(upper, buildLocalMarketSeries(upper, currentBias), "載入報價中...", getCompanyName(upper));
+ }
 
-        // 背景輪詢時，台股已透過 MIS 即時更新，避免每 10 秒重刷整段歷史 K 線
-        if (isBackgroundPoll && /^\d{4,6}[A-Z]?$/.test(clean)) {
-          return true;
-        }
+ // 1. 若鎖定台股（或 ALL 且為台股代碼），並行抓證交所／櫃買 MIS 即時盤中報價
+ if ((region === "TW" || region === "ALL") && /^\d{4,6}[A-Z]?$/.test(clean) && !/^60\d{4}$/.test(clean)) {
+ fetchTwseMisRealtime(clean).then(function (rt) {
+ if (rt && state.activeTicker && state.activeTicker.replace(/\.TW$|\.TWO$/, "") === clean) {
+ mergeRealtimeQuoteIntoSeries(rt);
+ }
+ });
+ }
 
-        // 2. 抓取歷史 K 線與美股即時報價（Yahoo Chart API + 多路代理）
-        const candidates = (/^\d{4,6}[A-Z]?$/.test(upper) && !upper.endsWith(".TW") && !upper.endsWith(".TWO"))
-          ? [upper + ".TW", upper + ".TWO"]
-          : [upper];
+ if (isBackgroundPoll && region === "TW" && /^\d{4,6}[A-Z]?$/.test(clean)) {
+ return true;
+ }
 
-        for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
-          try {
-            const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
-            const json = await fetchJsonFast(url);
-            if (mySeq !== fetchSeq) return false;
-            const result = json && json.chart && json.chart.result && json.chart.result[0];
-            if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
-              const meta = result.meta || {};
-              const quotes = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
-              const timestamps = result.timestamp || [];
-              const opens = quotes.open || [];
-              const highs = quotes.high || [];
-              const lows = quotes.low || [];
-              const closes = quotes.close || [];
-              const volumes = quotes.volume || [];
-              const pts = [];
-              for (let i = 0; i < timestamps.length; i++) {
-                const c = closes[i];
-                if (c === null || c === undefined || isNaN(c)) continue;
-                const dt = new Date(timestamps[i] * 1000);
-                const dateStr = (range === "1d")
-                  ? (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"))
-                  : (dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0"));
-                const o = (opens[i] != null) ? opens[i] : c;
-                const h = (highs[i] != null) ? highs[i] : c;
-                const l = (lows[i] != null) ? lows[i] : c;
-                const v = (volumes[i] != null) ? volumes[i] : 0;
-                const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
-                const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
-                pts.push({
-                  date: dateStr,
-                  open: Number(o),
-                  high: Number(h),
-                  low: Number(l),
-                  price: Number(c),
-                  vol: Number(v),
-                  pct: pct,
-                  event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "即時行情")
-                });
-              }
-              if (pts.length > 0) {
-                const apiName = meta.shortName || meta.longName || getCompanyName(upper);
-                if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
-                  state.customNames[upper] = apiName;
-                  saveState();
-                }
-                applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll);
-                return true;
-              }
-            }
-          } catch (e) {}
-        }
-        return true;
-      }
+ // 2. 依鎖定國家產生候選代碼（美股不加 .TW/.SS，陸股走 .SS/.SZ，台股走 .TW/.TWO）
+ const candidates = getCandidatesForRegion(clean, region);
 
-      let livePollingEnabled = true;
-      let livePollingTimer = null;
+ for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
+ try {
+ const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
+ const json = await fetchJsonFast(url);
+ if (mySeq !== fetchSeq) return false;
+ const result = json && json.chart && json.chart.result && json.chart.result[0];
+ if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
+ const meta = result.meta || {};
+ const quotes = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
+ const timestamps = result.timestamp || [];
+ const opens = quotes.open || [];
+ const highs = quotes.high || [];
+ const lows = quotes.low || [];
+ const closes = quotes.close || [];
+ const volumes = quotes.volume || [];
+ const pts = [];
+ for (let i = 0; i < timestamps.length; i++) {
+ const c = closes[i];
+ if (c === null || c === undefined || isNaN(c)) continue;
+ const dt = new Date(timestamps[i] * 1000);
+ const dateStr = (range === "1d")
+ ? (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"))
+ : (dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0"));
+ const o = (opens[i] != null) ? opens[i] : c;
+ const h = (highs[i] != null) ? highs[i] : c;
+ const l = (lows[i] != null) ? lows[i] : c;
+ const v = (volumes[i] != null) ? volumes[i] : 0;
+ const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
+ const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
+ pts.push({
+ date: dateStr,
+ open: Number(o),
+ high: Number(h),
+ low: Number(l),
+ price: Number(c),
+ vol: Number(v),
+ pct: pct,
+ event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "即時行情")
+ });
+ }
+ if (pts.length > 0) {
+ const apiName = meta.shortName || meta.longName || getCompanyName(upper);
+ if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
+ state.customNames[upper] = apiName;
+ saveState();
+ }
+ applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll);
+ return true;
+ }
+ }
+ } catch (e) {}
+ }
+ return true;
+ }
 
-      function startLiveQuotePolling() {
-        clearInterval(livePollingTimer);
-        livePollingTimer = setInterval(function () {
-          if (!livePollingEnabled || !state.activeTicker || document.hidden) return;
-          fetchRealMarketData(state.activeTicker, true);
-        }, 10000);
-      }
+ let livePollingEnabled = true;
+ let livePollingTimer = null;
 
-      function toggleLiveQuotePolling() {
-        livePollingEnabled = !livePollingEnabled;
-        const dot = byId("livePollDot");
-        const lbl = byId("livePollLabel");
-        if (dot) dot.className = livePollingEnabled ? "dot ok" : "dot";
-        if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (10s)" : "即時輪詢 已暫停";
-        if (livePollingEnabled && state.activeTicker) {
-          fetchRealMarketData(state.activeTicker, true);
-          showToast("🟢 已開啟即時盤中輪詢（每 10 秒自動更新股價波動）");
-        } else {
-          showToast("⏸️ 已暫停自動輪詢（仍可按「⚡ 重抓」手動更新）");
-        }
-      }
+ function startLiveQuotePolling() {
+ clearInterval(livePollingTimer);
+ livePollingTimer = setInterval(function () {
+ if (!livePollingEnabled || !state.activeTicker || document.hidden) return;
+ fetchRealMarketData(state.activeTicker, true);
+ }, 10000);
+ }
 
-      function syncPositionInputs() {
+ function toggleLiveQuotePolling() {
+ livePollingEnabled = !livePollingEnabled;
+ const dot = byId("livePollDot");
+ const lbl = byId("livePollLabel");
+ if (dot) dot.className = livePollingEnabled ? "dot ok" : "dot";
+ if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (10s)" : "即時輪詢 已暫停";
+ if (livePollingEnabled && state.activeTicker) {
+ fetchRealMarketData(state.activeTicker, true);
+ showToast("🟢 已開啟即時盤中輪詢（每 10 秒自動更新股價波動）");
+ } else {
+ showToast("⏸️ 已暫停自動輪詢（仍可按「⚡ 重抓」手動更新）");
+ }
+ }
+
+ function syncPositionInputs() {
  const code = state.activeTicker || "8299";
  const saved = (state.positions && state.positions[code]) || {};
  if (byId("posQtyInput")) byId("posQtyInput").value = (saved.qty != null) ? saved.qty : "";
@@ -1911,7 +2139,7 @@
  const payload = {
  ticker: state.activeTicker,
  label: tickerLabel,
- range: state.chartRange || "1mo",
+ range: state.chartRange || "1d",
  position: pos,
  userIdeas: tickerIdeas.slice(0, 5),
  recentBars: liveSeries.slice(-15)
@@ -1983,25 +2211,28 @@
  const splitX = 720;
 
  tCtx.clearRect(0, 0, w, h);
- tCtx.fillStyle = "#060a17";
+ const tBg = tCtx.createLinearGradient(0, 0, 0, h);
+ tBg.addColorStop(0, "#ffffff");
+ tBg.addColorStop(1, "#f8fafc");
+ tCtx.fillStyle = tBg;
  tCtx.fillRect(0, 0, w, h);
 
  vCtx.clearRect(0, 0, volCanvas.width, volCanvas.height);
- vCtx.fillStyle = "#060a17";
+ vCtx.fillStyle = "#f8fafc";
  vCtx.fillRect(0, 0, volCanvas.width, volCanvas.height);
 
- tCtx.strokeStyle = "rgba(148, 163, 184, 0.12)";
- tCtx.lineWidth = 1;
  for (let i = 1; i <= 4; i++) {
  const y = (h / 5) * i;
+ tCtx.strokeStyle = "rgba(15, 23, 42, 0.08)";
+ tCtx.lineWidth = 1;
  tCtx.beginPath();
- tCtx.moveTo(48, y);
+ tCtx.moveTo(56, y);
  tCtx.lineTo(w - 24, y);
  tCtx.stroke();
  }
 
  if (!state.activeTicker) {
- tCtx.fillStyle = "#94a3b8";
+ tCtx.fillStyle = "#475569";
  tCtx.font = "600 16px sans-serif";
  tCtx.fillText("輸入股票代碼或名稱並按下「開始分析」即可顯示 K 線與 1W / 1M / 1Q 趨勢虛線", 64, 148);
  updateInspector(0);
@@ -2015,10 +2246,38 @@
 
  const minP = Math.min.apply(null, liveSeries.map(function (d) { return d.low; }));
  const maxP = Math.max.apply(null, liveSeries.map(function (d) { return d.high; }));
- const spanP = Math.max(0.01, maxP - minP);
- function mapY(p) { return (h - 42) - ((p - minP) / spanP) * (h - 86); }
+ const padP = Math.max(0.2, (maxP - minP) * 0.08);
+ const yMin = minP - padP;
+ const yMax = maxP + padP;
+ const spanP = Math.max(0.01, yMax - yMin);
+ function mapY(p) { return (h - 36) - ((p - yMin) / spanP) * (h - 72); }
 
- const candleW = Math.max(4, Math.min(14, ((splitX - 64) / Math.max(1, liveSeries.length)) * 0.56));
+ // 左側價格刻度
+ tCtx.fillStyle = "#475569";
+ tCtx.font = "600 11px sans-serif";
+ tCtx.fillText(yMax.toFixed(1), 8, mapY(yMax) + 4);
+ tCtx.fillText(((yMax + yMin) / 2).toFixed(1), 8, mapY((yMax + yMin) / 2) + 4);
+ tCtx.fillText(yMin.toFixed(1), 8, mapY(yMin) + 4);
+
+ // MA5 均線
+ if (liveSeries.length >= 3) {
+ tCtx.save();
+ tCtx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+ tCtx.lineWidth = 1.8;
+ tCtx.beginPath();
+ liveSeries.forEach(function (d, idx) {
+ const sub = liveSeries.slice(Math.max(0, idx - 4), idx + 1);
+ const avg = sub.reduce(function (a, b) { return a + b.price; }, 0) / sub.length;
+ const x = getPointX(idx, splitX);
+ const y = mapY(avg);
+ if (idx === 0) tCtx.moveTo(x, y);
+ else tCtx.lineTo(x, y);
+ });
+ tCtx.stroke();
+ tCtx.restore();
+ }
+
+ const candleW = Math.max(6, Math.min(16, ((splitX - 64) / Math.max(1, liveSeries.length)) * 0.58));
  liveSeries.forEach(function (d, idx) {
  const x = getPointX(idx, splitX);
  const yHigh = mapY(d.high);
@@ -2026,21 +2285,35 @@
  const yOpen = mapY(d.open);
  const yClose = mapY(d.price);
  const isUp = d.price >= d.open;
- const color = (idx === hoveredIndex) ? "#fbbf24" : (isUp ? "#fb7185" : "#34d399");
+ const color = (idx === hoveredIndex) ? "#fbbf24" : (isUp ? "#dc2626" : "#059669");
 
  tCtx.strokeStyle = color;
- tCtx.lineWidth = (idx === hoveredIndex) ? 2.2 : 1.4;
+ tCtx.lineWidth = (idx === hoveredIndex) ? 2.4 : 1.5;
  tCtx.beginPath();
  tCtx.moveTo(x, yHigh);
  tCtx.lineTo(x, yLow);
  tCtx.stroke();
 
  const top = Math.min(yOpen, yClose);
- const height = Math.max(2, Math.abs(yClose - yOpen));
+ const height = Math.max(3, Math.abs(yClose - yOpen));
  tCtx.fillStyle = color;
  tCtx.fillRect(x - candleW / 2, top, candleW, height);
  });
 
+ // 最新成交價水平線
+ const curPrice = Number(liveMeta.price != null ? liveMeta.price : liveSeries[liveSeries.length - 1].price);
+ const curPriceY = mapY(curPrice);
+ tCtx.save();
+ tCtx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+ tCtx.lineWidth = 1.2;
+ tCtx.setLineDash([3, 3]);
+ tCtx.beginPath();
+ tCtx.moveTo(56, curPriceY);
+ tCtx.lineTo(w - 24, curPriceY);
+ tCtx.stroke();
+ tCtx.restore();
+
+ // 推演分隔線與 1W / 1M / 1Q 趨勢虛線
  tCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
  tCtx.setLineDash([4, 4]);
  tCtx.beginPath();
@@ -2052,6 +2325,11 @@
  const shift = (currentShiftFactor !== 0)
  ? (-16 * currentShiftFactor)
  : ((bias === "bullish") ? -18 : ((bias === "bearish") ? 20 : -2));
+
+ tCtx.fillStyle = "#fbbf24";
+ tCtx.beginPath();
+ tCtx.arc(splitX, lastY, 4, 0, Math.PI * 2);
+ tCtx.fill();
 
  tCtx.lineWidth = 2.8;
  tCtx.setLineDash([7, 5]);
@@ -2084,8 +2362,8 @@
 
  tCtx.setLineDash([]);
  tCtx.font = "700 12px sans-serif";
- tCtx.fillStyle = "#cbd5e1";
- tCtx.fillText(formatTickerLabel(state.activeTicker) + " " + minP.toFixed(2) + " – " + maxP.toFixed(2), 64, 22);
+ tCtx.fillStyle = "#0f172a";
+ tCtx.fillText(formatTickerLabel(state.activeTicker) + " 現價 " + curPrice.toFixed(2) + " | — MA5", 64, 22);
  tCtx.fillStyle = "#fbbf24";
  tCtx.fillText("1W", splitX + 24, 46);
  tCtx.fillStyle = "#a5b4fc";
@@ -2098,17 +2376,17 @@
 
  const vh = volCanvas.height;
  const maxVol = Math.max.apply(null, [1].concat(liveSeries.map(function (d) { return d.vol; })));
- const barW = Math.max(4, Math.min(18, ((splitX - 64) / Math.max(1, liveSeries.length)) * 0.62));
+ const barW = Math.max(6, Math.min(18, ((splitX - 64) / Math.max(1, liveSeries.length)) * 0.60));
 
  liveSeries.forEach(function (d, idx) {
  const x = getPointX(idx, splitX);
  const barH = Math.max(6, (d.vol / maxVol) * (vh - 34));
  const y = vh - 12 - barH;
- vCtx.fillStyle = (idx === hoveredIndex) ? "#fbbf24" : (d.pct >= 0 ? "rgba(251, 113, 133, 0.78)" : "rgba(52, 211, 153, 0.78)");
+ vCtx.fillStyle = (idx === hoveredIndex) ? "#fbbf24" : (d.pct >= 0 ? "rgba(220, 38, 38, 0.78)" : "rgba(5, 150, 105, 0.78)");
  vCtx.fillRect(x - barW / 2, y, barW, barH);
  });
 
- vCtx.fillStyle = "#94a3b8";
+ vCtx.fillStyle = "#475569";
  vCtx.font = "600 12px sans-serif";
  vCtx.fillText("成交量（紅：漲／平・綠：跌・黃：選取日）", 64, 18);
 
@@ -2169,7 +2447,12 @@
  const w = canvas.width;
  const h = canvas.height;
  ctx.clearRect(0, 0, w, h);
- ctx.fillStyle = "#060a17";
+
+ // 深邃漸層背景
+ const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+ bgGrad.addColorStop(0, "#ffffff");
+ bgGrad.addColorStop(1, "#f8fafc");
+ ctx.fillStyle = bgGrad;
  ctx.fillRect(0, 0, w, h);
 
  if (!state.activeTicker || !liveSeries.length) return;
@@ -2178,45 +2461,75 @@
  const slice = vis.slice;
  if (!slice.length) return;
 
- const padL = 72;
- const padR = 28;
- const padT = 36;
- const padB = 34;
- const volH = Math.round((h - padT - padB) * 0.24);
- const priceH = (h - padT - padB) - volH - 16;
+ const padL = 78;
+ const padR = 32;
+ const padT = 40;
+ const padB = 36;
+ const volH = Math.round((h - padT - padB) * 0.22);
+ const priceH = (h - padT - padB) - volH - 18;
  const priceBottom = padT + priceH;
- const volTop = priceBottom + 16;
  const volBottom = h - padB;
 
  const showForecast = (zoomPanOffset === 0);
- const plotRight = showForecast ? Math.round(w - Math.max(140, w * 0.2)) : (w - padR);
+ const plotRight = showForecast ? Math.round(w - Math.max(150, w * 0.21)) : (w - padR);
 
  const minP = Math.min.apply(null, slice.map(function (d) { return d.low; }));
  const maxP = Math.max.apply(null, slice.map(function (d) { return d.high; }));
- const spanP = Math.max(0.01, maxP - minP);
- function mapY(p) { return priceBottom - ((p - minP) / spanP) * (priceH - 12); }
+ const padP = Math.max(0.2, (maxP - minP) * 0.08);
+ const yMin = minP - padP;
+ const yMax = maxP + padP;
+ const spanP = Math.max(0.01, yMax - yMin);
+ function mapY(p) { return priceBottom - ((p - yMin) / spanP) * priceH; }
 
- ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
- ctx.lineWidth = 1;
- ctx.font = "600 13px sans-serif";
- ctx.fillStyle = "#94a3b8";
+ // 水平網格線與價格刻度
+ ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
  for (let i = 0; i <= 4; i++) {
  const ratio = i / 4;
  const y = padT + ratio * priceH;
- const pVal = maxP - ratio * spanP;
+ const pVal = yMax - ratio * spanP;
+ ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
+ ctx.lineWidth = 1;
  ctx.beginPath();
  ctx.moveTo(padL, y);
  ctx.lineTo(w - padR, y);
  ctx.stroke();
+
+ ctx.fillStyle = "#475569";
  ctx.fillText(pVal.toFixed(1), 10, y + 4);
  }
+
+ // 成交量區分隔線
+ ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
+ ctx.beginPath();
+ ctx.moveTo(padL, priceBottom + 9);
+ ctx.lineTo(w - padR, priceBottom + 9);
+ ctx.stroke();
 
  function xForSliceIdx(sIdx) {
  if (slice.length <= 1) return padL + (plotRight - padL) * 0.5;
  return padL + sIdx * ((plotRight - padL) / (slice.length - 1));
  }
 
- const candleW = Math.max(6, Math.min(26, ((plotRight - padL) / Math.max(1, slice.length)) * 0.62));
+ // MA5 均線（柔青色）
+ if (slice.length >= 3) {
+ ctx.save();
+ ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+ ctx.lineWidth = 1.8;
+ ctx.beginPath();
+ slice.forEach(function (d, sIdx) {
+ const winStart = Math.max(0, sIdx - 4);
+ const sub = slice.slice(winStart, sIdx + 1);
+ const avg = sub.reduce(function (acc, item) { return acc + item.price; }, 0) / sub.length;
+ const x = xForSliceIdx(sIdx);
+ const y = mapY(avg);
+ if (sIdx === 0) ctx.moveTo(x, y);
+ else ctx.lineTo(x, y);
+ });
+ ctx.stroke();
+ ctx.restore();
+ }
+
+ const candleW = Math.max(8, Math.min(28, ((plotRight - padL) / Math.max(1, slice.length)) * 0.58));
  const maxVol = Math.max.apply(null, [1].concat(slice.map(function (d) { return d.vol; })));
 
  slice.forEach(function (d, sIdx) {
@@ -2228,8 +2541,11 @@
  const yClose = mapY(d.price);
  const isUp = d.price >= d.open;
  const isSelected = (globalIdx === hoveredIndex);
- const color = isSelected ? "#fbbf24" : (isUp ? "#fb7185" : "#34d399");
+ const upColor = "#dc2626";
+ const dnColor = "#059669";
+ const color = isSelected ? "#fbbf24" : (isUp ? upColor : dnColor);
 
+ // 影線
  ctx.strokeStyle = color;
  ctx.lineWidth = isSelected ? 2.6 : 1.6;
  ctx.beginPath();
@@ -2237,19 +2553,21 @@
  ctx.lineTo(x, yLow);
  ctx.stroke();
 
+ // K 棒實體
  const top = Math.min(yOpen, yClose);
- const bodyH = Math.max(2.5, Math.abs(yClose - yOpen));
+ const bodyH = Math.max(4, Math.abs(yClose - yOpen));
  ctx.fillStyle = color;
  ctx.fillRect(x - candleW / 2, top, candleW, bodyH);
 
- const barH = Math.max(4, (d.vol / maxVol) * (volH - 8));
- ctx.fillStyle = isSelected ? "#fbbf24" : (d.pct >= 0 ? "rgba(251, 113, 133, 0.78)" : "rgba(52, 211, 153, 0.78)");
+ // 成交量柱
+ const barH = Math.max(5, (d.vol / maxVol) * (volH - 8));
+ ctx.fillStyle = isSelected ? "#fbbf24" : (isUp ? "rgba(220, 38, 38, 0.72)" : "rgba(5, 150, 105, 0.72)");
  ctx.fillRect(x - candleW / 2, volBottom - barH, candleW, barH);
 
  if (isSelected) {
  ctx.save();
- ctx.strokeStyle = "rgba(251, 191, 36, 0.75)";
- ctx.lineWidth = 1.5;
+ ctx.strokeStyle = "rgba(251, 191, 36, 0.65)";
+ ctx.lineWidth = 1.4;
  ctx.setLineDash([4, 4]);
  ctx.beginPath();
  ctx.moveTo(x, padT);
@@ -2259,7 +2577,27 @@
  }
  });
 
- ctx.fillStyle = "#94a3b8";
+ // 最新成交價水平虛線與標籤（清楚標示即時股價位置）
+ const latestPrice = Number(liveMeta.price != null ? liveMeta.price : slice[slice.length - 1].price);
+ const latestY = mapY(latestPrice);
+ ctx.save();
+ ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+ ctx.lineWidth = 1.2;
+ ctx.setLineDash([3, 3]);
+ ctx.beginPath();
+ ctx.moveTo(padL, latestY);
+ ctx.lineTo(w - padR, latestY);
+ ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.fillStyle = "#d97706";
+ ctx.fillRect(6, latestY - 11, 66, 22);
+ ctx.fillStyle = "#ffffff";
+ ctx.font = "700 11px sans-serif";
+ ctx.fillText(latestPrice.toFixed(1), 12, latestY + 4);
+ ctx.restore();
+
+ // 底部日期刻度
+ ctx.fillStyle = "#475569";
  ctx.font = "600 12px sans-serif";
  ctx.fillText(slice[0].date, padL, h - 10);
  if (slice.length > 2) {
@@ -2267,6 +2605,11 @@
  ctx.fillText(slice[midIdx].date, xForSliceIdx(midIdx) - 34, h - 10);
  }
  ctx.fillText(slice[slice.length - 1].date, plotRight - 68, h - 10);
+
+ // 左上圖例（MA5）
+ ctx.fillStyle = "#38bdf8";
+ ctx.font = "700 12px sans-serif";
+ ctx.fillText("— MA5", padL + 8, padT + 16);
 
  if (showForecast) {
  ctx.save();
@@ -2279,11 +2622,17 @@
 
  const lastY = mapY(slice[slice.length - 1].price);
  const shift = (currentShiftFactor !== 0)
- ? (-24 * currentShiftFactor)
- : ((currentBias === "bullish") ? -28 : ((currentBias === "bearish") ? 28 : -4));
+ ? (-22 * currentShiftFactor)
+ : ((currentBias === "bullish") ? -24 : ((currentBias === "bearish") ? 24 : -3));
  const fSpan = (w - padR) - plotRight;
 
- ctx.lineWidth = 3;
+ // 起點節點
+ ctx.fillStyle = "#fbbf24";
+ ctx.beginPath();
+ ctx.arc(plotRight, lastY, 4.5, 0, Math.PI * 2);
+ ctx.fill();
+
+ ctx.lineWidth = 2.8;
  ctx.setLineDash([7, 5]);
  ctx.strokeStyle = "#fbbf24";
  ctx.beginPath();
@@ -2306,11 +2655,11 @@
  ctx.setLineDash([]);
  ctx.font = "700 13px sans-serif";
  ctx.fillStyle = "#fbbf24";
- ctx.fillText("1W", plotRight + fSpan * 0.12, padT + 20);
+ ctx.fillText("1W", plotRight + fSpan * 0.12, padT + 18);
  ctx.fillStyle = "#a5b4fc";
- ctx.fillText("1M", plotRight + fSpan * 0.46, padT + 20);
+ ctx.fillText("1M", plotRight + fSpan * 0.46, padT + 18);
  ctx.fillStyle = "#34d399";
- ctx.fillText("1Q", plotRight + fSpan * 0.80, padT + 20);
+ ctx.fillText("1Q", plotRight + fSpan * 0.80, padT + 18);
  ctx.restore();
  }
 
@@ -2331,7 +2680,7 @@
  const overlay = byId("chartZoomOverlay");
  if (overlay) overlay.classList.add("open");
  if (byId("zoomTitle")) {
- byId("zoomTitle").textContent = formatTickerLabel(state.activeTicker) + "（" + (state.chartRange || "1mo").toUpperCase() + "）";
+ byId("zoomTitle").textContent = formatTickerLabel(state.activeTicker) + "（" + (state.chartRange || "1d").toUpperCase() + "）";
  }
  drawZoomChart();
  }
@@ -2828,11 +3177,29 @@
  const container = byId("watchlistChips");
  if (!container) return;
  container.innerHTML = "";
- if (!state.watchlist.length) {
- container.innerHTML = '<span class="muted">輸入股票代碼或名稱並按「開始分析」即可加入追蹤。</span>';
- return;
- }
- state.watchlist.forEach(function (code) {
+ const region = getLockedMarket();
+ const presets = MARKET_PRESETS[region] || [];
+
+ // 快捷國家熱門標的
+ presets.forEach(function (item) {
+ const pChip = document.createElement("div");
+ pChip.className = "stock-chip" + (item.code === state.activeTicker ? " active" : "");
+ pChip.innerHTML = '<span>' + item.code + " " + item.name + '</span>';
+ pChip.addEventListener("click", function () {
+ touchRecentTicker(item.code);
+ state.activeTicker = item.code;
+ saveState();
+ applyMarketDataImmediate(item.code, buildLocalMarketSeries(item.code, currentBias), "載入報價中...", item.name);
+ fetchRealMarketData(item.code);
+ if (!customNewsQuery) loadNewsForQuery(item.code + " " + item.name);
+ fetchInstitutionalFlows(item.code);
+ });
+ container.appendChild(pChip);
+ });
+
+ // 使用者自行分析過的標的
+ (state.watchlist || []).forEach(function (code) {
+ if (presets.some(function (pr) { return pr.code === code; })) return;
  const name = getCompanyName(code);
  const chip = document.createElement("div");
  chip.className = "stock-chip" + (code === state.activeTicker ? " active" : "");
@@ -2862,7 +3229,7 @@
  ? (formatTickerLabel(state.activeTicker) + "｜K 線與趨勢推演")
  : "請輸入股票代碼或名稱開始分析";
  }
- const rNow = state.chartRange || "1mo";
+ const rNow = state.chartRange || "1d";
  const rSel = byId("rangeSelect");
  if (rSel) rSel.value = rNow;
 
@@ -2987,8 +3354,36 @@
  window.addEventListener("resize", function () { if (isZoomOpen) drawZoomChart(); });
  bindZoomCanvasInteractions();
  safeBind("livePollToggleBtn", "click", toggleLiveQuotePolling);
-      startLiveQuotePolling();
-      bindChartPointer(byId("trendChart"));
+ startLiveQuotePolling();
+ document.querySelectorAll("[data-region]").forEach(function (btn) {
+ btn.addEventListener("click", function () {
+ const picked = btn.getAttribute("data-region") || "TW";
+ state.marketRegion = picked;
+ document.querySelectorAll("[data-region]").forEach(function (b) {
+ b.className = "mkt-btn" + (b.getAttribute("data-region") === picked ? " active" : "");
+ });
+ if (byId("marketLockBadge")) {
+ byId("marketLockBadge").textContent = "🔒 已鎖定：" + getMarketLabel(picked);
+ }
+ const presetList = MARKET_PRESETS[picked];
+ if (presetList && presetList.length > 0) {
+ const first = presetList[0];
+ state.activeTicker = first.code;
+ touchRecentTicker(first.code);
+ saveState();
+ applyMarketDataImmediate(first.code, buildLocalMarketSeries(first.code, currentBias), "載入報價中...", first.name);
+ fetchRealMarketData(first.code);
+ if (!customNewsQuery) loadNewsForQuery(first.code + " " + first.name);
+ fetchInstitutionalFlows(first.code);
+ } else {
+ saveState();
+ renderAll();
+ }
+ showToast("🔒 已鎖定市場：" + getMarketLabel(picked));
+ });
+ });
+ 
+bindChartPointer(byId("trendChart"));
  bindChartPointer(byId("volumeChart"));
  renderAll();
  if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
