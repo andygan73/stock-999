@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>股市追追追 互動平台 v3.5.0</title>
+  <title>股市追追追 互動平台 v3.6.0</title>
   <style>
     :root {
       --bg-0: #060914;
@@ -438,30 +438,17 @@
       line-height: 1.55;
     }
 
-    .modal-bg {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(3, 6, 15, 0.84);
-    }
-    .modal-bg.open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 520px;
-      background: #0e162c;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-lg);
-      padding: 20px;
+    .settings-grid {
       display: grid;
+      grid-template-columns: 1fr;
       gap: 12px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      margin-top: 10px;
+    }
+
+    @media (min-width: 780px) {
+      .settings-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     @media (orientation: landscape) and (max-height: 520px) {
@@ -479,7 +466,7 @@
       <div>
         <h1 class="brand-title">股市追追追 互動平台</h1>
         <div class="brand-sub">
-          <span>v3.5.0</span>
+          <span>v3.6.0</span>
           <span class="status-pill"><span class="dot" id="apiDot"></span><span id="apiStatusText">Gemini 備援模式</span></span>
           <span class="status-pill"><span class="dot" id="marketDot"></span><span id="marketStatusText">待輸入代碼</span></span>
           <span class="status-pill"><span class="dot" id="cloudDot"></span><span id="cloudStatusText">雲端待設定</span></span>
@@ -487,7 +474,7 @@
       </div>
       <div class="top-actions">
         <button type="button" class="btn-ghost" onclick="refreshAndSync()" id="syncRefreshBtn">🔄 重抓＋同步</button>
-        <button type="button" class="btn-ghost" onclick="openSettingsModal()" id="openSettingsBtn">⚙️ 設定</button>
+        <button type="button" class="btn-ghost" onclick="jumpToSettingsTab()" id="openSettingsBtn">⚙️ 設定</button>
       </div>
     </div>
     <div class="toast-bar" id="toastBar"></div>
@@ -513,7 +500,7 @@
       <button type="button" class="tab-item" data-tab="flows" onclick="switchTab('flows')">法人籌碼與大事</button>
       <button type="button" class="tab-item" data-tab="reports" onclick="switchTab('reports')">研報公信力</button>
       <button type="button" class="tab-item" data-tab="ideas" onclick="switchTab('ideas')">互動想法演進</button>
-      <button type="button" class="tab-item" data-tab="cloud" onclick="switchTab('cloud')">雲端紀錄與 GAS</button>
+      <button type="button" class="tab-item" data-tab="cloud" onclick="switchTab('cloud')">雲端與金鑰設定</button>
     </nav>
 
     <section class="panel" id="panel-overview">
@@ -605,48 +592,38 @@
       <div id="ideasList" style="margin-top: 10px;"></div>
     </section>
 
+    <!-- 獨立分頁化設定與雲端同步：不用彈窗，手機與電腦皆可直接輸入與貼上 -->
     <section class="panel" id="panel-cloud" style="display:none;">
-      <h3 style="margin:0 0 6px;">雲端同步與 GAS 設定</h3>
-      <div class="muted" style="margin-bottom: 10px;">輸入 Google Apps Script Web App 網址（.../exec），可立即上傳或從雲端還原自選股與研究想法。</div>
-      <div class="search-bar" style="grid-template-columns: 1fr;">
-        <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/你的部署ID/exec" />
-        <div class="action-pair">
-          <button type="button" onclick="saveAndPushGas()">儲存並上傳雲端</button>
-          <button type="button" class="btn-ghost" onclick="pullFromGasCloud()">📥 從雲端還原</button>
-          <button type="button" class="btn-accent" onclick="exportBackupJson()">匯出 JSON</button>
+      <h3 style="margin:0 0 6px;">API 金鑰與雲端同步設定</h3>
+      <div class="muted">直接在下方輸入或貼上金鑰與 Google Apps Script 網址，按「儲存設定」即可生效。</div>
+
+      <div class="settings-grid">
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Gemini API Key（選填）</div>
+          <input type="text" id="apiKeyInput" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="貼上 AIzaSy... 金鑰" />
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Finnhub API Key（選填）</div>
+          <input type="text" id="quoteApiKeyInput" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="選填：美股即時報價 Key" />
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Google Apps Script 網址（.../exec）</div>
+          <input type="text" id="gasUrlInput" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
       </div>
+
+      <div class="action-pair" style="margin-top: 12px;">
+        <button type="button" onclick="saveCloudAndKeys()">儲存設定</button>
+        <button type="button" class="btn-ghost" onclick="pullFromGasCloud()">📥 從雲端還原</button>
+        <button type="button" class="btn-accent" onclick="exportBackupJson()">匯出 JSON</button>
+      </div>
+
       <div class="sub-box" id="cloudSyncLog">尚未設定 GAS 雲端網址（目前資料已自動保存在本機）。</div>
     </section>
   </main>
 
-  <div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
-    <div class="modal-card">
-      <div class="hero-head" style="margin-bottom:0;">
-        <strong>⚙️ API 金鑰與雲端同步設定</strong>
-        <button type="button" class="btn-ghost" style="min-height:36px; padding:4px 10px;" onclick="closeSettingsModal()">✕</button>
-      </div>
-      <div>
-        <div class="muted" style="margin-bottom:6px;">Gemini API Key（選填，設定後直接將真實 K 線、成交量與三大法人送交 Gemini 深度判讀）</div>
-        <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy... 金鑰" />
-      </div>
-      <div>
-        <div class="muted" style="margin-bottom:6px;">Finnhub API Key（選填，美股即時報價備援）</div>
-        <input type="text" id="quoteApiKeyInput" placeholder="選填：Finnhub API Key" />
-      </div>
-      <div>
-        <div class="muted" style="margin-bottom:6px;">Google Apps Script Web App 網址（選填）</div>
-        <input type="text" id="modalGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div class="action-pair">
-        <button type="button" onclick="saveModalSettings()">儲存設定</button>
-        <button type="button" class="btn-ghost" onclick="closeSettingsModal()">關閉</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'stock_chase_platform_v350';
+    const STORAGE_KEY = 'stock_chase_platform_v360';
     const COMPANY_NAMES = {
       '8299': '群聯', '2330': '台積電', '2345': '智邦', '2317': '鴻海',
       '2454': '聯發科', '2382': '廣達', '3231': '緯創', '2308': '台達電',
@@ -694,9 +671,9 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('stock_chase_platform_v350')
           || localStorage.getItem('stock_chase_platform_v340')
-          || localStorage.getItem('stock_chase_platform_v330')
-          || localStorage.getItem('stock_chase_platform_v320');
+          || localStorage.getItem('stock_chase_platform_v330');
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
@@ -738,7 +715,6 @@
       const q = String(rawQuery || '').trim();
       if (!q) return { code: '', name: '' };
 
-      // 支援從 datalist 選取的 "8299 群聯" 格式
       const leadingCodeMatch = q.match(/^([A-Z0-9]{2,8}(?:\.TW|\.TWO)?)\s+(.+)$/i);
       if (leadingCodeMatch) {
         return {
@@ -772,11 +748,9 @@
         return null;
       };
 
-      // 第 1 優先：使用者自訂名稱
       const hitCustom = matchInEntries(Object.entries(customMap));
       if (hitCustom) return hitCustom;
 
-      // 第 2 優先：最近查過的自選清單（依最近使用順序）
       const recentEntries = recentList.map(code => [
         code,
         customMap[code] || COMPANY_NAMES[code] || ''
@@ -784,11 +758,9 @@
       const hitRecent = matchInEntries(recentEntries);
       if (hitRecent) return hitRecent;
 
-      // 第 3 優先：內建常見股票對照表
       const hitDefault = matchInEntries(Object.entries(COMPANY_NAMES));
       if (hitDefault) return hitDefault;
 
-      // 第 4：直接當作股票代碼查詢
       return { code: upper, name: customMap[upper] || COMPANY_NAMES[upper] || '' };
     }
 
@@ -798,7 +770,6 @@
       const seen = new Set();
       const options = [];
 
-      // 優先將最近查過與自訂標的排在建議清單最上方
       (state.watchlist || []).forEach(code => {
         const c = String(code).toUpperCase();
         if (seen.has(c)) return;
@@ -1158,30 +1129,24 @@
       }
     }
 
-    function openSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      if (!modal) return;
-      document.getElementById('apiKeyInput').value = state.apiKey || '';
-      document.getElementById('quoteApiKeyInput').value = state.quoteApiKey || '';
-      document.getElementById('modalGasUrlInput').value = state.gasUrl || '';
-      modal.style.display = 'flex';
-      modal.classList.add('open');
+    function jumpToSettingsTab() {
+      switchTab('cloud');
+      const input = document.getElementById('apiKeyInput');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input.focus(), 180);
+      }
+      showToast('⚙️ 已切換至「雲端與金鑰設定」');
     }
 
-    function closeSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      if (!modal) return;
-      modal.classList.remove('open');
-      modal.style.display = 'none';
-    }
-
-    function saveModalSettings() {
-      state.apiKey = document.getElementById('apiKeyInput').value.trim();
-      state.quoteApiKey = document.getElementById('quoteApiKeyInput').value.trim();
-      state.gasUrl = document.getElementById('modalGasUrlInput').value.trim();
-      document.getElementById('gasUrlInput').value = state.gasUrl;
+    function saveCloudAndKeys() {
+      state.apiKey = (document.getElementById('apiKeyInput')?.value || '').trim();
+      state.quoteApiKey = (document.getElementById('quoteApiKeyInput')?.value || '').trim();
+      state.gasUrl = (document.getElementById('gasUrlInput')?.value || '').trim();
       saveState();
-      closeSettingsModal();
+      document.getElementById('cloudSyncLog').innerHTML = state.gasUrl
+        ? `<strong>✅ 設定已儲存：</strong>Gemini ${state.apiKey ? '已設定' : '未設定'}｜雲端網址已儲存。`
+        : `<strong>✅ 設定已儲存：</strong>Gemini ${state.apiKey ? '已設定' : '未設定'}｜尚未設定 GAS 雲端網址。`;
       showToast('✅ 設定已儲存');
       if (state.activeTicker) fetchRealMarketData(state.activeTicker);
     }
@@ -1194,6 +1159,11 @@
         const el = document.getElementById('panel-' + name);
         if (el) el.style.display = name === tabName ? 'block' : 'none';
       });
+      if (tabName === 'cloud') {
+        document.getElementById('apiKeyInput').value = state.apiKey || '';
+        document.getElementById('quoteApiKeyInput').value = state.quoteApiKey || '';
+        document.getElementById('gasUrlInput').value = state.gasUrl || '';
+      }
       if (tabName === 'overview') drawCharts(currentBias);
     }
 
@@ -1256,17 +1226,6 @@
       saveState();
       renderAll();
       fetchRealMarketData(code);
-    }
-
-    async function saveAndPushGas() {
-      state.gasUrl = document.getElementById('gasUrlInput').value.trim();
-      saveState();
-      if (!state.gasUrl) {
-        showToast('已清除雲端網址', true);
-        return;
-      }
-      const ok = await syncToGasCloud(false);
-      if (ok) showToast('✅ 已儲存網址並上傳至 Google 雲端');
     }
 
     function addResearchIdea() {
@@ -1431,7 +1390,7 @@
           }
         ]);
         drawCharts(currentBias);
-        showToast('✅ 已更新 AI 動向判讀（目前為內建模式，可至「⚙️ 設定」填入 Gemini API Key）');
+        showToast('✅ 已更新 AI 動向判讀（目前為內建模式，可至「雲端與金鑰設定」填入 Gemini API Key）');
         return;
       }
 
@@ -1461,7 +1420,7 @@
         renderAiCards([{
           tag: '診斷連線提醒',
           type: 'risk',
-          body: `Gemini 呼叫未成功（${err.message || err}），請檢查「⚙️ 設定」中的 API Key。`
+          body: `Gemini 呼叫未成功（${err.message || err}），請檢查「雲端與金鑰設定」中的 API Key。`
         }]);
       } finally {
         btn.disabled = false;
