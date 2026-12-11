@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.20</title>
+ <title>股市追追追 互動平台 v4.2.22</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -492,7 +492,7 @@
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.20</span>
+ <span>v4.2.22</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightMarketBtn" title="行情與K線 狀態燈號"><span class="dot ok" id="marketDot"></span><span id="marketStatusText">行情燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
@@ -520,10 +520,10 @@
  </section>
 
  <nav class="tab-strip" id="mainTabs">
-      <button type="button" class="tab-item active" data-tab="overview">K線與虛線</button>
-      <button type="button" class="tab-item" data-tab="news">新聞核查</button>
-      <button type="button" class="tab-item" data-tab="flows">籌碼與大事</button>
-    </nav>
+ <button type="button" class="tab-item active" data-tab="overview">K線與虛線</button>
+ <button type="button" class="tab-item" data-tab="news">新聞核查</button>
+ <button type="button" class="tab-item" data-tab="flows">籌碼與大事</button>
+ </nav>
 
  <!-- 1. K線與趨勢虛線 -->
  <section class="panel" id="panel-overview">
@@ -550,6 +550,7 @@
  <span class="compact-cell"><span class="lbl">更新</span><span class="val" id="stripTime">—</span></span>
  <span class="compact-cell"><span class="lbl">來源</span><span class="val" id="stripSource">—</span></span>
  <span class="compact-cell"><span class="lbl">AI 傾向</span><span class="val" id="stripBias">本機分析可用</span></span>
+        <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每10秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (10s)</span></button>
  </div>
 
  <div class="compact-strip" style="margin-top:8px;" id="hoverInspector">
@@ -567,7 +568,7 @@
 
  
 
- <!-- 3. 新聞核查研究 -->
+<!-- 3. 新聞核查研究 -->
  <section class="panel" id="panel-news" style="display:none;">
  <div class="hero-head">
  <div>
@@ -710,38 +711,27 @@
  </section>
 
  <!-- AI診斷tips 獨立頁面 -->
-    <section class="panel" id="aiDiagPanel" style="display:none;border-color:var(--cyan);">
-      <div class="hero-head">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;">
-          <button type="button" class="btn-ghost btn-sm" id="closeAiDiagPanelBtn">← 返回看盤</button>
-          <div style="min-width:0;">
-            <h3 style="margin:0;font-size:1.08rem;">AI診斷tips</h3>
-            <div class="muted" id="aiDiagSubTitle">整合價量、趨勢推演、部位健檢與「想法演進」</div>
-          </div>
-        </div>
-      </div>
+ <section class="panel" id="aiDiagPanel" style="display:none;border-color:var(--cyan);">
+ <div class="hero-head">
+ <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;">
+ <button type="button" class="btn-ghost btn-sm" id="closeAiDiagPanelBtn">← 返回看盤</button>
+ <div style="min-width:0;">
+ <h3 style="margin:0;font-size:1.08rem;">AI診斷tips</h3>
+ <div class="muted" id="aiDiagSubTitle">整合價量、趨勢推演、部位健檢與「想法演進」</div>
+ </div>
+ </div>
+ </div>
 
-      <div class="compact-strip" style="margin-bottom:10px;justify-content:space-between;">
-        <span class="compact-cell">
-          <input type="checkbox" id="includeIdeasInAiChk" checked style="width:auto;min-height:18px;margin:0 4px 0 0;cursor:pointer;" />
-          <label for="includeIdeasInAiChk" style="font-size:0.86rem;font-weight:700;color:var(--ink);cursor:pointer;">納入「想法演進」</label>
-        </span>
-        <span class="compact-cell">
-          <span class="lbl">已納入</span>
-          <span class="val" id="aiIncludedIdeaCount">0 則</span>
-        </span>
-      </div>
+ <div id="aiSubPanelDiag">
+ <div class="ai-grid" id="aiDiagnosisCards">
+ <div class="ai-point-card">
+ <span class="ai-point-tag">AI診斷tips 準備就緒</span>
+ <div class="ai-point-body">可切換下方「想法演進」新增想法或查看先前紀錄，再按「AI診斷tips」產生判讀。</div>
+ </div>
+ </div>
+ </div>
 
-      <div id="aiSubPanelDiag">
-        <div class="ai-grid" id="aiDiagnosisCards">
-          <div class="ai-point-card">
-            <span class="ai-point-tag">AI診斷tips 準備就緒</span>
-            <div class="ai-point-body">可勾選是否納入「想法演進」，查看各週期重點與診斷 Tips。</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. 部位健檢 -->
+ <!-- 2. 部位健檢 -->
  <section class="panel" id="aiSubPanelPosition" style="display:none;">
  <div class="hero-head">
  <div>
@@ -790,38 +780,57 @@
  <div class="ai-grid has-cards" id="positionMultiViewCards" style="margin-top:12px;"></div>
  </section>
 
-      <div id="aiSubPanelIdeasRef" style="display:none;">
-        <div id="aiIncludedIdeasPreview" class="sub-box">尚未載入想法演進紀錄。</div>
-      </div>
+ <!-- 想法演進（納入想法 + 新增想法 + 先前紀錄 擺在一起處理） -->
+ <div id="aiSubPanelIdeas" style="display:none;">
+ <div class="compact-strip" style="margin-bottom:10px;justify-content:space-between;">
+ <span class="compact-cell">
+ <input type="checkbox" id="includeIdeasInAiChk" checked style="width:auto;min-height:18px;margin:0 6px 0 0;cursor:pointer;" />
+ <label for="includeIdeasInAiChk" style="font-size:0.88rem;font-weight:800;color:var(--ink);cursor:pointer;">納入 AI診斷tips 考量</label>
+ </span>
+ <span class="compact-cell">
+ <span class="lbl">已納入</span>
+ <span class="val" id="aiIncludedIdeaCount">0 則</span>
+ </span>
+ </div>
 
-      <div id="aiSubPanelIdeasEdit" style="display:none;">
-        <div class="search-bar" style="flex-wrap:wrap;">
-          <input type="text" id="ideaTitleInput" placeholder="想法摘要（例：法說會釋出庫藏股或新世代控制器放量）" />
-          <div class="action-pair">
-            <select id="ideaBiasSelect">
-              <option value="bullish">看多／利多驗證</option>
-              <option value="bearish">警戒／利空風險</option>
-              <option value="neutral">觀察／籌碼雜音</option>
-            </select>
-            <button type="button" id="addIdeaBtn">存入想法</button>
-          </div>
-        </div>
-        <textarea id="ideaNoteInput" rows="3" placeholder="寫下你的觀察條件或想請 AI 納入考量的細節..." style="margin-top:10px;"></textarea>
-        <div id="ideasList" style="margin-top:10px;"></div>
-      </div>
+ <div class="sub-box" style="margin-bottom:12px;">
+ <strong>新增想法紀錄</strong>
+ <div class="search-bar" style="flex-wrap:wrap;margin-top:8px;">
+ <input type="text" id="ideaTitleInput" placeholder="想法摘要（例：法說會釋出庫藏股或新世代控制器放量）" />
+ <div class="action-pair">
+ <select id="ideaBiasSelect">
+ <option value="bullish">看多／利多驗證</option>
+ <option value="bearish">警戒／利空風險</option>
+ <option value="neutral">觀察／籌碼雜音</option>
+ </select>
+ <button type="button" id="addIdeaBtn">存入想法</button>
+ </div>
+ </div>
+ <textarea id="ideaNoteInput" rows="2" placeholder="寫下你的觀察條件、進出場依據或想請 AI 納入考量的細節..." style="margin-top:8px;"></textarea>
+ </div>
 
-      <nav class="tab-strip" id="aiDiagSubTabs" style="margin-top:14px;">
-        <button type="button" class="tab-item active" data-ai-subtab="diag">診斷與 1W/1M/1Q</button>
-        <button type="button" class="tab-item" data-ai-subtab="position">部位健檢</button>
-        <button type="button" class="tab-item" data-ai-subtab="ideas_ref">納入的想法清單</button>
-        <button type="button" class="tab-item" data-ai-subtab="ideas_edit">想法演進</button>
-      </nav>
-    </section>
+ <div class="sub-box">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+ <strong>先前想法紀錄（已納入／歷史追蹤）</strong>
+ <span class="muted" id="ideasFilterHint">顯示目前標的與先前紀錄</span>
+ </div>
+ <div id="aiIncludedIdeasPreview" style="display:none;"></div>
+ <div id="ideasList"></div>
+ </div>
+ </div>
+
+ <nav class="tab-strip" id="aiDiagSubTabs" style="margin-top:14px;">
+ <button type="button" class="tab-item active" data-ai-subtab="diag">診斷與 1W/1M/1Q</button>
+ <button type="button" class="tab-item" data-ai-subtab="position">部位健檢</button>
+ <button type="button" class="tab-item" data-ai-subtab="ideas">想法演進</button>
+ </nav>
+ </section>
+
  </main>
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4220";
+ const STORAGE_KEY = "stock_chase_platform_v4222";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -957,219 +966,369 @@
  }
 
  function fetchWithTimeout(url, timeoutMs) {
- const ms = timeoutMs || 1800;
- return new Promise(function (resolve, reject) {
- const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
- fetch(url)
- .then(function (r) {
- clearTimeout(timer);
- if (!r.ok) throw new Error("HTTP " + r.status);
- return r.json();
- })
- .then(function (json) {
- clearTimeout(timer);
- resolve(json);
- })
- .catch(function (err) {
- clearTimeout(timer);
- reject(err);
- });
- });
- }
+        const ms = timeoutMs || 4500;
+        return new Promise(function (resolve, reject) {
+          const timer = setTimeout(function () { reject(new Error("timeout")); }, ms);
+          fetch(url)
+            .then(function (r) {
+              clearTimeout(timer);
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.json();
+            })
+            .then(function (json) {
+              clearTimeout(timer);
+              resolve(json);
+            })
+            .catch(function (err) {
+              clearTimeout(timer);
+              reject(err);
+            });
+        });
+      }
 
- async function fetchJsonFast(url) {
- const endpoints = [
- url,
- "https://corsproxy.io/?" + encodeURIComponent(url),
- "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
- ];
- return await new Promise(function (resolve, reject) {
- let settled = false;
- let failCount = 0;
- endpoints.forEach(function (ep) {
- fetchWithTimeout(ep, 1800)
- .then(function (json) {
- if (!settled && json) { settled = true; resolve(json); }
- })
- .catch(function (err) {
- failCount++;
- if (!settled && failCount === endpoints.length) { settled = true; reject(err); }
- });
- });
- });
- }
+      async function fetchJsonFast(url) {
+        const endpoints = [
+          url,
+          "https://corsproxy.io/?" + encodeURIComponent(url),
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+        ];
+        return await new Promise(function (resolve, reject) {
+          let settled = false;
+          let failCount = 0;
+          endpoints.forEach(function (ep) {
+            fetchWithTimeout(ep, 4500)
+              .then(function (json) {
+                if (!settled && json) { settled = true; resolve(json); }
+              })
+              .catch(function (err) {
+                failCount++;
+                if (!settled && failCount === endpoints.length) { settled = true; reject(err); }
+              });
+          });
+        });
+      }
 
- function isTwStock(code) {
- return /^\d{4,6}[A-Z]?(\.TW|\.TWO)?$/.test(String(code || "").toUpperCase());
- }
+      function isTwStock(code) {
+        return /^\d{4,6}[A-Z]?(\.TW|\.TWO)?$/.test(String(code || "").toUpperCase());
+      }
 
- function formatVol(v) {
- if (isTwStock(state.activeTicker)) {
- return Math.round((v || 0) / 1000).toLocaleString() + " 張";
- }
- return Number(v || 0).toLocaleString() + " 股";
- }
+      function formatVol(v) {
+        if (isTwStock(state.activeTicker)) {
+          return Math.round((v || 0) / 1000).toLocaleString() + " 張";
+        }
+        return Number(v || 0).toLocaleString() + " 股";
+      }
 
- function syncMergedQuoteBar() {
- const tEl = byId("stripTarget");
- const pEl = byId("stripPrice");
- const cEl = byId("stripChange");
- const vEl = byId("stripVol");
- const tmEl = byId("stripTime");
- const sEl = byId("stripSource");
- if (!tEl || !pEl || !cEl || !vEl || !tmEl || !sEl) return;
+      function syncMergedQuoteBar() {
+        const tEl = byId("stripTarget");
+        const pEl = byId("stripPrice");
+        const cEl = byId("stripChange");
+        const vEl = byId("stripVol");
+        const tmEl = byId("stripTime");
+        const sEl = byId("stripSource");
+        if (!tEl || !pEl || !cEl || !vEl || !tmEl || !sEl) return;
 
- tEl.textContent = state.activeTicker ? formatTickerLabel(state.activeTicker) : "—";
- sEl.textContent = liveMeta.source || "—";
+        tEl.textContent = state.activeTicker ? formatTickerLabel(state.activeTicker) : "—";
+        sEl.textContent = liveMeta.source || "—";
 
- const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
- const priceVal = (liveMeta.price != null) ? liveMeta.price : (lastPt ? lastPt.price : null);
- const pctVal = (liveMeta.pct != null) ? liveMeta.pct : (lastPt ? lastPt.pct : null);
- const volVal = (liveMeta.vol) ? liveMeta.vol : (lastPt ? lastPt.vol : 0);
+        const lastPt = liveSeries.length ? liveSeries[liveSeries.length - 1] : null;
+        const priceVal = (liveMeta.price != null) ? liveMeta.price : (lastPt ? lastPt.price : null);
+        const pctVal = (liveMeta.pct != null) ? liveMeta.pct : (lastPt ? lastPt.pct : null);
+        const volVal = (liveMeta.vol) ? liveMeta.vol : (lastPt ? lastPt.vol : 0);
 
- if (priceVal == null || isNaN(priceVal)) {
- pEl.textContent = "—";
- cEl.textContent = "—";
- cEl.className = "val";
- vEl.textContent = "—";
- tmEl.textContent = "—";
- return;
- }
+        if (priceVal == null || isNaN(priceVal)) {
+          pEl.textContent = "—";
+          cEl.textContent = "—";
+          cEl.className = "val";
+          vEl.textContent = "—";
+          tmEl.textContent = "—";
+          return;
+        }
 
- const numPct = Number(pctVal || 0);
- const sign = numPct >= 0 ? ("+" + numPct.toFixed(2) + "%") : (numPct.toFixed(2) + "%");
- const cls = numPct > 0 ? "val up" : (numPct < 0 ? "val down" : "val");
+        const numPct = Number(pctVal || 0);
+        const sign = numPct >= 0 ? ("+" + numPct.toFixed(2) + "%") : (numPct.toFixed(2) + "%");
+        const cls = numPct > 0 ? "val up" : (numPct < 0 ? "val down" : "val");
 
- pEl.textContent = Number(priceVal).toFixed(2);
- cEl.textContent = sign;
- cEl.className = cls;
- vEl.textContent = formatVol(volVal);
- tmEl.textContent = liveMeta.timeStr || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
- }
+        pEl.textContent = Number(priceVal).toFixed(2);
+        pEl.className = cls;
+        cEl.textContent = sign;
+        cEl.className = cls;
+        vEl.textContent = formatVol(volVal);
+        tmEl.textContent = liveMeta.timeStr || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+      }
 
- function buildLocalMarketSeries(code, pctBias) {
- const seedMap = {
- "8299": 1665, "2330": 1085, "2345": 642, "2317": 218,
- "2454": 1390, "2382": 312, "3231": 124, "0050": 198, "NVDA": 138
- };
- const clean = String(code || "").toUpperCase().replace(/\.TW$|\.TWO$/, "");
- const base = seedMap[clean] || 120;
- const nowStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
- const dir = (pctBias === "bullish") ? 1 : ((pctBias === "bearish") ? -1 : 0);
- const pts = [];
- for (let k = 6; k >= 1; k--) {
- const wave = ((k % 2 === 0) ? 0.006 : -0.005) + dir * 0.003;
- const p = Number((base * (1 - k * 0.004 * dir + wave)).toFixed(2));
- pts.push({
- date: nowStr,
- open: p,
- high: Number((p * 1.007).toFixed(2)),
- low: Number((p * 0.993).toFixed(2)),
- price: p,
- vol: Math.round(1500000 + k * 180000),
- pct: Number((wave * 100).toFixed(2)),
- event: "本機行情推演"
- });
- }
- const lastPct = (dir === 1) ? 1.45 : ((dir === -1) ? -1.85 : 0.35);
- pts.push({
- date: nowStr,
- open: Number((base / (1 + lastPct / 100)).toFixed(2)),
- high: Number((base * 1.008).toFixed(2)),
- low: Number((base * 0.991).toFixed(2)),
- price: Number(base.toFixed(2)),
- vol: 1859000,
- pct: lastPct,
- event: "本機即時可用"
- });
- return pts;
- }
+      function buildLocalMarketSeries(code, pctBias) {
+        const seedMap = {
+          "8299": 1665, "2330": 1085, "2345": 642, "2317": 218,
+          "2454": 1390, "2382": 312, "3231": 124, "0050": 198, "NVDA": 138
+        };
+        const clean = String(code || "").toUpperCase().replace(/\.TW$|\.TWO$/, "");
+        const base = seedMap[clean] || 120;
+        const nowStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
+        const dir = (pctBias === "bullish") ? 1 : ((pctBias === "bearish") ? -1 : 0);
+        const pts = [];
+        for (let k = 6; k >= 1; k--) {
+          const wave = ((k % 2 === 0) ? 0.006 : -0.005) + dir * 0.003;
+          const p = Number((base * (1 - k * 0.004 * dir + wave)).toFixed(2));
+          pts.push({
+            date: nowStr,
+            open: p,
+            high: Number((p * 1.007).toFixed(2)),
+            low: Number((p * 0.993).toFixed(2)),
+            price: p,
+            vol: Math.round(1500000 + k * 180000),
+            pct: Number((wave * 100).toFixed(2)),
+            event: "基準參考"
+          });
+        }
+        const lastPct = (dir === 1) ? 1.45 : ((dir === -1) ? -1.85 : 0.35);
+        pts.push({
+          date: nowStr,
+          open: Number((base / (1 + lastPct / 100)).toFixed(2)),
+          high: Number((base * 1.008).toFixed(2)),
+          low: Number((base * 0.991).toFixed(2)),
+          price: Number(base.toFixed(2)),
+          vol: 1859000,
+          pct: lastPct,
+          event: "等待即時報價"
+        });
+        return pts;
+      }
 
- function applyMarketDataImmediate(upper, points, sourceLabel, shortName) {
- liveSeries = points;
- hoveredIndex = Math.max(0, liveSeries.length - 1);
- const lastPt = liveSeries[liveSeries.length - 1];
- liveMeta = {
- source: sourceLabel,
- shortName: shortName || getCompanyName(upper),
- price: lastPt.price,
- pct: lastPt.pct,
- vol: lastPt.vol,
- timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
- };
- if (byId("marketDot")) byId("marketDot").className = "dot ok";
- renderAll();
- }
+      function applyMarketDataImmediate(upper, points, sourceLabel, shortName, keepHover) {
+        const wasAtEnd = !keepHover || (hoveredIndex >= Math.max(0, liveSeries.length - 1));
+        liveSeries = points;
+        if (wasAtEnd) hoveredIndex = Math.max(0, liveSeries.length - 1);
+        const lastPt = liveSeries[liveSeries.length - 1];
+        liveMeta = {
+          source: sourceLabel,
+          shortName: shortName || getCompanyName(upper),
+          price: lastPt.price,
+          pct: lastPt.pct,
+          vol: lastPt.vol,
+          timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+        };
+        if (byId("marketDot")) byId("marketDot").className = "dot ok";
+        renderAll();
+      }
 
- async function fetchRealMarketData(code) {
- if (!code) return false;
- const mySeq = ++fetchSeq;
- const upper = String(code).trim().toUpperCase();
- const range = state.chartRange || "1mo";
- const interval = (range === "1d") ? "5m" : "1d";
+      // 台灣證交所／櫃買中心 MIS 即時盤中報價（支援上市 tse_ 與上櫃 otc_）
+      async function fetchTwseMisRealtime(cleanCode) {
+        if (!/^\d{4,6}[A-Z]?$/.test(cleanCode)) return null;
+        const misUrl = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch="
+          + encodeURIComponent("tse_" + cleanCode + ".tw|otc_" + cleanCode + ".tw")
+          + "&json=1&delay=0&_=" + Date.now();
+        try {
+          const json = await fetchJsonFast(misUrl);
+          const list = (json && Array.isArray(json.msgArray)) ? json.msgArray : [];
+          const info = list.find(function (m) {
+            return m && m.c === cleanCode && (m.z !== "-" || m.y !== "-");
+          });
+          if (!info) return null;
+          const prevClose = parseFloat(info.y);
+          // 若盤中撮合中 z 為 "-"，取最佳一檔買賣價或昨收
+          let tradePrice = parseFloat(info.z);
+          if (isNaN(tradePrice) || tradePrice <= 0) {
+            const bestBid = parseFloat(String(info.b || "").split("_")[0]);
+            const bestAsk = parseFloat(String(info.a || "").split("_")[0]);
+            tradePrice = (!isNaN(bestBid) && bestBid > 0) ? bestBid : ((!isNaN(bestAsk) && bestAsk > 0) ? bestAsk : prevClose);
+          }
+          if (isNaN(tradePrice) || tradePrice <= 0) return null;
+          const openP = parseFloat(info.o) > 0 ? parseFloat(info.o) : tradePrice;
+          const highP = parseFloat(info.h) > 0 ? parseFloat(info.h) : Math.max(openP, tradePrice);
+          const lowP = parseFloat(info.l) > 0 ? parseFloat(info.l) : Math.min(openP, tradePrice);
+          const volShares = (parseFloat(info.v) || 0) * 1000;
+          const pct = (!isNaN(prevClose) && prevClose > 0)
+            ? Number((((tradePrice - prevClose) / prevClose) * 100).toFixed(2))
+            : 0;
+          return {
+            code: cleanCode,
+            name: info.n || getCompanyName(cleanCode),
+            price: Number(tradePrice.toFixed(2)),
+            open: Number(openP.toFixed(2)),
+            high: Number(highP.toFixed(2)),
+            low: Number(lowP.toFixed(2)),
+            prevClose: prevClose,
+            vol: volShares,
+            pct: pct,
+            time: info.t || new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false }),
+            ex: info.ex === "otc" ? "櫃買即時" : "證交所即時"
+          };
+        } catch (e) {
+          return null;
+        }
+      }
 
- applyMarketDataImmediate(upper, buildLocalMarketSeries(upper, currentBias), "本機行情引擎", getCompanyName(upper));
+      function mergeRealtimeQuoteIntoSeries(rt) {
+        if (!rt) return;
+        const nowTime = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
+        const todayStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
+        if (rt.name && !state.customNames[rt.code] && !COMPANY_NAMES[rt.code]) {
+          state.customNames[rt.code] = rt.name;
+        }
+        if (state.chartRange === "1d") {
+          // 1D 日內分時波動模式：累積盤中每次抓取的跳動點
+          const isRealIntraday = liveSeries.length > 0 && liveMeta.source && liveMeta.source.indexOf("即時") !== -1;
+          const basePts = isRealIntraday ? liveSeries.slice() : [{
+            date: "開盤",
+            open: rt.open,
+            high: rt.open,
+            low: rt.open,
+            price: rt.open,
+            vol: Math.round(rt.vol * 0.15),
+            pct: rt.prevClose ? Number((((rt.open - rt.prevClose) / rt.prevClose) * 100).toFixed(2)) : 0,
+            event: "開盤價"
+          }];
+          const last = basePts[basePts.length - 1];
+          if (last && last.date === rt.time) {
+            last.price = rt.price;
+            last.high = Math.max(last.high, rt.price);
+            last.low = Math.min(last.low, rt.price);
+            last.vol = rt.vol;
+            last.pct = rt.pct;
+          } else {
+            basePts.push({
+              date: rt.time || nowTime,
+              open: last ? last.price : rt.open,
+              high: Math.max(last ? last.price : rt.open, rt.price),
+              low: Math.min(last ? last.price : rt.open, rt.price),
+              price: rt.price,
+              vol: rt.vol,
+              pct: rt.pct,
+              event: "盤中即時成交"
+            });
+          }
+          applyMarketDataImmediate(rt.code, basePts.slice(-60), rt.ex + " 1D波動", rt.name, true);
+        } else {
+          // 日K（1W/1M/3M/6M/1Y）：更新最後一根 K 棒為即時開高低收與成交量
+          const pts = liveSeries.length ? liveSeries.slice() : buildLocalMarketSeries(rt.code, currentBias);
+          const last = pts[pts.length - 1];
+          if (last) {
+            last.date = todayStr;
+            last.open = rt.open;
+            last.high = Math.max(rt.high, rt.price);
+            last.low = Math.min(rt.low, rt.price);
+            last.price = rt.price;
+            last.vol = rt.vol || last.vol;
+            last.pct = rt.pct;
+            last.event = "盤中即時成交";
+          }
+          applyMarketDataImmediate(rt.code, pts, rt.ex + "報價", rt.name, true);
+        }
+      }
 
- const candidates = (/^\d{4,6}[A-Z]?$/.test(upper) && !upper.endsWith(".TW") && !upper.endsWith(".TWO"))
- ? [upper + ".TW", upper + ".TWO"]
- : [upper];
+      async function fetchRealMarketData(code, isBackgroundPoll) {
+        if (!code) return false;
+        const mySeq = ++fetchSeq;
+        const upper = String(code).trim().toUpperCase();
+        const clean = upper.replace(/\.TW$|\.TWO$/, "");
+        const range = state.chartRange || "1mo";
+        const interval = (range === "1d") ? "5m" : "1d";
 
- for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
- try {
- const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval;
- const json = await fetchJsonFast(url);
- if (mySeq !== fetchSeq) return false;
- const result = json && json.chart && json.chart.result && json.chart.result[0];
- if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
- const meta = result.meta || {};
- const quotes = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
- const timestamps = result.timestamp || [];
- const opens = quotes.open || [];
- const highs = quotes.high || [];
- const lows = quotes.low || [];
- const closes = quotes.close || [];
- const volumes = quotes.volume || [];
- const pts = [];
- for (let i = 0; i < timestamps.length; i++) {
- const c = closes[i];
- if (c === null || c === undefined || isNaN(c)) continue;
- const dt = new Date(timestamps[i] * 1000);
- const dateStr = (range === "1d")
- ? (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"))
- : (dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0"));
- const o = (opens[i] != null) ? opens[i] : c;
- const h = (highs[i] != null) ? highs[i] : c;
- const l = (lows[i] != null) ? lows[i] : c;
- const v = (volumes[i] != null) ? volumes[i] : 0;
- const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
- const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
- pts.push({
- date: dateStr,
- open: Number(o),
- high: Number(h),
- low: Number(l),
- price: Number(c),
- vol: Number(v),
- pct: pct,
- event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "常態交易")
- });
- }
- if (pts.length > 0) {
- const apiName = meta.shortName || meta.longName || getCompanyName(upper);
- if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
- state.customNames[upper] = apiName;
- saveState();
- }
- applyMarketDataImmediate(upper, pts, candidates[sIdx], apiName);
- return true;
- }
- }
- } catch (e) {}
- }
- return true;
- }
+        if (!isBackgroundPoll && (!liveSeries.length || liveMeta.source === "")) {
+          applyMarketDataImmediate(upper, buildLocalMarketSeries(upper, currentBias), "載入報價中...", getCompanyName(upper));
+        }
 
- function syncPositionInputs() {
+        // 1. 台股優先并行抓取證交所/櫃買 MIS 即時盤中成交價（解決無即時波動問題）
+        if (/^\d{4,6}[A-Z]?$/.test(clean)) {
+          fetchTwseMisRealtime(clean).then(function (rt) {
+            if (rt && state.activeTicker && state.activeTicker.replace(/\.TW$|\.TWO$/, "") === clean) {
+              mergeRealtimeQuoteIntoSeries(rt);
+            }
+          });
+        }
+
+        // 背景輪詢時，台股已透過 MIS 即時更新，避免每 10 秒重刷整段歷史 K 線
+        if (isBackgroundPoll && /^\d{4,6}[A-Z]?$/.test(clean)) {
+          return true;
+        }
+
+        // 2. 抓取歷史 K 線與美股即時報價（Yahoo Chart API + 多路代理）
+        const candidates = (/^\d{4,6}[A-Z]?$/.test(upper) && !upper.endsWith(".TW") && !upper.endsWith(".TWO"))
+          ? [upper + ".TW", upper + ".TWO"]
+          : [upper];
+
+        for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
+          try {
+            const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
+            const json = await fetchJsonFast(url);
+            if (mySeq !== fetchSeq) return false;
+            const result = json && json.chart && json.chart.result && json.chart.result[0];
+            if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
+              const meta = result.meta || {};
+              const quotes = (result.indicators && result.indicators.quote && result.indicators.quote[0]) || {};
+              const timestamps = result.timestamp || [];
+              const opens = quotes.open || [];
+              const highs = quotes.high || [];
+              const lows = quotes.low || [];
+              const closes = quotes.close || [];
+              const volumes = quotes.volume || [];
+              const pts = [];
+              for (let i = 0; i < timestamps.length; i++) {
+                const c = closes[i];
+                if (c === null || c === undefined || isNaN(c)) continue;
+                const dt = new Date(timestamps[i] * 1000);
+                const dateStr = (range === "1d")
+                  ? (String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0"))
+                  : (dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0"));
+                const o = (opens[i] != null) ? opens[i] : c;
+                const h = (highs[i] != null) ? highs[i] : c;
+                const l = (lows[i] != null) ? lows[i] : c;
+                const v = (volumes[i] != null) ? volumes[i] : 0;
+                const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
+                const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
+                pts.push({
+                  date: dateStr,
+                  open: Number(o),
+                  high: Number(h),
+                  low: Number(l),
+                  price: Number(c),
+                  vol: Number(v),
+                  pct: pct,
+                  event: pct >= 3.5 ? "急漲" : (pct <= -3.5 ? "急跌" : "即時行情")
+                });
+              }
+              if (pts.length > 0) {
+                const apiName = meta.shortName || meta.longName || getCompanyName(upper);
+                if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
+                  state.customNames[upper] = apiName;
+                  saveState();
+                }
+                applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll);
+                return true;
+              }
+            }
+          } catch (e) {}
+        }
+        return true;
+      }
+
+      let livePollingEnabled = true;
+      let livePollingTimer = null;
+
+      function startLiveQuotePolling() {
+        clearInterval(livePollingTimer);
+        livePollingTimer = setInterval(function () {
+          if (!livePollingEnabled || !state.activeTicker || document.hidden) return;
+          fetchRealMarketData(state.activeTicker, true);
+        }, 10000);
+      }
+
+      function toggleLiveQuotePolling() {
+        livePollingEnabled = !livePollingEnabled;
+        const dot = byId("livePollDot");
+        const lbl = byId("livePollLabel");
+        if (dot) dot.className = livePollingEnabled ? "dot ok" : "dot";
+        if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (10s)" : "即時輪詢 已暫停";
+        if (livePollingEnabled && state.activeTicker) {
+          fetchRealMarketData(state.activeTicker, true);
+          showToast("🟢 已開啟即時盤中輪詢（每 10 秒自動更新股價波動）");
+        } else {
+          showToast("⏸️ 已暫停自動輪詢（仍可按「⚡ 重抓」手動更新）");
+        }
+      }
+
+      function syncPositionInputs() {
  const code = state.activeTicker || "8299";
  const saved = (state.positions && state.positions[code]) || {};
  if (byId("posQtyInput")) byId("posQtyInput").value = (saved.qty != null) ? saved.qty : "";
@@ -1325,44 +1484,57 @@
 
  let isAiPageActive = false;
 
-      function enterAiTipsPage(sub) {
-        const targetSub = sub || "diag";
-        isAiPageActive = true;
-        if (byId("mainTabs")) byId("mainTabs").style.display = "none";
-        ["overview", "news", "flows", "cloud"].forEach(function (name) {
-          const el = byId("panel-" + name);
-          if (el) el.style.display = "none";
-        });
-        const aiP = byId("aiDiagPanel");
-        if (aiP) aiP.style.display = "block";
-        openAiPanelSubtab(targetSub);
-      }
+ function enterAiTipsPage(sub) {
+ const targetSub = sub || "diag";
+ isAiPageActive = true;
+ if (byId("mainTabs")) byId("mainTabs").style.display = "none";
+ ["overview", "news", "flows", "cloud"].forEach(function (name) {
+ const el = byId("panel-" + name);
+ if (el) el.style.display = "none";
+ });
+ const aiP = byId("aiDiagPanel");
+ if (aiP) aiP.style.display = "block";
+ openAiPanelSubtab(targetSub);
+ }
 
-      function exitAiTipsPage() {
-        isAiPageActive = false;
-        const aiP = byId("aiDiagPanel");
-        if (aiP) aiP.style.display = "none";
-        if (byId("mainTabs")) byId("mainTabs").style.display = "";
-        switchTab((previousTab && previousTab !== "cloud") ? previousTab : "overview");
-      }
+ function exitAiTipsPage() {
+ isAiPageActive = false;
+ const aiP = byId("aiDiagPanel");
+ if (aiP) aiP.style.display = "none";
+ if (byId("mainTabs")) byId("mainTabs").style.display = "flex";
+ const targetMain = (previousTab && previousTab !== "cloud") ? previousTab : "overview";
+ document.querySelectorAll("#mainTabs .tab-item[data-tab]").forEach(function (btn) {
+ btn.className = "tab-item" + (btn.getAttribute("data-tab") === targetMain ? " active" : "");
+ });
+ ["overview", "news", "flows", "cloud"].forEach(function (name) {
+ const el = byId("panel-" + name);
+ if (el) el.style.display = (name === targetMain) ? "block" : "none";
+ });
+ if (targetMain === "overview") drawCharts(currentBias);
+ if (targetMain === "news") loadNewsForQuery();
+ if (targetMain === "flows" && state.activeTicker) fetchInstitutionalFlows(state.activeTicker);
+ showToast("↩️ 已返回看盤畫面");
+ }
 
-      function openAiPanelSubtab(sub) {
-        const aiP = byId("aiDiagPanel");
-        if (aiP) aiP.style.display = "block";
-        document.querySelectorAll("[data-ai-subtab]").forEach(function (b) {
-          b.className = "tab-item" + (b.getAttribute("data-ai-subtab") === sub ? " active" : "");
-        });
-        if (byId("aiSubPanelDiag")) byId("aiSubPanelDiag").style.display = (sub === "diag") ? "block" : "none";
-        if (byId("aiSubPanelPosition")) byId("aiSubPanelPosition").style.display = (sub === "position") ? "block" : "none";
-        if (byId("aiSubPanelIdeasRef")) byId("aiSubPanelIdeasRef").style.display = (sub === "ideas_ref") ? "block" : "none";
-        if (byId("aiSubPanelIdeasEdit")) byId("aiSubPanelIdeasEdit").style.display = (sub === "ideas_edit") ? "block" : "none";
-        if (sub === "position") {
-          syncPositionInputs();
-          evaluatePositionAndSelfCheck();
-        }
-      }
+ function openAiPanelSubtab(sub) {
+ const aiP = byId("aiDiagPanel");
+ if (aiP) aiP.style.display = "block";
+ document.querySelectorAll("[data-ai-subtab]").forEach(function (b) {
+ b.className = "tab-item" + (b.getAttribute("data-ai-subtab") === sub ? " active" : "");
+ });
+ if (byId("aiSubPanelDiag")) byId("aiSubPanelDiag").style.display = (sub === "diag") ? "block" : "none";
+ if (byId("aiSubPanelPosition")) byId("aiSubPanelPosition").style.display = (sub === "position") ? "block" : "none";
+ if (byId("aiSubPanelIdeas")) byId("aiSubPanelIdeas").style.display = (sub === "ideas") ? "block" : "none";
+ if (sub === "position") {
+ syncPositionInputs();
+ evaluatePositionAndSelfCheck();
+ }
+ if (sub === "ideas") {
+ renderIdeas();
+ }
+ }
 
-      function renderNewsList() {
+ function renderNewsList() {
  const listEl = byId("newsListContainer");
  const headEl = byId("newsHeading");
  const activeQuery = customNewsQuery || (state.activeTicker ? formatTickerLabel(state.activeTicker) : "台美股市場");
@@ -1416,7 +1588,7 @@
  saveState();
  renderIdeas();
  showToast("✅ 已將新聞帶入「想法演進」");
- enterAiTipsPage("ideas_edit");
+ enterAiTipsPage("ideas");
  });
  });
  }
@@ -2544,18 +2716,48 @@
 
  function renderIdeas() {
  const list = byId("ideasList");
+ const incChk = byId("includeIdeasInAiChk");
+ const incFlag = incChk ? !!incChk.checked : true;
+ const code = state.activeTicker || "";
+ const matching = code
+ ? state.ideas.filter(function (i) { return i.ticker === code; })
+ : state.ideas.slice();
+ const displayRows = matching.length ? matching : state.ideas.slice();
+
+ if (byId("aiIncludedIdeaCount")) {
+ byId("aiIncludedIdeaCount").textContent = incFlag ? (displayRows.length + " 則") : "未納入";
+ }
+ if (byId("ideasFilterHint")) {
+ byId("ideasFilterHint").textContent = code
+ ? ("標的 " + formatTickerLabel(code) + " 共 " + displayRows.length + " 則紀錄")
+ : ("共 " + displayRows.length + " 則紀錄");
+ }
+
  if (!list) return;
- if (!state.ideas.length) {
- list.innerHTML = '<div class="muted">尚無研究想法紀錄；填寫後按「存入想法」即可立即保存在本機。</div>';
+ if (!displayRows.length) {
+ list.innerHTML = '<div class="muted">尚無先前想法紀錄；在上方輸入摘要與觀察內容並按「存入想法」，即可立即在此看到紀錄。</div>';
  return;
  }
  const biasMap = { bullish: "看多驗證", bearish: "警戒風險", neutral: "中性觀察" };
- list.innerHTML = state.ideas.map(function (item) {
- return '<div class="sub-box"><b>[' + formatTickerLabel(item.ticker) + ']</b> ' + item.title
- + ' <span class="status-pill">' + (biasMap[item.bias] || "觀察") + '</span> <span class="muted">(' + item.time + ')</span>'
- + (item.note ? ('<div class="muted" style="margin-top:4px;">' + item.note + "</div>") : "")
+ list.innerHTML = displayRows.map(function (item) {
+ return '<div class="sub-box" style="margin-top:8px;">'
+ + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
+ + '<div><b>[' + formatTickerLabel(item.ticker) + ']</b> ' + item.title + ' <span class="status-pill">' + (biasMap[item.bias] || "觀察") + '</span></div>'
+ + '<div style="display:flex;align-items:center;gap:6px;"><span class="muted">' + item.time + '</span><button type="button" class="btn-ghost btn-sm" data-del-idea="' + item.id + '">刪除</button></div>'
+ + '</div>'
+ + (item.note ? ('<div class="muted" style="margin-top:6px;">' + item.note + "</div>") : "")
  + "</div>";
  }).join("");
+
+ list.querySelectorAll("[data-del-idea]").forEach(function (btn) {
+ btn.addEventListener("click", function () {
+ const targetId = btn.getAttribute("data-del-idea");
+ state.ideas = state.ideas.filter(function (it) { return it.id !== targetId; });
+ saveState();
+ renderIdeas();
+ showToast("已刪除該則想法紀錄");
+ });
+ });
  }
 
  function renderStatus() {
@@ -2594,11 +2796,11 @@
  }
 
  function switchTab(tabName) {
-        if (isAiPageActive) {
-          isAiPageActive = false;
-          if (byId("aiDiagPanel")) byId("aiDiagPanel").style.display = "none";
-          if (byId("mainTabs")) byId("mainTabs").style.display = "";
-        }
+ if (isAiPageActive) {
+ isAiPageActive = false;
+ if (byId("aiDiagPanel")) byId("aiDiagPanel").style.display = "none";
+ if (byId("mainTabs")) byId("mainTabs").style.display = "";
+ }
  const activeBtn = document.querySelector(".tab-item.active");
  const currentActiveName = activeBtn ? activeBtn.getAttribute("data-tab") : "overview";
  if (currentActiveName !== "cloud") previousTab = currentActiveName;
@@ -2767,10 +2969,7 @@
  if (e.key === "Enter") addAndAnalyzeTicker();
  });
 
- safeBind("closeAiDiagPanelBtn", "click", function () {
- const p = byId("aiDiagPanel");
- if (p) p.style.display = "none";
- });
+ safeBind("closeAiDiagPanelBtn", "click", exitAiTipsPage);
  document.querySelectorAll("[data-ai-subtab]").forEach(function (btn) {
  btn.addEventListener("click", function () {
  openAiPanelSubtab(btn.getAttribute("data-ai-subtab"));
@@ -2787,7 +2986,9 @@
  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && isZoomOpen) closeChartZoom(); });
  window.addEventListener("resize", function () { if (isZoomOpen) drawZoomChart(); });
  bindZoomCanvasInteractions();
- bindChartPointer(byId("trendChart"));
+ safeBind("livePollToggleBtn", "click", toggleLiveQuotePolling);
+      startLiveQuotePolling();
+      bindChartPointer(byId("trendChart"));
  bindChartPointer(byId("volumeChart"));
  renderAll();
  if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
