@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.16</title>
+ <title>股市追追追 互動平台 v4.2.18</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -439,7 +439,7 @@
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.16</span>
+ <span>v4.2.18</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightMarketBtn" title="行情與K線 狀態燈號"><span class="dot ok" id="marketDot"></span><span id="marketStatusText">行情燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
@@ -618,28 +618,63 @@
 
  <!-- 4. 籌碼與大事 -->
  <section class="panel" id="panel-flows" style="display:none;">
- <div class="compact-strip" style="margin-bottom:12px;">
+ <div class="hero-head" style="margin-bottom:8px;">
+ <div>
+ <h3 style="margin:0 0 3px;font-size:1.05rem;">三大法人籌碼、重大訊息與產業鏈檢核</h3>
+ <div class="muted" id="flowsSourceNote">自動抓取證交所／櫃買三大法人買賣超，並提供外部籌碼與重訊直達查證。</div>
+ </div>
+ <button type="button" class="btn-ghost btn-sm" id="reloadFlowsBtn">🔄 刷新籌碼</button>
+ </div>
+
+ <div class="compact-strip" style="margin-bottom:10px;">
  <span class="compact-cell"><span class="lbl">標的</span><span class="val" id="flowsTicker">—</span></span>
  <span class="compact-cell"><span class="lbl">外資</span><span class="val" id="flowsForeign">—</span></span>
  <span class="compact-cell"><span class="lbl">投信</span><span class="val" id="flowsTrust">—</span></span>
  <span class="compact-cell"><span class="lbl">自營商</span><span class="val" id="flowsDealer">—</span></span>
  <span class="compact-cell"><span class="lbl">合計</span><span class="val" id="flowsTotal">—</span></span>
  </div>
+
+ <div class="compact-strip" id="flowsExternalLinks" style="margin-bottom:12px;gap:8px 12px;">
+ <span class="lbl">外部直達查證：</span>
+ <a class="news-link" id="linkTwseMops" href="https://mops.twse.com.tw/" target="_blank" rel="noopener noreferrer">公開資訊觀測站 ↗</a>
+ <a class="news-link" id="linkYahooChip" href="https://tw.stock.yahoo.com/" target="_blank" rel="noopener noreferrer">Yahoo 法人籌碼 ↗</a>
+ <a class="news-link" id="linkGoodinfo" href="https://goodinfo.tw/tw/index.asp" target="_blank" rel="noopener noreferrer">Goodinfo 籌碼 ↗</a>
+ <a class="news-link" id="linkCnyes" href="https://www.cnyes.com/twstock/" target="_blank" rel="noopener noreferrer">鉅亨網新聞 ↗</a>
+ </div>
+
  <div class="two-col">
  <div>
  <h3 style="margin:0 0 4px;font-size:1rem;">三大法人與籌碼解讀</h3>
- <div class="muted">未設雲端或外部 API 逾時時，自動整合 K 線量價與本機觀察。</div>
+ <div class="muted">結合三大法人買賣超張數與 K 線量價結構進行判讀。</div>
  <div class="sub-box" id="institutionalSummary">尚未抓取標的資料。</div>
+          <div class="sub-box" id="revenueSummary" style="margin-top:8px;">近期月營收動能：抓取標的後自動帶入。</div>
  </div>
  <div>
  <h3 style="margin:0 0 4px;font-size:1rem;">波動日與公司治理事件檢核</h3>
- <div class="muted">篩出顯著漲跌／爆量交易日，對照國際大事、庫藏股、減資或拆股時點。</div>
+ <div class="muted">篩出顯著漲跌／爆量交易日，對照法說會、庫藏股、減資或除權息時點。</div>
  <div class="sub-box" id="eventTimeline">尚未抓取標的資料。</div>
  </div>
  </div>
+
  <div class="two-col" style="margin-top:12px;">
- <div class="sub-box"><strong>目標價兌現率檢核</strong><br><span class="muted">觀察機構是否隨財報務實調整，而非只喊高目標價卻缺乏後續籌碼配合。</span></div>
- <div class="sub-box"><strong>產業鏈與籌碼驗證</strong><br><span class="muted">對照上下游出貨、產能利用率與實際量價，避免受模糊話術誤導。</span></div>
+ <div class="sub-box">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+ <strong>目標價兌現率檢核（納入 AI診斷tips）</strong>
+ <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.84rem;cursor:pointer;">
+ <input type="checkbox" id="chkTargetPriceAligned" style="width:auto;min-height:16px;margin:0;" /> 確認一致
+ </label>
+ </div>
+ <div class="muted">檢核機構喊出目標價後，外資／投信實際買賣超是否同步跟進，而非只喊高卻反手調節。</div>
+ </div>
+ <div class="sub-box">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+ <strong>產業鏈與籌碼驗證（納入 AI診斷tips）</strong>
+ <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.84rem;cursor:pointer;">
+ <input type="checkbox" id="chkSupplyChainVerified" style="width:auto;min-height:16px;margin:0;" /> 驗證通過
+ </label>
+ </div>
+ <div class="muted">對照上下游報價、月營收與實際成交量，排除缺乏基本面支撐的題材炒作。</div>
+ </div>
  </div>
  </section>
 
@@ -731,7 +766,7 @@
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4216";
+ const STORAGE_KEY = "stock_chase_platform_v4218";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1200,11 +1235,36 @@
 
  function buildLocalNewsItems(queryLabel) {
  const target = queryLabel || formatTickerLabel(state.activeTicker || "8299");
+ const cleanCode = String(state.activeTicker || "8299").replace(/\.TW$|\.TWO$/, "");
  const nowStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
+ const qEnc = encodeURIComponent(target);
  return [
- { id: "n-1", source: "市場快訊", time: nowStr, title: target + " 盤面價量與法人籌碼焦點觀察", summary: "觀察近期量能變化是否伴隨關鍵支撐／壓力突破，並比對上下游報價與法人買賣超延續性。", url: "" },
- { id: "n-2", source: "產業鏈動態", time: nowStr, title: target + " 庫存去化、新規格放量與毛利結構追蹤", summary: "留意法說會或月營收公告前後的市場預期差，若出現利多不漲或爆量長黑需提高警覺。", url: "" },
- { id: "n-3", source: "公司治理與風險", time: nowStr, title: target + " 重大事件與風險控管檢核清單", summary: "追蹤庫藏股、減資、配息或大盤系統性波動對短線走勢的影響，設定明確停損或停利條件。", url: "" }
+ {
+ id: "n-1",
+ source: "Google 財經新聞",
+ time: nowStr,
+ title: target + " 最新即時新聞與法人動態總覽",
+ summary: "點擊下方「查看原文 ↗」直接開啟 Google 新聞針對 " + target + " 的最新報導列表。",
+ url: "https://news.google.com/search?q=" + qEnc + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+ },
+ {
+ id: "n-2",
+ source: "Yahoo 奇摩股市",
+ time: nowStr,
+ title: target + " 個股新聞、法說會與營收公告",
+ summary: "查看 " + target + " 近期財報、月營收與市場分析報導。",
+ url: isTwStock(cleanCode)
+ ? ("https://tw.stock.yahoo.com/quote/" + cleanCode + ".TW/news")
+ : ("https://finance.yahoo.com/quote/" + cleanCode + "/news")
+ },
+ {
+ id: "n-3",
+ source: "鉅亨網 / 公開資訊",
+ time: nowStr,
+ title: target + " 產業鏈新聞與重大訊息查證",
+ summary: "檢視庫藏股、減資、除權息與產業上下游報價新聞。",
+ url: "https://www.cnyes.com/search/news?keyword=" + qEnc
+ }
  ];
  }
 
@@ -1228,14 +1288,16 @@
 
  const items = newsItems.length ? newsItems : buildLocalNewsItems(activeQuery);
  listEl.innerHTML = items.map(function (n, idx) {
+ const fallbackUrl = "https://news.google.com/search?q=" + encodeURIComponent(n.title || activeQuery) + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant";
+ const finalUrl = n.url || fallbackUrl;
  return '<div class="news-card">'
  + '<div class="news-meta"><span>' + n.source + '</span><span>' + n.time + '</span></div>'
- + '<div class="news-title">' + n.title + '</div>'
+ + '<div class="news-title"><a href="' + finalUrl + '" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:none;">' + n.title + '</a></div>'
  + '<div class="news-summary">' + n.summary + '</div>'
  + '<div class="news-actions">'
+ + '<a class="news-link" href="' + finalUrl + '" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>'
  + '<button type="button" class="btn-ghost btn-sm" data-news-audit="' + idx + '">轉入報告核查</button>'
  + '<button type="button" class="btn-ghost btn-sm" data-news-idea="' + idx + '">加入想法演進</button>'
- + (n.url ? ('<a class="news-link" href="' + n.url + '" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>') : "")
  + '</div>'
  + '</div>';
  }).join("");
@@ -1342,34 +1404,102 @@
  showToast("✅ 已加入歷次報告與佈局核查");
  }
 
+ function parseRssXmlItems(xmlText) {
+ try {
+ const parser = new DOMParser();
+ const doc = parser.parseFromString(xmlText, "text/xml");
+ const nodes = Array.from(doc.querySelectorAll("item"));
+ return nodes.slice(0, 10).map(function (node, idx) {
+ const titleEl = node.querySelector("title");
+ const linkEl = node.querySelector("link");
+ const pubEl = node.querySelector("pubDate");
+ const srcEl = node.querySelector("source");
+ const descEl = node.querySelector("description");
+ const rawTitle = titleEl ? titleEl.textContent.trim() : "市場新聞";
+ const rawLink = linkEl ? linkEl.textContent.trim() : "";
+ const rawPub = pubEl ? pubEl.textContent.trim() : "";
+ const rawSrc = srcEl ? srcEl.textContent.trim() : "Google 新聞";
+ const rawDesc = descEl ? descEl.textContent.replace(/<[^>]+>/g, "").trim() : "";
+ return {
+ id: "xml-" + idx + "-" + Date.now(),
+ source: rawSrc,
+ time: rawPub ? rawPub.slice(0, 22) : new Date().toLocaleDateString("zh-TW"),
+ title: rawTitle,
+ summary: rawDesc ? rawDesc.slice(0, 130) : "點擊「查看原文 ↗」閱讀完整新聞報導。",
+ url: rawLink
+ };
+ });
+ } catch (e) {
+ return [];
+ }
+ }
+
  async function loadNewsForQuery(overrideQuery) {
  const mySeq = ++newsSeq;
  const query = (typeof overrideQuery === "string" && overrideQuery.trim())
  ? overrideQuery.trim()
  : (customNewsQuery || (state.activeTicker ? formatTickerLabel(state.activeTicker) : "台股 股市"));
+ const reloadBtn = byId("reloadNewsBtn");
+ if (reloadBtn) { reloadBtn.disabled = true; reloadBtn.textContent = "載入中..."; }
+
  newsItems = buildLocalNewsItems(query);
  renderNewsList();
  renderAuditRecords();
+
+ const ts = Date.now();
+ const rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant&_=" + ts;
+ const rss2JsonUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
+ const xmlProxy1 = "https://api.allorigins.win/raw?url=" + encodeURIComponent(rssUrl);
+ const xmlProxy2 = "https://corsproxy.io/?" + encodeURIComponent(rssUrl);
+
  try {
- const rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent(query + " 股票") + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant";
- const apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
- const data = await fetchWithTimeout(apiUrl, 2200);
- if (mySeq !== newsSeq) return;
- if (data && Array.isArray(data.items) && data.items.length > 0) {
- newsItems = data.items.slice(0, 8).map(function (it, idx) {
+ const fetched = await new Promise(function (resolve, reject) {
+ let done = false;
+ let fails = 0;
+ function failOne() {
+ fails++;
+ if (!done && fails >= 3) { done = true; reject(new Error("all news sources failed")); }
+ }
+ fetchWithTimeout(rss2JsonUrl, 3500)
+ .then(function (data) {
+ if (!done && data && Array.isArray(data.items) && data.items.length > 0) {
+ done = true;
+ resolve(data.items.slice(0, 10).map(function (it, idx) {
  const plainDesc = String(it.description || "").replace(/<[^>]+>/g, "").trim();
  return {
- id: "rss-" + idx,
+ id: "rss-" + idx + "-" + ts,
  source: it.author || "財經新聞",
  time: it.pubDate ? String(it.pubDate).slice(0, 16) : new Date().toLocaleDateString("zh-TW"),
  title: it.title || "市場新聞",
- summary: plainDesc ? plainDesc.slice(0, 120) : "點擊查看完整新聞內容與市場解讀。",
+ summary: plainDesc ? plainDesc.slice(0, 130) : "點擊「查看原文 ↗」閱讀完整新聞內容。",
  url: it.link || ""
  };
+ }));
+ } else { failOne(); }
+ })
+ .catch(failOne);
+
+ [xmlProxy1, xmlProxy2].forEach(function (px) {
+ const timer = setTimeout(failOne, 3500);
+ fetch(px)
+ .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error("HTTP"); return r.text(); })
+ .then(function (txt) {
+ const parsed = parseRssXmlItems(txt);
+ if (!done && parsed.length > 0) { done = true; resolve(parsed); }
+ else { failOne(); }
+ })
+ .catch(function () { clearTimeout(timer); failOne(); });
  });
+ });
+
+ if (mySeq === newsSeq && Array.isArray(fetched) && fetched.length > 0) {
+ newsItems = fetched;
  renderNewsList();
  }
- } catch (e) {}
+ } catch (e) {
+ } finally {
+ if (reloadBtn) { reloadBtn.disabled = false; reloadBtn.textContent = "🔄 刷新新聞"; }
+ }
  }
 
  function addAndAnalyzeTicker() {
@@ -1387,6 +1517,7 @@
  showToast("✅ 已分析 " + formatTickerLabel(val));
  fetchRealMarketData(val);
  if (!customNewsQuery) loadNewsForQuery(formatTickerLabel(val));
+ fetchInstitutionalFlows(val);
  }
 
  function removeTicker(code) {
@@ -1403,6 +1534,7 @@
  applyMarketDataImmediate(code, buildLocalMarketSeries(code, currentBias), "本機行情引擎", getCompanyName(code));
  fetchRealMarketData(code);
  if (!customNewsQuery) loadNewsForQuery(formatTickerLabel(code));
+ fetchInstitutionalFlows(code);
  }
 
  function addResearchIdea() {
@@ -1507,11 +1639,11 @@
 
  renderAiCards([
  { tag: "1. 價量結構", body: posText + "最新報價 " + pt.price.toFixed(2) + "（" + (pt.pct >= 0 ? "+" : "") + pt.pct + "%），區間 " + Math.min.apply(null, lows).toFixed(2) + " ~ " + Math.max.apply(null, highs).toFixed(2) + "，量 " + formatVol(pt.vol) + "。" },
- { tag: "2. 籌碼與報告核查", body: "可到「新聞核查」比對歷次報告與後續佈局，並於「部位與評分」查看自檢分數。" },
+ { tag: "2. 三大法人與月營收", body: (liveInst && liveInst.total != null ? ("最新三大法人合計 " + formatLots(liveInst.total) + "（外資 " + formatLots(liveInst.foreign) + "、投信 " + formatLots(liveInst.trust) + "）；") : "三大法人可於「籌碼與大事」一鍵刷新；") + (liveRev && liveRev.rows && liveRev.rows.length ? ("最近月營收 " + (Number(liveRev.rows[0].revenue || 0) / 100000000).toFixed(2) + " 億（年增 " + Number(liveRev.rows[0].revenue_year_growth_rate || 0).toFixed(1) + "%）。") : "可至「新聞核查」比對歷次報告。") },
  { tag: "3. 1W 未來一週", type: "w1", body: "觀察短線支撐與前高壓力是否帶量突破，避免追高殺低。" },
  { tag: "4. 1M 未來一月", type: "m1", body: "留意量縮回測是否守穩關鍵區間，以及趨勢是否延续。" },
  { tag: "5. 1Q 未來一季", type: "q1", body: "對照基本面營收動能、公司治理事件與總經變數。" },
- { tag: "6. 想法演進與 Tips", type: "risk", body: (includeIdeas && latestIdea) ? ("已納入 " + tickerIdeas.length + " 則想法（最新：「" + latestIdea.title + "」" + (latestIdea.note ? ("—" + latestIdea.note) : "") + "）。") : "可在「想法演進」內部分頁新增想法後再診斷。" }
+ { tag: "6. 想法演進與籌碼驗證 Tips", type: "risk", body: ((includeIdeas && latestIdea) ? ("已納入 " + tickerIdeas.length + " 則想法（最新：「" + latestIdea.title + "」" + (latestIdea.note ? ("—" + latestIdea.note) : "") + "）。") : "尚未新增想法演進；") + "｜目標價兌現檢核：" + (byId("chkTargetPriceAligned") && byId("chkTargetPriceAligned").checked ? "已確認一致" : "待確認") + "；產業鏈驗證：" + (byId("chkSupplyChainVerified") && byId("chkSupplyChainVerified").checked ? "已驗證通過" : "待驗證") + "。" }
  ]);
  drawCharts(currentBias);
  openAiPanelSubtab("diag");
@@ -1747,29 +1879,240 @@
  canvas.addEventListener("click", function (e) { selectBarAt(e.clientX); });
  }
 
- function renderFlowsAndEvents() {
- const label = formatTickerLabel(state.activeTicker);
- if (byId("flowsTicker")) byId("flowsTicker").textContent = state.activeTicker ? label : "—";
- if (byId("flowsForeign")) byId("flowsForeign").textContent = "本機觀察";
- if (byId("flowsTrust")) byId("flowsTrust").textContent = "本機觀察";
- if (byId("flowsDealer")) byId("flowsDealer").textContent = "本機觀察";
- if (byId("flowsTotal")) byId("flowsTotal").textContent = state.activeTicker ? "可用" : "—";
- if (byId("institutionalSummary")) {
- byId("institutionalSummary").innerHTML = state.activeTicker
- ? (label + "：未設雲端時亦可直接對照 K 線紅綠棒與成交量判讀買盤承接與出貨節奏。")
- : "輸入股票代碼或名稱後即可檢視籌碼與波動訊號。";
- }
- const notables = liveSeries.filter(function (d) { return Math.abs(d.pct) >= 1.2 || d.event !== "本機行情推演"; });
- if (byId("eventTimeline")) {
- byId("eventTimeline").innerHTML = notables.length
- ? notables.map(function (n) {
- return "<div><b>" + n.date + "</b> 收 " + n.price.toFixed(2) + "（" + (n.pct >= 0 ? "+" : "") + n.pct + "%）・量 " + formatVol(n.vol) + "・" + n.event + "</div>";
- }).join("")
- : '<div class="muted">目前區間走勢平穩，可切換週期或按「AI診斷tips」查看推演。</div>';
- }
- }
+ let liveInst = { ticker: "", date: "", foreign: null, trust: null, dealer: null, total: null, source: "", historyRows: [] };
+      let liveRev = { ticker: "", rows: [] };
 
- function renderIdeas() {
+      function formatLots(val) {
+        if (val == null || isNaN(val)) return "—";
+        const lots = Math.round(Number(val) / 1000);
+        return (lots > 0 ? "+" : "") + lots.toLocaleString() + " 張";
+      }
+
+      function getPastDateStr(daysAgo) {
+        const d = new Date(Date.now() - daysAgo * 86400000);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      async function fetchMonthRevenue(clean) {
+        if (!/^\d{4,6}$/.test(clean)) return;
+        try {
+          const startStr = getPastDateStr(130);
+          const url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id=" + encodeURIComponent(clean) + "&start_date=" + startStr;
+          const json = await fetchJsonFast(url);
+          if (json && Array.isArray(json.data) && json.data.length > 0) {
+            const sorted = json.data.slice(-4).reverse();
+            liveRev = { ticker: clean, rows: sorted };
+            renderFlowsAndEvents();
+          }
+        } catch (e) {}
+      }
+
+      async function fetchInstitutionalFlows(code) {
+        if (!code) return;
+        const clean = String(code).toUpperCase().replace(/\.TW$|\.TWO$/, "");
+        const reloadBtn = byId("reloadFlowsBtn");
+        if (reloadBtn) { reloadBtn.disabled = true; reloadBtn.textContent = "抓取中..."; }
+
+        // 同步抓月營收
+        fetchMonthRevenue(clean);
+
+        try {
+          if (/^\d{4,6}$/.test(clean)) {
+            const startStr = getPastDateStr(18);
+            const fmUrl = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=" + encodeURIComponent(clean) + "&start_date=" + startStr;
+            const twseUrl = "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&selectType=ALLBUT0999&_=" + Date.now();
+            const tpexUrl = "https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&_=" + Date.now();
+
+            const settledData = await new Promise(function (resolve, reject) {
+              let done = false;
+              let fails = 0;
+              function failOne() {
+                fails++;
+                if (!done && fails >= 3) { done = true; reject(new Error("no inst data")); }
+              }
+
+              // 1. FinMind（同時支援上市與上櫃，如 8299 群聯、2330 台積電）
+              fetchJsonFast(fmUrl).then(function (json) {
+                if (done || !json || !Array.isArray(json.data) || !json.data.length) { failOne(); return; }
+                const byDate = {};
+                json.data.forEach(function (item) {
+                  const dt = item.date;
+                  if (!byDate[dt]) byDate[dt] = { date: dt, foreign: 0, trust: 0, dealer: 0, total: 0 };
+                  const net = (Number(item.buy) || 0) - (Number(item.sell) || 0);
+                  const nm = String(item.name || "");
+                  if (nm.indexOf("Foreign") !== -1) byDate[dt].foreign += net;
+                  else if (nm.indexOf("Investment_Trust") !== -1) byDate[dt].trust += net;
+                  else if (nm.indexOf("Dealer") !== -1) byDate[dt].dealer += net;
+                });
+                const dates = Object.keys(byDate).sort();
+                if (!dates.length) { failOne(); return; }
+                dates.forEach(function (d) {
+                  byDate[d].total = byDate[d].foreign + byDate[d].trust + byDate[d].dealer;
+                });
+                const latest = byDate[dates[dates.length - 1]];
+                done = true;
+                resolve({
+                  ticker: clean,
+                  date: latest.date,
+                  foreign: latest.foreign,
+                  trust: latest.trust,
+                  dealer: latest.dealer,
+                  total: latest.total,
+                  source: "FinMind 證交所/櫃買彙整",
+                  historyRows: dates.slice(-5).reverse().map(function (d) { return byDate[d]; })
+                });
+              }).catch(failOne);
+
+              // 2. TWSE 上市 T86（外資合計=第4欄+第7欄，投信=第10欄，自營商合計=第11欄，官方三大法人合計=第18欄）
+              fetchJsonFast(twseUrl).then(function (json) {
+                if (done || !json || !Array.isArray(json.data)) { failOne(); return; }
+                const row = json.data.find(function (r) { return String(r[0] || "").trim() === clean; });
+                if (!row || row.length < 19) { failOne(); return; }
+                const pNum = function (s) { return Number(String(s || "0").replace(/,/g, "")) || 0; };
+                const foreignNet = pNum(row[4]) + pNum(row[7]);
+                const trustNet = pNum(row[10]);
+                const dealerNet = pNum(row[11]);
+                const totalNet = pNum(row[18]);
+                done = true;
+                resolve({
+                  ticker: clean,
+                  date: json.date || new Date().toLocaleDateString("zh-TW"),
+                  foreign: foreignNet,
+                  trust: trustNet,
+                  dealer: dealerNet,
+                  total: totalNet,
+                  source: "證交所 T86 公開資料",
+                  historyRows: [{ date: json.date || "最新", foreign: foreignNet, trust: trustNet, dealer: dealerNet, total: totalNet }]
+                });
+              }).catch(failOne);
+
+              // 3. TPEx 上櫃三大法人（如 8299 群聯）
+              fetchJsonFast(tpexUrl).then(function (json) {
+                const rows = (json && json.tables && json.tables[0] && json.tables[0].data) || (json && json.aaData) || [];
+                if (done || !Array.isArray(rows) || !rows.length) { failOne(); return; }
+                const row = rows.find(function (r) { return String(r[0] || "").trim() === clean; });
+                if (!row || row.length < 15) { failOne(); return; }
+                const pNum = function (s) { return Number(String(s || "0").replace(/,/g, "")) || 0; };
+                const foreignNet = pNum(row[4]) + pNum(row[7]);
+                const trustNet = pNum(row[10]);
+                const dealerNet = pNum(row[11]);
+                const totalNet = pNum(row[row.length - 1]);
+                done = true;
+                resolve({
+                  ticker: clean,
+                  date: json.date || new Date().toLocaleDateString("zh-TW"),
+                  foreign: foreignNet,
+                  trust: trustNet,
+                  dealer: dealerNet,
+                  total: totalNet,
+                  source: "櫃買中心 TPEx 公開資料",
+                  historyRows: [{ date: json.date || "最新", foreign: foreignNet, trust: trustNet, dealer: dealerNet, total: totalNet }]
+                });
+              }).catch(failOne);
+            });
+
+            if (settledData) {
+              liveInst = settledData;
+              renderFlowsAndEvents();
+              return;
+            }
+          }
+        } catch (e) {
+        } finally {
+          if (reloadBtn) { reloadBtn.disabled = false; reloadBtn.textContent = "🔄 刷新籌碼"; }
+        }
+        renderFlowsAndEvents();
+      }
+
+      function renderFlowsAndEvents() {
+        const code = state.activeTicker || "";
+        const clean = code.replace(/\.TW$|\.TWO$/, "");
+        const label = formatTickerLabel(code);
+        if (byId("flowsTicker")) byId("flowsTicker").textContent = code ? label : "—";
+
+        if (byId("linkTwseMops")) {
+          byId("linkTwseMops").href = clean
+            ? ("https://mops.twse.com.tw/mops/web/t05st01?encodeURIComponent=1&step=1&firstin=1&off=1&keyword4=&code1=&TYPEK2=&checkbtn=&queryName=co_id&inpuType=co_id&TYPEK=all&co_id=" + encodeURIComponent(clean))
+            : "https://mops.twse.com.tw/";
+        }
+        if (byId("linkYahooChip")) {
+          byId("linkYahooChip").href = clean
+            ? (isTwStock(clean) ? ("https://tw.stock.yahoo.com/quote/" + clean + ".TW/institutional-trading") : ("https://finance.yahoo.com/quote/" + clean + "/holders"))
+            : "https://tw.stock.yahoo.com/";
+        }
+        if (byId("linkGoodinfo")) {
+          byId("linkGoodinfo").href = clean
+            ? ("https://goodinfo.tw/tw/ShowBuySaleChart.asp?STOCK_ID=" + encodeURIComponent(clean))
+            : "https://goodinfo.tw/tw/index.asp";
+        }
+        if (byId("linkCnyes")) {
+          byId("linkCnyes").href = clean
+            ? ("https://www.cnyes.com/twstock/" + encodeURIComponent(clean))
+            : "https://www.cnyes.com/twstock/";
+        }
+
+        const hasLiveInst = liveInst && liveInst.ticker === clean && liveInst.total != null;
+        if (hasLiveInst) {
+          const setFlowVal = function (id, rawVal) {
+            const el = byId(id);
+            if (!el) return;
+            el.textContent = formatLots(rawVal);
+            el.className = "val " + (rawVal > 0 ? "up" : (rawVal < 0 ? "down" : ""));
+          };
+          setFlowVal("flowsForeign", liveInst.foreign);
+          setFlowVal("flowsTrust", liveInst.trust);
+          setFlowVal("flowsDealer", liveInst.dealer);
+          setFlowVal("flowsTotal", liveInst.total);
+          if (byId("flowsSourceNote")) {
+            byId("flowsSourceNote").textContent = "已取得三大法人買賣超（來源：" + liveInst.source + "・最新交易日 " + liveInst.date + "）。";
+          }
+          if (byId("institutionalSummary")) {
+            const histHtml = (liveInst.historyRows && liveInst.historyRows.length)
+              ? ("<div style='margin-top:6px;border-top:1px solid var(--line);padding-top:6px;'>" + liveInst.historyRows.map(function (r) {
+                  return "<div><b>" + r.date + "</b>｜外資 " + formatLots(r.foreign) + "｜投信 " + formatLots(r.trust) + "｜合計 <b>" + formatLots(r.total) + "</b></div>";
+                }).join("") + "</div>")
+              : "";
+            byId("institutionalSummary").innerHTML = "<b>" + label + "</b> 最新三大法人合計 <b>" + formatLots(liveInst.total) + "</b>（外資 " + formatLots(liveInst.foreign) + "、投信 " + formatLots(liveInst.trust) + "、自營商 " + formatLots(liveInst.dealer) + "）。" + histHtml;
+          }
+        } else {
+          if (byId("flowsForeign")) { byId("flowsForeign").textContent = code ? "點下方查證" : "—"; byId("flowsForeign").className = "val"; }
+          if (byId("flowsTrust")) { byId("flowsTrust").textContent = code ? "點下方查證" : "—"; byId("flowsTrust").className = "val"; }
+          if (byId("flowsDealer")) { byId("flowsDealer").textContent = code ? "點下方查證" : "—"; byId("flowsDealer").className = "val"; }
+          if (byId("flowsTotal")) { byId("flowsTotal").textContent = code ? "請按刷新" : "—"; byId("flowsTotal").className = "val"; }
+          if (byId("institutionalSummary")) {
+            byId("institutionalSummary").innerHTML = code
+              ? (label + "：正在連線抓取三大法人買賣超，也可點上方「Yahoo 法人籌碼」或「Goodinfo 籌碼」直接看完整進出表。")
+              : "輸入股票代碼或名稱後即可檢視籌碼與波動訊號。";
+          }
+        }
+
+        // 近期月營收動能
+        if (byId("revenueSummary")) {
+          if (liveRev && liveRev.ticker === clean && liveRev.rows && liveRev.rows.length) {
+            byId("revenueSummary").innerHTML = "<strong>近期單月營收（公開財報資料）</strong>" + liveRev.rows.slice(0, 3).map(function (rv) {
+              const revBillion = (Number(rv.revenue || 0) / 100000000).toFixed(2);
+              const yoy = (rv.revenue_year_growth_rate != null) ? (Number(rv.revenue_year_growth_rate).toFixed(1) + "%") : "—";
+              const mom = (rv.revenue_month_growth_rate != null) ? (Number(rv.revenue_month_growth_rate).toFixed(1) + "%") : "—";
+              return "<div><b>" + rv.revenue_year + "/" + String(rv.revenue_month).padStart(2, "0") + "</b> 營收 <b>" + revBillion + " 億</b>（月增 " + mom + "｜年增 " + yoy + "）</div>";
+            }).join("");
+          } else {
+            byId("revenueSummary").innerHTML = code
+              ? ("<strong>近期月營收動能：</strong>抓取 " + label + " 公開營收資料中，或可點上方「公開資訊觀測站 ↗」查看最新營收。")
+              : "近期月營收動能：輸入標的後自動帶入。";
+          }
+        }
+
+        const notables = liveSeries.filter(function (d) { return Math.abs(d.pct) >= 1.2 || d.event !== "本機行情推演"; });
+        if (byId("eventTimeline")) {
+          byId("eventTimeline").innerHTML = notables.length
+            ? notables.map(function (n) {
+                return "<div><b>" + n.date + "</b> 收 " + n.price.toFixed(2) + "（" + (n.pct >= 0 ? "+" : "") + n.pct + "%）・量 " + formatVol(n.vol) + "・" + n.event + "</div>";
+              }).join("")
+            : '<div class="muted">目前區間走勢平穩，可切換週期或點「公開資訊觀測站 ↗」核對重大訊息。</div>';
+        }
+      }
+
+      function renderIdeas() {
  const list = byId("ideasList");
  if (!list) return;
  if (!state.ideas.length) {
@@ -1817,7 +2160,7 @@
  : "<strong>✅ 設定已儲存：</strong>未設雲端仍可完整使用所有功能。";
  }
  showToast("✅ 設定已儲存");
- if (state.activeTicker) fetchRealMarketData(state.activeTicker);
+ if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
  }
 
  function switchTab(tabName) {
@@ -1839,6 +2182,7 @@
  }
  if (tabName === "position") { syncPositionInputs(); evaluatePositionAndSelfCheck(); }
  if (tabName === "news") loadNewsForQuery();
+ if (tabName === "flows" && state.activeTicker) fetchInstitutionalFlows(state.activeTicker);
  if (tabName === "overview") drawCharts(currentBias);
  }
 
@@ -1869,7 +2213,7 @@
  const sel = byId("rangeSelect");
  if (sel && sel.value !== r) sel.value = r;
  saveState();
- if (state.activeTicker) fetchRealMarketData(state.activeTicker);
+ if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
  }
 
  function renderAll() {
@@ -1959,6 +2303,10 @@
  loadNewsForQuery();
  showToast("已切換為跟隨目前標的");
  });
+ safeBind("reloadFlowsBtn", "click", function () {
+ if (state.activeTicker) fetchInstitutionalFlows(state.activeTicker);
+ showToast("🔄 已重新抓取三大法人籌碼");
+ });
  safeBind("reloadNewsBtn", "click", function () {
  loadNewsForQuery();
  showToast("🔄 新聞已更新");
@@ -1998,7 +2346,7 @@
  bindChartPointer(byId("trendChart"));
  bindChartPointer(byId("volumeChart"));
  renderAll();
- if (state.activeTicker) fetchRealMarketData(state.activeTicker);
+ if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
  })();
  </script>
 </body>
