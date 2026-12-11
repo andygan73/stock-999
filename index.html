@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.13</title>
+ <title>股市追追追 互動平台 v4.2.16</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -19,7 +19,7 @@
  --amber: #fbbf24;
  --emerald: #34d399;
  --radius-lg: 15px;
- --radius-md: 14px;
+ --radius-md: 13px;
  --radius-sm: 10px;
  }
  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -39,7 +39,7 @@
  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
  }
  .topbar-inner {
- max-width: 1280px;
+ max-width: 1120px;
  margin: 0 auto;
  display: flex;
  align-items: center;
@@ -50,9 +50,10 @@
  .brand-block { min-width: 0; flex: 1 1 auto; }
  .brand-title {
  margin: 0;
- font-size: clamp(1.18rem, 4.2vw, 1.52rem); letter-spacing: 0.01em;
+ font-size: clamp(1.22rem, 4.4vw, 1.56rem);
  font-weight: 850;
  color: #f8fafc;
+ letter-spacing: 0.01em;
  white-space: nowrap;
  overflow: hidden;
  text-overflow: ellipsis;
@@ -60,9 +61,9 @@
  .brand-sub {
  display: flex;
  align-items: center;
- gap: 5px;
- margin-top: 4px;
- font-size: 0.7rem;
+ gap: 6px;
+ margin-top: 6px;
+ font-size: 0.8rem;
  color: var(--muted);
  overflow-x: auto;
  scrollbar-width: none;
@@ -72,27 +73,29 @@
  .status-pill {
  display: inline-flex;
  align-items: center;
- gap: 4px;
- padding: 2px 7px;
+ gap: 5px;
+ padding: 2px 9px;
  border-radius: 999px;
  background: #1e293b;
- border: 1px solid rgba(148, 163, 184, 0.25);
+ border: 1px solid rgba(148, 163, 184, 0.28);
  color: var(--ink-2);
- font-size: 0.68rem;
+ font-size: 0.78rem;
+ font-weight: 700;
  flex-shrink: 0;
+ cursor: pointer;
  }
- .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+ .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
  .dot.ok { background: var(--emerald); }
  .dot.err { background: var(--rose); }
  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
- .top-actions button { min-height: 38px; padding: 6px 10px; font-size: 0.78rem; }
+ .top-actions button { min-height: 38px; padding: 6px 10px; font-size: 0.82rem; }
 
  .toast-bar {
- max-width: 1280px;
+ max-width: 1120px;
  margin: 8px auto 0;
  padding: 8px 12px;
  border-radius: 10px;
- font-size: 0.82rem;
+ font-size: 0.88rem;
  font-weight: 700;
  background: rgba(2, 132, 199, 0.28);
  border: 1px solid rgba(56, 189, 248, 0.55);
@@ -107,7 +110,7 @@
  }
 
  .shell {
- max-width: 1280px;
+ max-width: 1120px;
  margin: 0 auto;
  padding: 12px 12px 24px;
  display: grid;
@@ -129,8 +132,8 @@
  .search-bar input {
  flex: 1 1 auto;
  min-width: 0;
- padding: 9px 10px;
- font-size: 14px;
+ padding: 9px 11px;
+ font-size: 15px;
  }
  .action-pair {
  display: flex;
@@ -138,12 +141,12 @@
  gap: 6px;
  flex-shrink: 0;
  }
- .search-bar button { min-height: 42px; padding: 9px 10px; font-size: 0.8rem; }
+ .search-bar button { min-height: 42px; padding: 9px 11px; font-size: 0.85rem; }
  @media (min-width: 760px) {
  .search-bar { gap: 10px; }
  .search-bar input { padding: 10px 12px; font-size: 16px; }
  .action-pair { gap: 8px; }
- .search-bar button { padding: 10px 16px; font-size: 0.9rem; }
+ .search-bar button { padding: 10px 16px; font-size: 0.92rem; }
  }
 
  input, select, textarea {
@@ -165,7 +168,7 @@
  border-radius: var(--radius-sm);
  border: 1px solid transparent;
  font-family: inherit;
- font-size: 0.86rem;
+ font-size: 0.88rem;
  font-weight: 700;
  cursor: pointer;
  color: #fff;
@@ -182,7 +185,7 @@
  button.btn-sm {
  min-height: 32px;
  padding: 4px 10px;
- font-size: 0.76rem;
+ font-size: 0.8rem;
  border-radius: 8px;
  }
 
@@ -199,7 +202,7 @@
  min-height: 34px;
  padding: 5px 11px;
  border-radius: 999px;
- font-size: 0.8rem;
+ font-size: 0.84rem;
  font-weight: 700;
  color: var(--ink-2);
  background: #1e293b;
@@ -215,7 +218,7 @@
  .tab-strip {
  display: flex;
  flex-wrap: nowrap;
- gap: 5px;
+ gap: 6px;
  overflow-x: auto;
  -webkit-overflow-scrolling: touch;
  scrollbar-width: none;
@@ -224,18 +227,18 @@
  .tab-strip::-webkit-scrollbar { display: none; }
  .tab-item {
  flex: 0 0 auto;
- min-height: 36px;
- padding: 6px 9px;
+ min-height: 38px;
+ padding: 6px 11px;
  border-radius: 10px;
  background: #0f172d;
  border: 1px solid var(--line);
  color: var(--ink-2);
- font-size: 0.74rem;
+ font-size: 0.84rem;
  font-weight: 700;
  white-space: nowrap;
  }
  @media (min-width: 900px) {
- .tab-item { flex: 1 1 0; font-size: 0.84rem; padding: 8px 12px; }
+ .tab-item { flex: 1 1 0; font-size: 0.9rem; padding: 8px 12px; }
  }
  .tab-item.active {
  color: #fff;
@@ -252,8 +255,8 @@
  border-radius: var(--radius-md);
  background: #080d1c;
  border: 1px solid var(--line);
- font-size: 0.8rem;
- line-height: 1.45;
+ font-size: 0.88rem;
+ line-height: 1.5;
  }
  .compact-cell {
  display: inline-flex;
@@ -261,8 +264,8 @@
  gap: 4px;
  white-space: nowrap;
  }
- .compact-cell .lbl { color: var(--muted); font-size: 0.74rem; }
- .compact-cell .val { font-weight: 800; color: var(--ink); font-size: 0.8rem; }
+ .compact-cell .lbl { color: var(--muted); font-size: 0.8rem; }
+ .compact-cell .val { font-weight: 800; color: var(--ink); font-size: 0.88rem; }
  .val.up { color: var(--rose); }
  .val.down { color: var(--emerald); }
 
@@ -276,9 +279,9 @@
  }
  .hero-title {
  margin: 0;
- font-size: clamp(0.98rem, 3.4vw, 1.32rem);
+ font-size: clamp(1.06rem, 3.8vw, 1.38rem);
  font-weight: 850;
- line-height: 1.3;
+ line-height: 1.35;
  }
 
  .charts-stack { display: grid; gap: 10px; margin-top: 10px; }
@@ -312,7 +315,7 @@
  .ai-point-card.q1 { border-left-color: var(--emerald); }
  .ai-point-card.risk { border-left-color: var(--rose); }
  .ai-point-tag {
- font-size: 0.78rem;
+ font-size: 0.86rem;
  font-weight: 800;
  color: var(--cyan);
  display: block;
@@ -322,9 +325,8 @@
  .ai-point-card.m1 .ai-point-tag { color: #a5b4fc; }
  .ai-point-card.q1 .ai-point-tag { color: var(--emerald); }
  .ai-point-card.risk .ai-point-tag { color: var(--rose); }
- .ai-point-body { color: var(--ink-2); font-size: 0.84rem; line-height: 1.55; }
+ .ai-point-body { color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
 
- /* 部位輸入與評分自檢格線 */
  .pos-grid {
  display: grid;
  grid-template-columns: repeat(2, 1fr);
@@ -340,7 +342,7 @@
  gap: 6px;
  padding: 4px 10px;
  border-radius: 999px;
- font-size: 0.8rem;
+ font-size: 0.84rem;
  font-weight: 800;
  background: rgba(56, 189, 248, 0.16);
  border: 1px solid rgba(56, 189, 248, 0.45);
@@ -357,7 +359,6 @@
  color: #fecdd3;
  }
 
- /* 新聞與歷年報告核查卡片 */
  .news-list { display: grid; gap: 10px; margin-top: 10px; }
  .news-card {
  background: #090e1e;
@@ -371,19 +372,19 @@
  align-items: center;
  justify-content: space-between;
  gap: 6px;
- font-size: 0.72rem;
+ font-size: 0.78rem;
  color: var(--muted);
  margin-bottom: 5px;
  }
  .news-title {
- font-size: 0.9rem;
+ font-size: 0.95rem;
  font-weight: 800;
  color: var(--ink);
  line-height: 1.45;
  margin-bottom: 5px;
  }
  .news-summary {
- font-size: 0.82rem;
+ font-size: 0.86rem;
  color: var(--ink-2);
  line-height: 1.55;
  margin-bottom: 8px;
@@ -396,7 +397,7 @@
  }
  .news-link {
  color: var(--cyan);
- font-size: 0.78rem;
+ font-size: 0.82rem;
  font-weight: 700;
  text-decoration: none;
  }
@@ -409,11 +410,11 @@
  border-radius: var(--radius-md);
  padding: 12px 14px;
  margin-top: 8px;
- line-height: 1.58;
- font-size: 0.84rem;
+ line-height: 1.6;
+ font-size: 0.88rem;
  color: var(--ink-2);
  }
- .muted { color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
+ .muted { color: var(--muted); font-size: 0.84rem; line-height: 1.55; }
  .settings-grid {
  display: grid;
  grid-template-columns: 1fr;
@@ -429,7 +430,7 @@
  gap: 8px;
  margin-top: 12px;
  }
- .btn-row-3 button { padding: 9px 8px; font-size: 0.8rem; }
+ .btn-row-3 button { padding: 9px 8px; font-size: 0.84rem; }
  </style>
 </head>
 <body>
@@ -437,11 +438,11 @@
  <div class="topbar-inner">
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
- <div class="brand-sub" id="threeLightsBar" style="gap:7px;margin-top:6px;font-size:0.78rem;">
-            <span>v4.2.13</span>
- <button type="button" class="status-pill" id="lightApiBtn" title="AI 診斷引擎燈號" style="min-height:26px;padding:2px 9px;font-size:0.76rem;cursor:pointer;"><span class="dot" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
- <button type="button" class="status-pill" id="lightMarketBtn" title="股市行情資料燈號" style="min-height:26px;padding:2px 9px;font-size:0.76rem;cursor:pointer;"><span class="dot" id="marketDot"></span><span id="marketStatusText">行情燈</span></button>
- <button type="button" class="status-pill" id="lightCloudBtn" title="雲端同步狀態燈號" style="min-height:26px;padding:2px 9px;font-size:0.76rem;cursor:pointer;"><span class="dot" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
+ <div class="brand-sub" id="threeLightsBar">
+ <span>v4.2.16</span>
+ <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
+ <button type="button" class="status-pill" id="lightMarketBtn" title="行情與K線 狀態燈號"><span class="dot ok" id="marketDot"></span><span id="marketStatusText">行情燈</span></button>
+ <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
  </div>
  <div class="top-actions">
@@ -477,7 +478,7 @@
  <div class="hero-head" style="margin-bottom:8px;">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:nowrap;">
  <h2 class="hero-title" id="activeTickerTitle" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">請輸入股票代碼或名稱開始分析</h2>
- <select id="rangeSelect" aria-label="K線週期選單" style="width:auto;min-width:62px;max-width:74px;min-height:32px;padding:3px 7px;font-size:0.82rem;font-weight:700;border-radius:8px;flex-shrink:0;">
+ <select id="rangeSelect" aria-label="K線週期選單" style="width:auto;min-width:60px;max-width:72px;min-height:32px;padding:3px 7px;font-size:0.84rem;font-weight:700;border-radius:8px;flex-shrink:0;">
  <option value="1d">1D</option>
  <option value="5d">1W</option>
  <option value="1mo" selected>1M</option>
@@ -486,7 +487,7 @@
  <option value="1y">1Y</option>
  </select>
  </div>
- <div class="muted" style="width:100%;font-size:0.72rem;line-height:1.45;margin-top:2px;">歷史紅綠 K 棒與成交量｜虛線：AI 未來一週 (1W)、一月 (1M)、一季 (1Q) 趨勢推演</div>
+ <div class="muted" style="width:100%;font-size:0.8rem;line-height:1.5;margin-top:2px;">歷史紅綠 K 棒與成交量｜虛線：AI 未來一週 (1W)、一月 (1M)、一季 (1Q) 趨勢推演</div>
  </div>
 
  <div class="compact-strip">
@@ -510,15 +511,14 @@
  <canvas id="trendChart" width="1040" height="290"></canvas>
  <canvas id="volumeChart" width="1040" height="118"></canvas>
  </div>
- </div>
  </section>
 
  <!-- 2. 部位輸入、多角度檢查與評分自檢 -->
  <section class="panel" id="panel-position" style="display:none;">
  <div class="hero-head">
  <div>
- <h3 style="margin:0 0 3px;font-size:1rem;">部位輸入、多角度檢查與評分自檢</h3>
- <div class="muted">輸入你的持有張數／股數、成本均價與總資金，系統自動計算損益、部位比重、多空觀點與 100 分自檢評分。</div>
+ <h3 style="margin:0 0 3px;font-size:1.05rem;">部位輸入、多角度檢查與評分自檢</h3>
+ <div class="muted">輸入持有張數／股數、成本均價與總資金，自動計算損益、部位比重、多空觀點與 100 分自檢評分。</div>
  </div>
  <span class="score-badge" id="selfCheckScoreBadge">自檢評分：— / 100</span>
  </div>
@@ -562,12 +562,12 @@
  <div class="ai-grid has-cards" id="positionMultiViewCards" style="margin-top:12px;"></div>
  </section>
 
- <!-- 3. 新聞核查研究：新聞查詢＋歷年歷次專家／法人報告與後續佈局可判讀性追蹤 -->
+ <!-- 3. 新聞核查研究 -->
  <section class="panel" id="panel-news" style="display:none;">
  <div class="hero-head">
  <div>
- <h3 style="margin:0 0 3px;font-size:1rem;" id="newsHeading">新聞核查研究與歷次報告追蹤</h3>
- <div class="muted">先查最新新聞，再核對專家／法人過去提出的報告與後續實際佈局／走勢，判斷這批人或公司說法是否具備可判讀性。</div>
+ <h3 style="margin:0 0 3px;font-size:1.05rem;" id="newsHeading">新聞核查研究與歷次報告追蹤</h3>
+ <div class="muted">先查最新新聞，再核對專家／法人過去提出的報告與後續實際佈局／走勢，判斷說法是否具備可判讀性。</div>
  </div>
  <button type="button" class="btn-ghost btn-sm" id="reloadNewsBtn">🔄 刷新新聞</button>
  </div>
@@ -616,7 +616,7 @@
  </div>
  </section>
 
- <!-- 4. 籌碼與大事（含原研報公信力檢核） -->
+ <!-- 4. 籌碼與大事 -->
  <section class="panel" id="panel-flows" style="display:none;">
  <div class="compact-strip" style="margin-bottom:12px;">
  <span class="compact-cell"><span class="lbl">標的</span><span class="val" id="flowsTicker">—</span></span>
@@ -627,12 +627,12 @@
  </div>
  <div class="two-col">
  <div>
- <h3 style="margin:0 0 4px;font-size:0.96rem;">三大法人與籌碼解讀</h3>
+ <h3 style="margin:0 0 4px;font-size:1rem;">三大法人與籌碼解讀</h3>
  <div class="muted">未設雲端或外部 API 逾時時，自動整合 K 線量價與本機觀察。</div>
  <div class="sub-box" id="institutionalSummary">尚未抓取標的資料。</div>
  </div>
  <div>
- <h3 style="margin:0 0 4px;font-size:0.96rem;">波動日與公司治理事件檢核</h3>
+ <h3 style="margin:0 0 4px;font-size:1rem;">波動日與公司治理事件檢核</h3>
  <div class="muted">篩出顯著漲跌／爆量交易日，對照國際大事、庫藏股、減資或拆股時點。</div>
  <div class="sub-box" id="eventTimeline">尚未抓取標的資料。</div>
  </div>
@@ -643,11 +643,9 @@
  </div>
  </section>
 
- 
-
-<!-- 6. 雲端／金鑰 -->
+ <!-- 5. 設定面板 -->
  <section class="panel" id="panel-cloud" style="display:none;">
- <h3 style="margin:0 0 6px;font-size:0.96rem;">設定（雲端與金鑰整合・選填）</h3>
+ <h3 style="margin:0 0 6px;font-size:1rem;">設定（雲端與金鑰整合・選填）</h3>
  <div class="muted">雲端網址與 API 金鑰已整合在同一個設定面板；不填寫時，分析、K 線、部位評分、新聞核查、想法與匯出 JSON 皆可在瀏覽器本機完整運作。</div>
  <div class="settings-grid">
  <div>
@@ -670,12 +668,12 @@
  </div>
  <div class="sub-box" id="cloudSyncLog">目前未設定雲端網址：所有功能皆在本機完整可用。</div>
  </section>
- 
-<!-- AI 想法診斷專屬視圖 -->
+
+ <!-- AI診斷tips 專屬面板（含納入「想法演進」選項與內部分頁） -->
  <section class="panel" id="aiDiagPanel" style="display:none;border-color:var(--cyan);">
  <div class="hero-head">
  <div>
- <h3 style="margin:0 0 3px;font-size:1.05rem;">AI診斷tips</h3>
+ <h3 style="margin:0 0 3px;font-size:1.08rem;">AI診斷tips</h3>
  <div class="muted" id="aiDiagSubTitle">整合價量、趨勢推演與「想法演進」的診斷 Tips</div>
  </div>
  <div class="action-pair">
@@ -686,7 +684,7 @@
  <div class="compact-strip" style="margin-bottom:10px;justify-content:space-between;">
  <span class="compact-cell">
  <input type="checkbox" id="includeIdeasInAiChk" checked style="width:auto;min-height:18px;margin:0 4px 0 0;cursor:pointer;" />
- <label for="includeIdeasInAiChk" style="font-size:0.8rem;font-weight:700;color:var(--ink);cursor:pointer;">納入「想法演進」</label>
+ <label for="includeIdeasInAiChk" style="font-size:0.86rem;font-weight:700;color:var(--ink);cursor:pointer;">納入「想法演進」</label>
  </span>
  <span class="compact-cell">
  <span class="lbl">已納入</span>
@@ -697,12 +695,13 @@
  <div class="tab-strip" style="margin-bottom:10px;">
  <button type="button" class="tab-item active" data-ai-subtab="diag">診斷與 1W/1M/1Q</button>
  <button type="button" class="tab-item" data-ai-subtab="ideas_ref">納入的想法清單</button>
+ <button type="button" class="tab-item" data-ai-subtab="ideas_edit">想法演進</button>
  </div>
 
  <div id="aiSubPanelDiag">
  <div class="ai-grid" id="aiDiagnosisCards">
  <div class="ai-point-card">
- <span class="ai-point-tag">AI 想法診斷準備就緒</span>
+ <span class="ai-point-tag">AI診斷tips 準備就緒</span>
  <div class="ai-point-body">可勾選是否納入「想法演進」，查看各週期重點與診斷 Tips。</div>
  </div>
  </div>
@@ -711,13 +710,28 @@
  <div id="aiSubPanelIdeasRef" style="display:none;">
  <div id="aiIncludedIdeasPreview" class="sub-box">尚未載入想法演進紀錄。</div>
  </div>
- </section>
 
+ <div id="aiSubPanelIdeasEdit" style="display:none;">
+ <div class="search-bar" style="flex-wrap:wrap;">
+ <input type="text" id="ideaTitleInput" placeholder="想法摘要（例：法說會釋出庫藏股或新世代控制器放量）" />
+ <div class="action-pair">
+ <select id="ideaBiasSelect">
+ <option value="bullish">看多／利多驗證</option>
+ <option value="bearish">警戒／利空風險</option>
+ <option value="neutral">觀察／籌碼雜音</option>
+ </select>
+ <button type="button" id="addIdeaBtn">存入想法</button>
+ </div>
+ </div>
+ <textarea id="ideaNoteInput" rows="3" placeholder="寫下你的觀察條件或想請 AI 納入考量的細節..." style="margin-top:10px;"></textarea>
+ <div id="ideasList" style="margin-top:10px;"></div>
+ </div>
+ </section>
  </main>
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4213";
+ const STORAGE_KEY = "stock_chase_platform_v4216";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -747,7 +761,7 @@
 
  let state = loadState();
  let liveSeries = [];
- let liveMeta = { source: "", shortName: "", institutional: null, error: "", price: null, pct: null, vol: 0, timeStr: "" };
+ let liveMeta = { source: "", shortName: "", price: null, pct: null, vol: 0, timeStr: "" };
  let newsItems = [];
  let customNewsQuery = "";
  let previousTab = "overview";
@@ -766,14 +780,14 @@
  bar.textContent = msg;
  bar.className = "toast-bar show" + (isWarn ? " warn" : "");
  clearTimeout(toastTimer);
- toastTimer = setTimeout(function () { bar.className = "toast-bar"; }, 3000);
+ toastTimer = setTimeout(function () { bar.className = "toast-bar"; }, 3200);
  }
 
  function loadState() {
  try {
  const raw = localStorage.getItem(STORAGE_KEY)
- || localStorage.getItem("stock_chase_platform_v411")
- || localStorage.getItem("stock_chase_platform_v410");
+ || localStorage.getItem("stock_chase_platform_v4214")
+ || localStorage.getItem("stock_chase_platform_v4211");
  if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
  const parsed = JSON.parse(raw);
  return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed, {
@@ -814,49 +828,28 @@
  function resolveTickerOrName(rawQuery) {
  const q = String(rawQuery || "").trim();
  if (!q) return { code: "", name: "" };
-
  const leadingCodeMatch = q.match(/^([A-Z0-9]{2,8}(?:\.TW|\.TWO)?)\s+(.+)$/i);
  if (leadingCodeMatch) {
  return { code: leadingCodeMatch[1].toUpperCase(), name: leadingCodeMatch[2].trim() };
  }
-
  const qLower = q.toLowerCase();
  const upper = q.toUpperCase().replace(/\.TW$|\.TWO$/, "");
  const customMap = state.customNames || {};
- const recentList = Array.isArray(state.watchlist) ? state.watchlist : [];
-
- function matchInEntries(entries) {
- for (let i = 0; i < entries.length; i++) {
- const cUpper = String(entries[i][0] || "").trim().toUpperCase();
- const nStr = String(entries[i][1] || "").trim();
- if (!cUpper) continue;
- if (cUpper === upper || (nStr && nStr.toLowerCase() === qLower)) {
+ const allEntries = Object.entries(customMap)
+ .concat((state.watchlist || []).map(function (c) { return [c, customMap[c] || COMPANY_NAMES[c] || ""]; }))
+ .concat(Object.entries(COMPANY_NAMES));
+ for (let i = 0; i < allEntries.length; i++) {
+ const cUpper = String(allEntries[i][0] || "").trim().toUpperCase();
+ const nStr = String(allEntries[i][1] || "").trim();
+ if (cUpper === upper || (nStr && nStr.toLowerCase() === qLower)) return { code: cUpper, name: nStr };
+ }
+ for (let j = 0; j < allEntries.length; j++) {
+ const cUpper = String(allEntries[j][0] || "").trim().toUpperCase();
+ const nStr = String(allEntries[j][1] || "").trim();
+ if (nStr && (nStr.toLowerCase().indexOf(qLower) !== -1 || qLower.indexOf(nStr.toLowerCase()) !== -1)) {
  return { code: cUpper, name: nStr };
  }
  }
- for (let i = 0; i < entries.length; i++) {
- const cUpper = String(entries[i][0] || "").trim().toUpperCase();
- const nStr = String(entries[i][1] || "").trim();
- if (!nStr) continue;
- if (nStr.toLowerCase().indexOf(qLower) !== -1 || qLower.indexOf(nStr.toLowerCase()) !== -1) {
- return { code: cUpper, name: nStr };
- }
- }
- return null;
- }
-
- const hitCustom = matchInEntries(Object.entries(customMap));
- if (hitCustom) return hitCustom;
-
- const recentEntries = recentList.map(function (code) {
- return [code, customMap[code] || COMPANY_NAMES[code] || ""];
- });
- const hitRecent = matchInEntries(recentEntries);
- if (hitRecent) return hitRecent;
-
- const hitDefault = matchInEntries(Object.entries(COMPANY_NAMES));
- if (hitDefault) return hitDefault;
-
  return { code: upper, name: customMap[upper] || COMPANY_NAMES[upper] || "" };
  }
 
@@ -865,29 +858,11 @@
  if (!dl) return;
  const seen = {};
  const options = [];
-
- (state.watchlist || []).forEach(function (code) {
- const c = String(code).toUpperCase();
- if (seen[c]) return;
- seen[c] = true;
- const name = getCompanyName(c);
- options.push('<option value="' + (name ? (c + " " + name) : c) + '"></option>');
- });
-
- Object.entries(state.customNames || {}).forEach(function (pair) {
- const c = String(pair[0]).toUpperCase();
- if (seen[c]) return;
- seen[c] = true;
- options.push('<option value="' + (pair[1] ? (c + " " + pair[1]) : c) + '"></option>');
- });
-
  Object.entries(COMPANY_NAMES).forEach(function (pair) {
- const c = String(pair[0]).toUpperCase();
- if (seen[c]) return;
- seen[c] = true;
+ if (seen[pair[0]]) return;
+ seen[pair[0]] = true;
  options.push('<option value="' + pair[0] + " " + pair[1] + '"></option>');
  });
-
  dl.innerHTML = options.join("");
  }
 
@@ -918,25 +893,17 @@
  "https://corsproxy.io/?" + encodeURIComponent(url),
  "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
  ];
-
  return await new Promise(function (resolve, reject) {
  let settled = false;
  let failCount = 0;
-
  endpoints.forEach(function (ep) {
  fetchWithTimeout(ep, 1800)
  .then(function (json) {
- if (!settled && json) {
- settled = true;
- resolve(json);
- }
+ if (!settled && json) { settled = true; resolve(json); }
  })
  .catch(function (err) {
  failCount++;
- if (!settled && failCount === endpoints.length) {
- settled = true;
- reject(err);
- }
+ if (!settled && failCount === endpoints.length) { settled = true; reject(err); }
  });
  });
  });
@@ -1035,14 +1002,11 @@
  liveMeta = {
  source: sourceLabel,
  shortName: shortName || getCompanyName(upper),
- institutional: null,
- error: "",
  price: lastPt.price,
  pct: lastPt.pct,
  vol: lastPt.vol,
  timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
  };
- if (byId("marketStatusText")) byId("marketStatusText").textContent = "已更新 " + upper;
  if (byId("marketDot")) byId("marketDot").className = "dot ok";
  renderAll();
  }
@@ -1087,7 +1051,7 @@
  const h = (highs[i] != null) ? highs[i] : c;
  const l = (lows[i] != null) ? lows[i] : c;
  const v = (volumes[i] != null) ? volumes[i] : 0;
- const prevC = pts.length > 0 ? pts[pts.length - 1].close : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
+ const prevC = pts.length > 0 ? pts[pts.length - 1].price : ((meta.chartPreviousClose != null) ? meta.chartPreviousClose : o);
  const pct = prevC ? Number((((c - prevC) / prevC) * 100).toFixed(2)) : 0;
  pts.push({
  date: dateStr,
@@ -1115,7 +1079,6 @@
  return true;
  }
 
- // 部位檢查、多角度觀點與評分自檢
  function syncPositionInputs() {
  const code = state.activeTicker || "8299";
  const saved = (state.positions && state.positions[code]) || {};
@@ -1170,46 +1133,22 @@
  byId("posWeightVal").textContent = (weightPct != null) ? (weightPct.toFixed(1) + "%") : "未填資金";
  }
 
- // 100 分自檢評分邏輯（可隨時依部位與風控調整）
  let score = 50;
  const checks = [];
- if (hasPos) {
- score += 15;
- checks.push("已建立明確部位與成本（+15分）");
- } else {
- checks.push("尚未填寫張數與成本，建議補齊以利風控自檢");
- }
+ if (hasPos) { score += 15; checks.push("已建立明確部位與成本（+15分）"); }
+ else { checks.push("尚未填寫張數與成本，建議補齊以利風控自檢"); }
  if (weightPct != null) {
- if (weightPct <= 25) {
- score += 15;
- checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 屬可控範圍（+15分）");
- } else if (weightPct <= 45) {
- score += 5;
- checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 偏集中，注意波動（+5分）");
- } else {
- score -= 10;
- checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 過高，建議分批控管（-10分）");
- }
- } else {
- score += 5;
- checks.push("未填總資金，建議補上以評估集中度");
- }
+ if (weightPct <= 25) { score += 15; checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 屬可控範圍（+15分）"); }
+ else if (weightPct <= 45) { score += 5; checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 偏集中（+5分）"); }
+ else { score -= 10; checks.push("單一標的資金佔比 " + weightPct.toFixed(1) + "% 過高（-10分）"); }
+ } else { score += 5; checks.push("未填總資金，建議補上以評估集中度"); }
 
  const tickerIdeas = state.ideas.filter(function (i) { return i.ticker === code; });
- if (tickerIdeas.length > 0) {
- score += 10;
- checks.push("已記錄「想法演進」論點（+10分）");
- } else {
- checks.push("尚未記錄「想法演進」，建議寫下進場與停損條件");
- }
+ if (tickerIdeas.length > 0) { score += 10; checks.push("已記錄「想法演進」論點（+10分）"); }
+ else { checks.push("尚未記錄「想法演進」，建議寫下進場與停損條件"); }
 
- if (hasPos && pnlPct <= -10) {
- score -= 10;
- checks.push("目前報酬 " + pnlPct.toFixed(2) + "% 已達雙位數回檔，需檢視原論點是否失效（-10分）");
- } else if (hasPos && pnlPct > 0) {
- score += 10;
- checks.push("目前成本有緩衝（" + pnlPct.toFixed(2) + "%），可設定移動停利或分批鎖利（+10分）");
- }
+ if (hasPos && pnlPct <= -10) { score -= 10; checks.push("目前報酬 " + pnlPct.toFixed(2) + "% 已達雙位數回檔，需檢視原論點（-10分）"); }
+ else if (hasPos && pnlPct > 0) { score += 10; checks.push("目前成本有緩衝（" + pnlPct.toFixed(2) + "%），可設定移動停利（+10分）"); }
 
  score = Math.max(0, Math.min(100, score));
  const badge = byId("selfCheckScoreBadge");
@@ -1220,49 +1159,26 @@
 
  const horizonName = (horizon === "mid") ? "中長線（1Q以上）" : ((horizon === "short") ? "短線觀察（1D～1W）" : "波段（1W～1M）");
  const multiCards = [
- {
- tag: "觀點一｜部位與風控視角",
- body: hasPos
- ? ("以成本 " + cost.toFixed(2) + " 對照現價 " + curPrice.toFixed(2) + "，策略定位為「" + horizonName + "」。建議先確認跌破哪個價位代表原看法不成立，避免凹單。")
- : "尚未輸入部位張數與成本；輸入後可立即看到損益與部位集中度提醒。"
- },
- {
- tag: "觀點二｜盤面價量視角",
- body: "目前最新日／分時變化 " + ((liveMeta.pct || 0) >= 0 ? "+" : "") + Number(liveMeta.pct || 0).toFixed(2) + "%、量 " + formatVol(liveMeta.vol || 0) + "。若上漲無量或下跌爆量，需留意短線動能轉弱。"
- },
- {
- tag: "觀點三｜反向／懷疑視角",
- body: "假設你的看多或續抱理由完全錯誤，最可能的風險是什麼？例如產業景氣反轉、法人連賣、或利多消息出盡後的回吐。"
- },
- {
- tag: "自檢清單（" + score + "分）",
- type: "risk",
- body: "<ul style='margin:4px 0 0;padding-left:16px;'>" + checks.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul>"
- }
+ { tag: "觀點一｜部位與風控視角", body: hasPos ? ("以成本 " + cost.toFixed(2) + " 對照現價 " + curPrice.toFixed(2) + "，定位「" + horizonName + "」。先確認原看法失效價位。") : "尚未輸入部位張數與成本；輸入後可立即查看損益與部位比重。" },
+ { tag: "觀點二｜盤面價量視角", body: "最新變化 " + ((liveMeta.pct || 0) >= 0 ? "+" : "") + Number(liveMeta.pct || 0).toFixed(2) + "%、量 " + formatVol(liveMeta.vol || 0) + "。留意量價是否配合。" },
+ { tag: "觀點三｜反向／懷疑視角", body: "假設看多或續抱理由錯誤，最可能的風險是什麼？例如產業景氣反轉或利多出盡。" },
+ { tag: "自檢清單（" + score + "分）", type: "risk", body: "<ul style='margin:4px 0 0;padding-left:16px;'>" + checks.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul>" }
  ];
-
  const gridEl = byId("positionMultiViewCards");
  if (gridEl) {
  gridEl.innerHTML = multiCards.map(function (c) {
- return '<div class="ai-point-card ' + (c.type || "") + '">'
- + '<span class="ai-point-tag">' + c.tag + '</span>'
- + '<div class="ai-point-body">' + c.body + '</div>'
- + '</div>';
+ return '<div class="ai-point-card ' + (c.type || "") + '"><span class="ai-point-tag">' + c.tag + '</span><div class="ai-point-body">' + c.body + '</div></div>';
  }).join("");
  }
  }
 
  function savePositionFromInputs() {
  const code = state.activeTicker || "8299";
- if (!state.activeTicker) {
- state.activeTicker = code;
- touchRecentTicker(code);
- }
+ if (!state.activeTicker) { state.activeTicker = code; touchRecentTicker(code); }
  const qtyVal = byId("posQtyInput") ? byId("posQtyInput").value.trim() : "";
  const costVal = byId("posCostInput") ? byId("posCostInput").value.trim() : "";
  const capVal = byId("posCapitalInput") ? byId("posCapitalInput").value.trim() : "";
  const horVal = byId("posHorizonSelect") ? byId("posHorizonSelect").value : "swing";
-
  state.positions[code] = {
  qty: qtyVal === "" ? null : Number(qtyVal),
  cost: costVal === "" ? null : Number(costVal),
@@ -1276,45 +1192,31 @@
 
  function clearPositionForActive() {
  const code = state.activeTicker || "8299";
- if (state.positions && state.positions[code]) {
- delete state.positions[code];
- saveState();
- }
+ if (state.positions && state.positions[code]) { delete state.positions[code]; saveState(); }
  syncPositionInputs();
  evaluatePositionAndSelfCheck();
  showToast("已清除目前標的部位");
  }
 
- // 新聞核查研究：新聞查詢＋歷次專家／法人報告與後續佈局可判讀性紀錄
  function buildLocalNewsItems(queryLabel) {
  const target = queryLabel || formatTickerLabel(state.activeTicker || "8299");
  const nowStr = new Date().toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
  return [
- {
- id: "n-1",
- source: "市場快訊",
- time: nowStr,
- title: target + " 盤面價量與法人籌碼焦點觀察",
- summary: "觀察近期量能變化是否伴隨關鍵支撐／壓力突破，並比對上下游報價與法人買賣超延續性。",
- url: ""
- },
- {
- id: "n-2",
- source: "產業鏈動態",
- time: nowStr,
- title: target + " 庫存去化、新規格放量與毛利結構追蹤",
- summary: "留意法說會或月營收公告前後的市場預期差，若出現利多不漲或爆量長黑需提高警覺。",
- url: ""
- },
- {
- id: "n-3",
- source: "公司治理與風險",
- time: nowStr,
- title: target + " 重大事件與風險控管檢核清單",
- summary: "追蹤庫藏股、減資、配息或大盤系統性波動對短線走勢的影響，設定明確停損或停利條件。",
- url: ""
- }
+ { id: "n-1", source: "市場快訊", time: nowStr, title: target + " 盤面價量與法人籌碼焦點觀察", summary: "觀察近期量能變化是否伴隨關鍵支撐／壓力突破，並比對上下游報價與法人買賣超延續性。", url: "" },
+ { id: "n-2", source: "產業鏈動態", time: nowStr, title: target + " 庫存去化、新規格放量與毛利結構追蹤", summary: "留意法說會或月營收公告前後的市場預期差，若出現利多不漲或爆量長黑需提高警覺。", url: "" },
+ { id: "n-3", source: "公司治理與風險", time: nowStr, title: target + " 重大事件與風險控管檢核清單", summary: "追蹤庫藏股、減資、配息或大盤系統性波動對短線走勢的影響，設定明確停損或停利條件。", url: "" }
  ];
+ }
+
+ function openAiPanelSubtab(sub) {
+ const aiP = byId("aiDiagPanel");
+ if (aiP) aiP.style.display = "block";
+ document.querySelectorAll("[data-ai-subtab]").forEach(function (b) {
+ b.className = "tab-item" + (b.getAttribute("data-ai-subtab") === sub ? " active" : "");
+ });
+ if (byId("aiSubPanelDiag")) byId("aiSubPanelDiag").style.display = (sub === "diag") ? "block" : "none";
+ if (byId("aiSubPanelIdeasRef")) byId("aiSubPanelIdeasRef").style.display = (sub === "ideas_ref") ? "block" : "none";
+ if (byId("aiSubPanelIdeasEdit")) byId("aiSubPanelIdeasEdit").style.display = (sub === "ideas_edit") ? "block" : "none";
  }
 
  function renderNewsList() {
@@ -1343,15 +1245,9 @@
  const i = Number(btn.getAttribute("data-news-audit"));
  const chosen = items[i];
  if (!chosen) return;
- if (byId("auditAuthorInput") && !byId("auditAuthorInput").value.trim()) {
- byId("auditAuthorInput").value = chosen.source || "新聞／報告";
- }
- if (byId("auditDateInput") && !byId("auditDateInput").value.trim()) {
- byId("auditDateInput").value = chosen.time || new Date().toLocaleDateString("zh-TW");
- }
- if (byId("auditClaimInput")) {
- byId("auditClaimInput").value = chosen.title;
- }
+ if (byId("auditAuthorInput") && !byId("auditAuthorInput").value.trim()) byId("auditAuthorInput").value = chosen.source || "新聞／報告";
+ if (byId("auditDateInput") && !byId("auditDateInput").value.trim()) byId("auditDateInput").value = chosen.time || new Date().toLocaleDateString("zh-TW");
+ if (byId("auditClaimInput")) byId("auditClaimInput").value = chosen.title;
  showToast("已帶入下方報告核查表，請選擇後續驗證結果後加入");
  });
  });
@@ -1375,7 +1271,7 @@
  saveState();
  renderIdeas();
  showToast("✅ 已將新聞帶入「想法演進」");
- const aiP = byId("aiDiagPanel"); if (aiP) aiP.style.display = "block"; document.querySelectorAll("[data-ai-subtab]").forEach(function (b) { b.className = "tab-item" + (b.getAttribute("data-ai-subtab") === "ideas_edit" ? " active" : ""); }); if (byId("aiSubPanelDiag")) byId("aiSubPanelDiag").style.display = "none"; if (byId("aiSubPanelIdeasRef")) byId("aiSubPanelIdeasRef").style.display = "none"; if (byId("aiSubPanelIdeasEdit")) byId("aiSubPanelIdeasEdit").style.display = "block";
+ openAiPanelSubtab("ideas_edit");
  });
  });
  }
@@ -1384,25 +1280,16 @@
  const container = byId("auditRecordsList");
  if (!container) return;
  const code = state.activeTicker || "";
- const records = (state.auditRecords || []).filter(function (r) {
- return !code || !r.ticker || r.ticker === code;
- });
-
+ const records = (state.auditRecords || []).filter(function (r) { return !code || !r.ticker || r.ticker === code; });
  if (!records.length) {
  container.innerHTML = '<div class="muted">尚無歷次報告與後續佈局核查紀錄；可在上方填入提出方、時點、論點與後續驗證結果後加入。</div>';
  return;
  }
-
  const totalCount = records.length;
  const verifiedCount = records.filter(function (r) { return r.outcome === "verified"; }).length;
  const mixedCount = records.filter(function (r) { return r.outcome === "mixed"; }).length;
  const reliabilityPct = Math.round(((verifiedCount * 1.0 + mixedCount * 0.5) / totalCount) * 100);
-
- const labelMap = {
- verified: "言行一致／後續有佈局或兌現",
- mixed: "部分兌現／籌碼反覆",
- unverified: "口號多／後續未見實質佈局或落空"
- };
+ const labelMap = { verified: "言行一致／後續有佈局或兌現", mixed: "部分兌現／籌碼反覆", unverified: "口號多／後續未見實質佈局或落空" };
 
  const summaryHtml = '<div class="compact-strip" style="margin-bottom:8px;">'
  + '<span class="compact-cell"><span class="lbl">核查筆數</span><span class="val">' + totalCount + ' 筆</span></span>'
@@ -1420,7 +1307,6 @@
  }).join("");
 
  container.innerHTML = summaryHtml + rowsHtml;
-
  container.querySelectorAll("[data-del-audit]").forEach(function (btn) {
  btn.addEventListener("click", function () {
  const i = Number(btn.getAttribute("data-del-audit"));
@@ -1439,12 +1325,7 @@
  const dateStr = byId("auditDateInput") ? byId("auditDateInput").value.trim() : "";
  const claim = byId("auditClaimInput") ? byId("auditClaimInput").value.trim() : "";
  const outcome = byId("auditOutcomeSelect") ? byId("auditOutcomeSelect").value : "mixed";
-
- if (!author && !claim) {
- showToast("請至少填寫提出方或當時核心論點", true);
- return;
- }
-
+ if (!author && !claim) { showToast("請至少填寫提出方或當時核心論點", true); return; }
  state.auditRecords.unshift({
  id: "audit-" + Date.now(),
  ticker: state.activeTicker || "8299",
@@ -1453,11 +1334,9 @@
  claim: claim || "未填寫具體論點",
  outcome: outcome
  });
-
  if (byId("auditAuthorInput")) byId("auditAuthorInput").value = "";
  if (byId("auditDateInput")) byId("auditDateInput").value = "";
  if (byId("auditClaimInput")) byId("auditClaimInput").value = "";
-
  saveState();
  renderAuditRecords();
  showToast("✅ 已加入歷次報告與佈局核查");
@@ -1468,11 +1347,9 @@
  const query = (typeof overrideQuery === "string" && overrideQuery.trim())
  ? overrideQuery.trim()
  : (customNewsQuery || (state.activeTicker ? formatTickerLabel(state.activeTicker) : "台股 股市"));
-
  newsItems = buildLocalNewsItems(query);
  renderNewsList();
  renderAuditRecords();
-
  try {
  const rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent(query + " 股票") + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant";
  const apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
@@ -1501,9 +1378,7 @@
  const queryToUse = raw || state.activeTicker || "8299";
  const resolved = resolveTickerOrName(queryToUse);
  const val = resolved.code || "8299";
- if (resolved.name && !state.customNames[val]) {
- state.customNames[val] = resolved.name;
- }
+ if (resolved.name && !state.customNames[val]) state.customNames[val] = resolved.name;
  touchRecentTicker(val);
  state.activeTicker = val;
  if (input) input.value = "";
@@ -1532,17 +1407,13 @@
 
  function addResearchIdea() {
  const targetCode = state.activeTicker || "8299";
- if (!state.activeTicker) {
- state.activeTicker = targetCode;
- touchRecentTicker(targetCode);
- }
+ if (!state.activeTicker) { state.activeTicker = targetCode; touchRecentTicker(targetCode); }
  const titleEl = byId("ideaTitleInput");
  const noteEl = byId("ideaNoteInput");
  const biasEl = byId("ideaBiasSelect");
  const title = titleEl ? titleEl.value.trim() : "";
  const note = noteEl ? noteEl.value.trim() : "";
  const finalTitle = title || (note ? note.slice(0, 18) : "本機觀察紀錄");
-
  const now = new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" });
  state.ideas.unshift({
  id: "idea-" + Date.now(),
@@ -1565,26 +1436,8 @@
  if (!container) return;
  container.className = cards.length > 1 ? "ai-grid has-cards" : "ai-grid";
  container.innerHTML = cards.map(function (c) {
- return '<div class="ai-point-card ' + (c.type || "") + '">'
- + '<span class="ai-point-tag">' + c.tag + '</span>'
- + '<div class="ai-point-body">' + c.body + '</div>'
- + '</div>';
+ return '<div class="ai-point-card ' + (c.type || "") + '"><span class="ai-point-tag">' + c.tag + '</span><div class="ai-point-body">' + c.body + '</div></div>';
  }).join("");
- }
-
- function buildMarketPayloadForAi(tickerLabel, tickerIdeas) {
- const recentBars = liveSeries.slice(-15).map(function (d) {
- return { date: d.date, open: d.open, high: d.high, low: d.low, close: d.price, pct: d.pct, volume: d.vol, event: d.event };
- });
- return {
- ticker: state.activeTicker,
- label: tickerLabel,
- range: state.chartRange || "1mo",
- position: (state.positions && state.positions[state.activeTicker]) || null,
- auditSummary: (state.auditRecords || []).slice(0, 5),
- userIdeas: tickerIdeas.slice(0, 5),
- recentBars: recentBars
- };
  }
 
  async function callGeminiDeepDiagnosis(payload) {
@@ -1594,17 +1447,12 @@
  "請嚴格以 JSON 格式回覆（不要加 ```json）：",
  '{"bias":"bullish|bearish|neutral","shiftFactor":0,"priceStructure":"盤面價量結構判讀","chipFlow":"籌碼與法人動向判讀","w1Summary":"未來一週(1W)觀察","m1Summary":"未來一月(1M)觀察","q1Summary":"未來一季(1Q)觀察","riskCondition":"關鍵風險與失效條件"}',
  JSON.stringify(payload)
- ].join("
-");
-
+ ].join("\n");
  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(state.apiKey);
  const res = await fetch(endpoint, {
  method: "POST",
  headers: { "Content-Type": "application/json" },
- body: JSON.stringify({
- contents: [{ parts: [{ text: prompt }] }],
- generationConfig: { temperature: 0.25 }
- })
+ body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.25 } })
  });
  if (!res.ok) throw new Error("HTTP " + res.status);
  const data = await res.json();
@@ -1629,12 +1477,22 @@
  applyMarketDataImmediate(state.activeTicker, buildLocalMarketSeries(state.activeTicker, currentBias), "本機行情引擎", getCompanyName(state.activeTicker));
  }
 
+ const includeIdeas = byId("includeIdeasInAiChk") ? !!byId("includeIdeasInAiChk").checked : true;
  const tickerLabel = formatTickerLabel(state.activeTicker);
- const tickerIdeas = state.ideas.filter(function (i) { return i.ticker === state.activeTicker; });
+ const allTickerIdeas = state.ideas.filter(function (i) { return i.ticker === state.activeTicker; });
+ const tickerIdeas = includeIdeas ? allTickerIdeas : [];
  const latestIdea = tickerIdeas[0];
  const pos = (state.positions && state.positions[state.activeTicker]) || {};
- const payload = buildMarketPayloadForAi(tickerLabel, tickerIdeas);
  const btn = byId("aiDiagBtn");
+
+ const prevEl = byId("aiIncludedIdeasPreview");
+ if (prevEl) {
+ if (!includeIdeas) prevEl.innerHTML = '<div class="muted">目前未勾選納入「想法演進」。</div>';
+ else if (!tickerIdeas.length) prevEl.innerHTML = '<div class="muted">此標的目前尚無「想法演進」紀錄。</div>';
+ else prevEl.innerHTML = tickerIdeas.map(function (it) {
+ return '<div style="margin-bottom:6px;"><b>' + it.title + '</b> <span class="muted">(' + it.time + ')</span>' + (it.note ? ('<div class="muted">' + it.note + '</div>') : '') + '</div>';
+ }).join("");
+ }
 
  if (!state.apiKey) {
  currentBias = latestIdea ? latestIdea.bias : "neutral";
@@ -1653,15 +1511,24 @@
  { tag: "3. 1W 未來一週", type: "w1", body: "觀察短線支撐與前高壓力是否帶量突破，避免追高殺低。" },
  { tag: "4. 1M 未來一月", type: "m1", body: "留意量縮回測是否守穩關鍵區間，以及趨勢是否延续。" },
  { tag: "5. 1Q 未來一季", type: "q1", body: "對照基本面營收動能、公司治理事件與總經變數。" },
- { tag: "6. 想法與風險條件", type: "risk", body: latestIdea ? ("已納入想法「" + latestIdea.title + "」：" + (latestIdea.note || "持續追蹤")) : "可在「想法演進」新增想法後再次診斷。" }
+ { tag: "6. 想法演進與 Tips", type: "risk", body: (includeIdeas && latestIdea) ? ("已納入 " + tickerIdeas.length + " 則想法（最新：「" + latestIdea.title + "」" + (latestIdea.note ? ("—" + latestIdea.note) : "") + "）。") : "可在「想法演進」內部分頁新增想法後再診斷。" }
  ]);
  drawCharts(currentBias);
+ openAiPanelSubtab("diag");
  showToast("✅ 已完成「AI診斷tips」");
  return;
  }
 
  if (btn) { btn.disabled = true; btn.textContent = "分析中..."; }
  try {
+ const payload = {
+ ticker: state.activeTicker,
+ label: tickerLabel,
+ range: state.chartRange || "1mo",
+ position: pos,
+ userIdeas: tickerIdeas.slice(0, 5),
+ recentBars: liveSeries.slice(-15)
+ };
  const res = await callGeminiDeepDiagnosis(payload);
  currentBias = (["bullish", "bearish", "neutral"].indexOf(res.bias) !== -1) ? res.bias : "neutral";
  currentShiftFactor = (typeof res.shiftFactor === "number") ? Math.max(-1.5, Math.min(1.5, res.shiftFactor)) : 0;
@@ -1672,13 +1539,15 @@
  if (res.m1Summary) cards.push({ tag: "4. 1M 未來一月", type: "m1", body: res.m1Summary });
  if (res.q1Summary) cards.push({ tag: "5. 1Q 未來一季", type: "q1", body: res.q1Summary });
  if (res.riskCondition) cards.push({ tag: "6. 風險與失效條件", type: "risk", body: res.riskCondition });
- renderAiCards(cards.length ? cards : [{ tag: "AI 判讀", body: "已完成分析。" }]);
+ renderAiCards(cards.length ? cards : [{ tag: "AI診斷tips", body: "已完成分析。" }]);
  drawCharts(currentBias);
- showToast("✅ AI 深度判讀完成");
+ openAiPanelSubtab("diag");
+ showToast("✅ 已完成「AI診斷tips」");
  } catch (err) {
- renderAiCards([{ tag: "本機診斷已接手", type: "risk", body: "外部金鑰未連線，已改由本機完成診斷，所有功能皆可正常使用。" }]);
+ renderAiCards([{ tag: "本機診斷已接手", type: "risk", body: "外部金鑰未連線，已改由本機完成診斷。" }]);
+ openAiPanelSubtab("diag");
  } finally {
- if (btn) { btn.disabled = false; btn.textContent = "AI 想法診斷"; }
+ if (btn) { btn.disabled = false; btn.textContent = "AI診斷tips"; }
  }
  }
 
@@ -1705,9 +1574,7 @@
  const item = liveSeries[idx] || liveSeries[liveSeries.length - 1];
  const sign = item.pct >= 0 ? ("+" + item.pct.toFixed(2) + "%") : (item.pct.toFixed(2) + "%");
  if (byId("inspDate")) byId("inspDate").textContent = item.date;
- if (byId("inspPrice")) {
- byId("inspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2) + " (" + sign + ")";
- }
+ if (byId("inspPrice")) byId("inspPrice").textContent = item.open.toFixed(2) + " / " + item.high.toFixed(2) + " / " + item.low.toFixed(2) + " / " + item.price.toFixed(2) + " (" + sign + ")";
  if (byId("inspVol")) byId("inspVol").textContent = formatVol(item.vol);
  if (byId("inspEvent")) byId("inspEvent").textContent = item.event;
  }
@@ -1871,10 +1738,7 @@
  let minDist = Infinity;
  liveSeries.forEach(function (d, idx) {
  const dist = Math.abs(x - getPointX(idx, splitX));
- if (dist < minDist) {
- minDist = dist;
- bestIdx = idx;
- }
+ if (dist < minDist) { minDist = dist; bestIdx = idx; }
  });
  hoveredIndex = bestIdx;
  drawCharts(currentBias);
@@ -1922,18 +1786,12 @@
  }
 
  function renderStatus() {
- const apiDot = byId("apiDot");
- const apiText = byId("apiStatusText");
- const cloudDot = byId("cloudDot");
- const cloudText = byId("cloudStatusText");
- if (apiDot && apiText) {
- apiDot.className = "dot ok";
- apiText.textContent = state.apiKey ? "Gemini 已連線" : "本機可用";
- }
- if (cloudDot && cloudText) {
- cloudDot.className = "dot ok";
- cloudText.textContent = state.gasUrl ? "雲端已設定" : "免雲端可用";
- }
+ if (byId("apiDot")) byId("apiDot").className = "dot ok";
+ if (byId("apiStatusText")) byId("apiStatusText").textContent = "AI燈";
+ if (byId("marketDot")) byId("marketDot").className = "dot ok";
+ if (byId("marketStatusText")) byId("marketStatusText").textContent = "行情燈";
+ if (byId("cloudDot")) byId("cloudDot").className = "dot ok";
+ if (byId("cloudStatusText")) byId("cloudStatusText").textContent = "雲端燈";
  }
 
  function toggleSettingsTab() {
@@ -1970,7 +1828,7 @@
  document.querySelectorAll(".tab-item").forEach(function (btn) {
  btn.className = "tab-item" + (btn.getAttribute("data-tab") === tabName ? " active" : "");
  });
- ["overview", "position", "news", "flows", "ideas", "cloud"].forEach(function (name) {
+ ["overview", "position", "news", "flows", "cloud"].forEach(function (name) {
  const el = byId("panel-" + name);
  if (el) el.style.display = (name === tabName) ? "block" : "none";
  });
@@ -1979,10 +1837,7 @@
  if (byId("quoteApiKeyInput")) byId("quoteApiKeyInput").value = state.quoteApiKey || "";
  if (byId("gasUrlInput")) byId("gasUrlInput").value = state.gasUrl || "";
  }
- if (tabName === "position") {
- syncPositionInputs();
- evaluatePositionAndSelfCheck();
- }
+ if (tabName === "position") { syncPositionInputs(); evaluatePositionAndSelfCheck(); }
  if (tabName === "news") loadNewsForQuery();
  if (tabName === "overview") drawCharts(currentBias);
  }
@@ -2003,10 +1858,7 @@
  chip.addEventListener("click", function () { selectTicker(code); });
  const delSpan = chip.querySelector("[data-del]");
  if (delSpan) {
- delSpan.addEventListener("click", function (ev) {
- ev.stopPropagation();
- removeTicker(code);
- });
+ delSpan.addEventListener("click", function (ev) { ev.stopPropagation(); removeTicker(code); });
  }
  container.appendChild(chip);
  });
@@ -2032,6 +1884,13 @@
  const rSel = byId("rangeSelect");
  if (rSel) rSel.value = rNow;
 
+ const incChk = byId("includeIdeasInAiChk");
+ const incFlag = incChk ? !!incChk.checked : true;
+ const cntMatch = state.ideas.filter(function (i) { return !state.activeTicker || i.ticker === state.activeTicker; }).length;
+ if (byId("aiIncludedIdeaCount")) {
+ byId("aiIncludedIdeaCount").textContent = incFlag ? (cntMatch + " 則") : "未納入";
+ }
+
  renderStatus();
  populateDatalist();
  renderWatchlist();
@@ -2047,6 +1906,21 @@
  const el = byId(id);
  if (el) el.addEventListener(evtName, fn);
  }
+
+ safeBind("lightApiBtn", "click", function () {
+ showToast(state.apiKey
+ ? "💡 AI燈（AI診斷tips）：已設定 Gemini API Key，可做 AI 深度診斷與本機診斷"
+ : "💡 AI燈（AI診斷tips）：目前為本機分析模式（免金鑰可用，也可至「設定」填 Gemini Key）");
+ });
+ safeBind("lightMarketBtn", "click", function () {
+ const src = liveMeta.source ? ("來源：" + liveMeta.source) : "尚未抓取標的";
+ showToast("💡 行情燈（股價與K線）：" + src + "，可切換 1D/1W/1M/3M/6M/1Y 或按「重抓」");
+ });
+ safeBind("lightCloudBtn", "click", function () {
+ showToast(state.gasUrl
+ ? "💡 雲端燈（資料同步）：已設定雲端網址，並同步存於本機"
+ : "💡 雲端燈（資料同步）：免雲端本機儲存中（所有紀錄皆存於瀏覽器，也可至「設定」填雲端網址）");
+ });
 
  safeBind("syncRefreshBtn", "click", function () {
  const code = state.activeTicker || "8299";
@@ -2101,11 +1975,24 @@
  changeRange(e.target.value);
  });
 
- document.querySelectorAll(".tab-item").forEach(function (btn) {
+ document.querySelectorAll(".tab-item[data-tab]").forEach(function (btn) {
  btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
  });
  safeBind("tickerInput", "keydown", function (e) {
  if (e.key === "Enter") addAndAnalyzeTicker();
+ });
+
+ safeBind("closeAiDiagPanelBtn", "click", function () {
+ const p = byId("aiDiagPanel");
+ if (p) p.style.display = "none";
+ });
+ document.querySelectorAll("[data-ai-subtab]").forEach(function (btn) {
+ btn.addEventListener("click", function () {
+ openAiPanelSubtab(btn.getAttribute("data-ai-subtab"));
+ });
+ });
+ safeBind("includeIdeasInAiChk", "change", function () {
+ renderAll();
  });
 
  bindChartPointer(byId("trendChart"));
