@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v4.2.44</title>
+ <title>股市追追追 互動平台 v4.2.45</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v4.2.44 欄位寬度與間距優化 */
+/* v4.2.45 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v4.2.44 上班低調白底文書主題 */
+/* v4.2.45 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -643,7 +643,7 @@
  }
 
  
-/* v4.2.44 紅/綠/橘燈與自然彈性欄位排版 */
+/* v4.2.45 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -668,7 +668,7 @@
  }
 
  
-/* v4.2.44 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v4.2.45 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -710,7 +710,7 @@
  }
 
  
-/* v4.2.44 全域按鈕高對比可辨識樣式 */
+/* v4.2.45 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -742,7 +742,7 @@ button.btn-ghost {
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v4.2.44</span>
+ <span>v4.2.45</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -822,12 +822,15 @@ button.btn-ghost {
  <span class="lbl" style="font-size:0.78rem;">指標切換：</span>
  <button type="button" class="mkt-btn active" id="btnToggleMA20" style="min-height:26px;padding:2px 9px;font-size:0.76rem;">MA20 月線</button>
  <button type="button" class="mkt-btn" id="btnToggleBB" style="min-height:26px;padding:2px 9px;font-size:0.76rem;">布林通道 BB(20,2)</button>
- <span class="muted" id="indicatorStatusHint" style="font-size:0.76rem;">MA5/MA10 已啟用・MA20 顯示中</span>
+ <button type="button" class="mkt-btn active" id="btnOscKD" style="min-height:26px;padding:2px 9px;font-size:0.76rem;">副圖 KD(9,3,3)</button>
+ <button type="button" class="mkt-btn" id="btnOscRSI" style="min-height:26px;padding:2px 9px;font-size:0.76rem;">副圖 RSI(14)</button>
+ <span class="muted" id="indicatorStatusHint" style="font-size:0.76rem;">MA5/MA10/MA20 + 副圖 KD</span>
  </div>
 
  <div class="charts-stack">
  <canvas id="trendChart" width="1040" height="290"></canvas>
  <canvas id="volumeChart" width="1040" height="118"></canvas>
+ <canvas id="oscChart" width="1040" height="126"></canvas>
  </div>
  </section>
 
@@ -1097,7 +1100,7 @@ button.btn-ghost {
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v4244";
+ const STORAGE_KEY = "stock_chase_platform_v4245";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -2892,6 +2895,144 @@ function isTwStock(code) {
  vCtx.font = "700 " + Math.round(10.5 * dpr) + "px sans-serif";
  vCtx.fillText("成交量（紅漲綠跌・藍線5日均量）：" + formatVol(selItem.vol), padL, Math.round(15 * dpr));
 
+ // 副圖：KD(9,3,3) 或 RSI(14)
+ const oscCanvas = byId("oscChart");
+ if (oscCanvas) {
+ const oRect = oscCanvas.getBoundingClientRect();
+ if (oRect.width > 0) {
+ const ow = Math.round(oRect.width * dpr);
+ const oh = Math.round(Math.max(115, oRect.width * 0.18) * dpr);
+ if (Math.abs(oscCanvas.width - ow) > 4) { oscCanvas.width = ow; oscCanvas.height = oh; }
+ }
+ const oCtx = oscCanvas.getContext("2d");
+ const ow = oscCanvas.width;
+ const oh = oscCanvas.height;
+ oCtx.clearRect(0, 0, ow, oh);
+ oCtx.fillStyle = "#ffffff";
+ oCtx.fillRect(0, 0, ow, oh);
+
+ const oscMode = (window.__oscMode === "RSI") ? "RSI" : "KD";
+ const oPadT = Math.round(24 * dpr);
+ const oPadB = Math.round(12 * dpr);
+ const oPlotH = Math.max(20, oh - oPadT - oPadB);
+ function mapOscY(val) {
+ const clamped = Math.max(0, Math.min(100, Number(val || 0)));
+ return (oh - oPadB) - (clamped / 100) * oPlotH;
+ }
+
+ // 80 超買線 / 50 中線 / 20 超賣線
+ [80, 50, 20].forEach(function (lv) {
+ const ly = mapOscY(lv);
+ oCtx.save();
+ oCtx.strokeStyle = (lv === 50) ? "rgba(100,116,139,0.22)" : "rgba(217,119,6,0.24)";
+ oCtx.lineWidth = 1;
+ oCtx.setLineDash([3 * dpr, 3 * dpr]);
+ oCtx.beginPath();
+ oCtx.moveTo(padL, ly);
+ oCtx.lineTo(splitX, ly);
+ oCtx.stroke();
+ oCtx.restore();
+ oCtx.fillStyle = "#94a3b8";
+ oCtx.font = "600 " + Math.round(9 * dpr) + "px sans-serif";
+ oCtx.fillText(String(lv), Math.round(14 * dpr), ly + Math.round(3 * dpr));
+ });
+
+ // 選取點垂直參考線
+ oCtx.save();
+ oCtx.strokeStyle = "rgba(217, 119, 6, 0.45)";
+ oCtx.lineWidth = 1.1 * dpr;
+ oCtx.setLineDash([3 * dpr, 3 * dpr]);
+ oCtx.beginPath();
+ oCtx.moveTo(curX, oPadT);
+ oCtx.lineTo(curX, oh - oPadB);
+ oCtx.stroke();
+ oCtx.restore();
+
+ if (oscMode === "KD") {
+ let kVal = 50;
+ let dVal = 50;
+ const kdSeries = liveSeries.map(function (pt, i) {
+ const win = liveSeries.slice(Math.max(0, i - 8), i + 1);
+ const rsvLow = Math.min.apply(null, win.map(function (x) { return Number(x.low); }));
+ const rsvHigh = Math.max.apply(null, win.map(function (x) { return Number(x.high); }));
+ const rsv = (rsvHigh > rsvLow) ? (((Number(pt.price) - rsvLow) / (rsvHigh - rsvLow)) * 100) : 50;
+ kVal = (kVal * 2 + rsv) / 3;
+ dVal = (dVal * 2 + kVal) / 3;
+ return { k: Number(kVal.toFixed(1)), d: Number(dVal.toFixed(1)) };
+ });
+
+ // 畫 D 線（橘紅）
+ oCtx.save();
+ oCtx.strokeStyle = "#ea580c";
+ oCtx.lineWidth = 1.6 * dpr;
+ oCtx.beginPath();
+ kdSeries.forEach(function (item, idx) {
+ const x = xAt(idx);
+ const y = mapOscY(item.d);
+ if (idx === 0) oCtx.moveTo(x, y);
+ else oCtx.lineTo(x, y);
+ });
+ oCtx.stroke();
+
+ // 畫 K 線（靛藍）
+ oCtx.strokeStyle = "#2563eb";
+ oCtx.lineWidth = 1.8 * dpr;
+ oCtx.beginPath();
+ kdSeries.forEach(function (item, idx) {
+ const x = xAt(idx);
+ const y = mapOscY(item.k);
+ if (idx === 0) oCtx.moveTo(x, y);
+ else oCtx.lineTo(x, y);
+ });
+ oCtx.stroke();
+ oCtx.restore();
+
+ const selKd = kdSeries[safeIdx] || { k: 50, d: 50 };
+ oCtx.fillStyle = "#0f172a";
+ oCtx.font = "700 " + Math.round(10.5 * dpr) + "px sans-serif";
+ oCtx.fillText("KD(9,3,3)  K: " + selKd.k.toFixed(1) + "  D: " + selKd.d.toFixed(1), padL, Math.round(15 * dpr));
+ } else {
+ let avgGain = 0;
+ let avgLoss = 0;
+ const rsiSeries = liveSeries.map(function (pt, i) {
+ if (i === 0) return 50;
+ const diff = Number(pt.price) - Number(liveSeries[i - 1].price);
+ const gain = diff > 0 ? diff : 0;
+ const loss = diff < 0 ? Math.abs(diff) : 0;
+ const n = 14;
+ if (i < n) {
+ avgGain = (avgGain * i + gain) / (i + 1);
+ avgLoss = (avgLoss * i + loss) / (i + 1);
+ } else {
+ avgGain = (avgGain * (n - 1) + gain) / n;
+ avgLoss = (avgLoss * (n - 1) + loss) / n;
+ }
+ if (avgLoss === 0 && avgGain === 0) return 50;
+ if (avgLoss === 0) return 100;
+ const rs = avgGain / avgLoss;
+ return Number((100 - (100 / (1 + rs))).toFixed(1));
+ });
+
+ oCtx.save();
+ oCtx.strokeStyle = "#7c3aed";
+ oCtx.lineWidth = 1.8 * dpr;
+ oCtx.beginPath();
+ rsiSeries.forEach(function (rv, idx) {
+ const x = xAt(idx);
+ const y = mapOscY(rv);
+ if (idx === 0) oCtx.moveTo(x, y);
+ else oCtx.lineTo(x, y);
+ });
+ oCtx.stroke();
+ oCtx.restore();
+
+ const selRsi = rsiSeries[safeIdx] != null ? rsiSeries[safeIdx] : 50;
+ oCtx.fillStyle = "#0f172a";
+ oCtx.font = "700 " + Math.round(10.5 * dpr) + "px sans-serif";
+ oCtx.fillText("RSI(14)：" + selRsi.toFixed(1) + (selRsi >= 70 ? "（偏強／超買留意）" : (selRsi <= 30 ? "（偏弱／超賣留意）" : "（中性區間）")), padL, Math.round(15 * dpr));
+ }
+ }
+
  updateInspector(safeIdx);
  }
 
@@ -4040,8 +4181,35 @@ window.__showMA20 = true;
  syncIndicatorButtons();
  showToast(window.__showBB ? "📊 已顯示布林通道 BB(20,2)" : "已隱藏布林通道 BB(20,2)");
  });
+ window.__oscMode = "KD";
+ function syncOscButtons() {
+ const bKd = byId("btnOscKD");
+ const bRsi = byId("btnOscRSI");
+ const hint = byId("indicatorStatusHint");
+ if (bKd) bKd.className = "mkt-btn" + (window.__oscMode === "KD" ? " active" : "");
+ if (bRsi) bRsi.className = "mkt-btn" + (window.__oscMode === "RSI" ? " active" : "");
+ if (hint) {
+ const parts = ["MA5/MA10"];
+ if (window.__showMA20) parts.push("MA20");
+ if (window.__showBB) parts.push("BB");
+ parts.push(window.__oscMode === "RSI" ? "副圖RSI(14)" : "副圖KD(9,3,3)");
+ hint.textContent = "目前：" + parts.join("・");
+ }
+ drawCharts(currentBias);
+ }
+ safeBind("btnOscKD", "click", function () {
+ window.__oscMode = "KD";
+ syncOscButtons();
+ showToast("📉 副圖切換為 KD(9,3,3)");
+ });
+ safeBind("btnOscRSI", "click", function () {
+ window.__oscMode = "RSI";
+ syncOscButtons();
+ showToast("📉 副圖切換為 RSI(14)");
+ });
 bindChartPointer(byId("trendChart"));
  bindChartPointer(byId("volumeChart"));
+ bindChartPointer(byId("oscChart"));
  if (!state.activeTicker) {
  const initRegion = getLockedMarket();
  const initPreset = (MARKET_PRESETS[initRegion] && MARKET_PRESETS[initRegion][0]) || MARKET_PRESETS.TW[0];
