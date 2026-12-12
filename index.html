@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v5.0.0</title>
+ <title>股市追追追 互動平台 v5.0.3</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v5.0.0 欄位寬度與間距優化 */
+/* v5.0.3 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v5.0.0 上班低調白底文書主題 */
+/* v5.0.3 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -648,7 +648,7 @@
  }
 
  
-/* v5.0.0 紅/綠/橘燈與自然彈性欄位排版 */
+/* v5.0.3 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -673,7 +673,7 @@
  }
 
  
-/* v5.0.0 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v5.0.3 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -715,7 +715,7 @@
  }
 
  
-/* v5.0.0 全域按鈕高對比可辨識樣式 */
+/* v5.0.3 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -740,7 +740,7 @@ button.btn-ghost {
 }
 
  
-/* v5.0.0 窄螢幕全面防溢位與完整顯示修正 */
+/* v5.0.3 窄螢幕全面防溢位與完整顯示修正 */
 html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .market-lock-bar {
  max-width: 100% !important;
  box-sizing: border-box !important;
@@ -842,7 +842,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v5.0.0</span>
+ <span>v5.0.3</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -908,7 +908,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <span class="compact-cell"><span class="lbl">更新</span><span class="val" id="stripTime">—</span></span>
  <span class="compact-cell"><span class="lbl">來源</span><span class="val" id="stripSource">—</span></span>
  <span class="compact-cell"><span class="lbl">AI 傾向</span><span class="val" id="stripBias">本機分析可用</span></span>
- <button type="button" class="status-pill" id="livePollToggleBtn" title="切換盤中自動即時更新（每5秒）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot ok" id="livePollDot"></span><span id="livePollLabel">即時輪詢 ON (2.5s)</span></button>
+ <button type="button" class="status-pill" id="livePollToggleBtn" title="預設輕量模式（切換股票或按重抓時更新；點擊可切換 15 秒自動輪詢）" style="min-height:24px;padding:1px 8px;font-size:0.74rem;"><span class="dot" id="livePollDot"></span><span id="livePollLabel">按需更新（省資源）</span></button>
  </div>
 
  <div class="compact-strip" style="margin-top:8px;" id="hoverInspector">
@@ -1200,7 +1200,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v500";
+ const STORAGE_KEY = "stock_chase_platform_v503";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1796,7 +1796,7 @@ function isTwStock(code) {
  const mySeq = ++fetchSeq;
  const __cacheKey = String(code).toUpperCase() + "|" + (state.chartRange || "1mo") + "|" + getLockedMarket();
  const __cached = __quoteCache[__cacheKey];
- if (!isBackgroundPoll && __cached && (Date.now() - __cached.ts < 1500)) {
+ if (!isBackgroundPoll && __cached && (Date.now() - __cached.ts < 30000)) {
  applyMarketDataImmediate(String(code).toUpperCase(), __cached.pts, __cached.source + " (快取)", __cached.name, false, true);
  return true;
  }
@@ -1807,14 +1807,9 @@ function isTwStock(code) {
  const interval = (range === "1d") ? "5m" : "1d";
 
  if (!isBackgroundPoll) {
- applyMarketDataImmediate(
- upper,
- buildLocalMarketSeries(upper, currentBias),
- "同步 " + range.toUpperCase() + " 中...",
- getCompanyName(upper),
- false,
- false
- );
+ liveMeta.source = "高速抓取真實報價中...";
+ liveMeta.shortName = getCompanyName(upper);
+ syncMergedQuoteBar();
  }
 
  // 1. 優先抓證交所／櫃買 MIS 即時報價（JSONP + fetch）
@@ -1907,13 +1902,20 @@ function isTwStock(code) {
  .catch(function () {});
  }
 
- // 3b. Yahoo Chart 跨市場抓取
+ // 3b. Yahoo Chart 並行競速抓取（所有候選代碼同時發出，最快回傳者勝出）
  const candidates = getCandidatesForRegion(clean, region);
- for (let sIdx = 0; sIdx < candidates.length; sIdx++) {
- try {
- const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(candidates[sIdx]) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
- const json = await fetchJsonFast(url);
- if (mySeq !== fetchSeq) return false;
+ await new Promise(function (resolveYahoo) {
+ let resolvedAny = false;
+ let finishedCnt = 0;
+ if (!candidates.length) { resolveYahoo(false); return; }
+ candidates.forEach(function (sym) {
+ const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=" + range + "&interval=" + interval + "&_=" + Date.now();
+ fetchJsonFast(url).then(function (json) {
+ finishedCnt++;
+ if (resolvedAny || mySeq !== fetchSeq) {
+ if (finishedCnt >= candidates.length) resolveYahoo(resolvedAny);
+ return;
+ }
  const result = json && json.chart && json.chart.result && json.chart.result[0];
  if (result && Array.isArray(result.timestamp) && result.timestamp.length > 0) {
  const meta = result.meta || {};
@@ -1950,30 +1952,38 @@ function isTwStock(code) {
  });
  }
  if (pts.length > 0) {
+ resolvedAny = true;
  const apiName = meta.shortName || meta.longName || getCompanyName(upper);
  if (apiName && !state.customNames[upper] && !COMPANY_NAMES[upper]) {
  state.customNames[upper] = apiName;
  saveState();
  }
- __quoteCache[__cacheKey] = { ts: Date.now(), pts: pts, source: candidates[sIdx] + " 即時", name: apiName };
- applyMarketDataImmediate(upper, pts, candidates[sIdx] + " 即時", apiName, isBackgroundPoll, true);
- return true;
+ __quoteCache[__cacheKey] = { ts: Date.now(), pts: pts, source: sym + " 即時", name: apiName };
+ applyMarketDataImmediate(upper, pts, sym + " 即時", apiName, isBackgroundPoll, true);
+ resolveYahoo(true);
+ return;
  }
  }
- } catch (e) {}
- }
+ if (finishedCnt >= candidates.length) resolveYahoo(resolvedAny);
+ }).catch(function () {
+ finishedCnt++;
+ if (!resolvedAny && finishedCnt >= candidates.length) resolveYahoo(false);
+ });
+ });
+ });
  return true;
  }
 
- let livePollingEnabled = true;
+ let livePollingEnabled = false;
  let livePollingTimer = null;
 
  function startLiveQuotePolling() {
  clearInterval(livePollingTimer);
+ if (!livePollingEnabled) return;
  livePollingTimer = setInterval(function () {
  if (!livePollingEnabled || !state.activeTicker || document.hidden) return;
  fetchRealMarketData(state.activeTicker, true);
- }, 2500);
+ }, 15000);
  }
 
  function toggleLiveQuotePolling() {
@@ -1981,12 +1991,15 @@ function isTwStock(code) {
  const dot = byId("livePollDot");
  const lbl = byId("livePollLabel");
  if (dot) dot.className = livePollingEnabled ? "dot ok" : "dot";
- if (lbl) lbl.textContent = livePollingEnabled ? "即時輪詢 ON (2.5s)" : "即時輪詢 已暫停";
+ if (lbl) lbl.textContent = livePollingEnabled ? "自動輪詢 ON (15s)" : "按需更新（省資源）";
  if (livePollingEnabled && state.activeTicker) {
+ startLiveQuotePolling();
  fetchRealMarketData(state.activeTicker, true);
- showToast("🟢 已開啟即時輪詢（每 2.5 秒同步）");
+ showToast("🟢 已開啟低頻自動輪詢（每 15 秒同步）");
  } else {
- showToast("⏸️ 已暫停自動輪詢（仍可按「⚡ 重抓」手動更新）");
+ clearInterval(livePollingTimer);
+ livePollingTimer = null;
+ showToast("🍃 已切回輕量按需更新（僅在切換股票或按「⚡ 重抓」時更新）");
  }
  }
 
@@ -2244,6 +2257,7 @@ function isTwStock(code) {
  if (byId("aiSubPanelIdeas")) byId("aiSubPanelIdeas").style.display = (sub === "ideas") ? "block" : "none";
  if (sub === "position") {
  syncPositionInputs();
+ if (state.activeTicker && !liveSeries.length) fetchRealMarketData(state.activeTicker);
  evaluatePositionAndSelfCheck();
  }
  if (sub === "ideas") {
@@ -2485,16 +2499,14 @@ function isTwStock(code) {
  touchRecentTicker(val);
  state.activeTicker = val;
  if (input) input.value = "";
- const pts = buildLocalMarketSeries(val, currentBias);
- liveSeries = pts;
- hoveredIndex = Math.max(0, pts.length - 1);
- const lastP = pts[hoveredIndex];
+ liveSeries = [];
+ hoveredIndex = 0;
  liveMeta = {
- source: "即時行情引擎",
+ source: "抓取真實報價中...",
  shortName: getCompanyName(val),
- price: lastP ? lastP.price : null,
- pct: lastP ? lastP.pct : 0,
- vol: lastP ? lastP.vol : 0,
+ price: null,
+ pct: null,
+ vol: 0,
  isRealQuote: false,
  timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
  };
@@ -2502,8 +2514,8 @@ function isTwStock(code) {
  renderAll();
  showToast("✅ 已分析 " + formatTickerLabel(val));
  fetchRealMarketData(val);
- if (!customNewsQuery) loadNewsForQuery(formatTickerLabel(val));
- fetchInstitutionalFlows(val);
+ if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(formatTickerLabel(val));
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(val);
  } catch (e) {}
  }
  function removeTicker(code) {
@@ -2517,10 +2529,10 @@ function isTwStock(code) {
  touchRecentTicker(code);
  state.activeTicker = code;
  saveState();
- applyMarketDataImmediate(code, buildLocalMarketSeries(code, currentBias), "本機行情引擎", getCompanyName(code));
+ renderAll();
  fetchRealMarketData(code);
- if (!customNewsQuery) loadNewsForQuery(formatTickerLabel(code));
- fetchInstitutionalFlows(code);
+ if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(formatTickerLabel(code));
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(code);
  }
 
  function addResearchIdea() {
@@ -4087,7 +4099,11 @@ function isTwStock(code) {
  : "<strong>✅ 設定已儲存：</strong>未設雲端仍可完整使用所有功能。";
  }
  showToast("✅ 設定已儲存");
- if (state.activeTicker) { fetchRealMarketData(state.activeTicker); fetchInstitutionalFlows(state.activeTicker); }
+ if (state.activeTicker) {
+ fetchRealMarketData(state.activeTicker);
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(state.activeTicker);
+ if (byId("panel-news") && byId("panel-news").style.display !== "none") loadNewsForQuery();
+ }
  ensureChartReadyAndRender();
  function ensureChartReadyAndRender() {
  try {
@@ -4141,9 +4157,17 @@ function isTwStock(code) {
  if (byId("gasUrlInput")) byId("gasUrlInput").value = state.gasUrl || "";
  }
  if (tabName === "position") { syncPositionInputs(); evaluatePositionAndSelfCheck(); }
- if (tabName === "news") loadNewsForQuery();
- if (tabName === "flows" && state.activeTicker) fetchInstitutionalFlows(state.activeTicker);
- if (tabName === "overview") drawCharts(currentBias);
+ if (tabName === "news") {
+ customNewsQuery = "";
+ loadNewsForQuery(state.activeTicker ? formatTickerLabel(state.activeTicker) : undefined);
+ }
+ if (tabName === "flows" && state.activeTicker) {
+ fetchInstitutionalFlows(state.activeTicker);
+ }
+ if (tabName === "overview") {
+ drawCharts(currentBias);
+ if (state.activeTicker) fetchRealMarketData(state.activeTicker);
+ }
  if (isZoomOpen) drawZoomChart();
  }
 
@@ -4163,10 +4187,10 @@ function isTwStock(code) {
  touchRecentTicker(item.code);
  state.activeTicker = item.code;
  saveState();
- applyMarketDataImmediate(item.code, buildLocalMarketSeries(item.code, currentBias), "載入報價中...", item.name);
+ renderAll();
  fetchRealMarketData(item.code);
- if (!customNewsQuery) loadNewsForQuery(item.code + " " + item.name);
- fetchInstitutionalFlows(item.code);
+ if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(item.code + " " + item.name);
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(item.code);
  });
  container.appendChild(pChip);
  });
@@ -4215,13 +4239,10 @@ function isTwStock(code) {
  }
 
  renderStatus();
- populateDatalist();
  renderWatchlist();
- renderFlowsAndEvents();
- renderIdeas();
- renderNewsList();
- renderAuditRecords();
- evaluatePositionAndSelfCheck();
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") renderFlowsAndEvents();
+ if (byId("panel-news") && byId("panel-news").style.display !== "none") { renderNewsList(); renderAuditRecords(); }
+ if (isAiPageActive) { renderIdeas(); evaluatePositionAndSelfCheck(); }
  drawCharts(currentBias);
  if (isZoomOpen) drawZoomChart();
  }
@@ -4245,10 +4266,13 @@ function isTwStock(code) {
  safeBind("syncRefreshBtn", "click", function () {
  const code = state.activeTicker || "8299";
  if (!state.activeTicker) { state.activeTicker = code; touchRecentTicker(code); saveState(); }
- applyMarketDataImmediate(code, buildLocalMarketSeries(code, currentBias), "本機行情引擎", getCompanyName(code));
- showToast("⚡ " + formatTickerLabel(code) + " 已重抓");
+ Object.keys(__quoteCache).forEach(function (k) {
+ if (k.indexOf(String(code).toUpperCase() + "|") === 0) delete __quoteCache[k];
+ });
+ showToast("⚡ 正在重抓 " + formatTickerLabel(code) + "...");
  fetchRealMarketData(code);
- loadNewsForQuery();
+ if (byId("panel-news") && byId("panel-news").style.display !== "none") loadNewsForQuery();
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(code);
  });
  safeBind("openSettingsBtn", "click", toggleSettingsTab);
  safeBind("analyzeBtn", "click", addAndAnalyzeTicker);
@@ -4481,15 +4505,7 @@ function bootImmediateState() {
  runAiDiagnosis();
  return;
  }
- if (id === "syncRefreshBtn") {
- ev.preventDefault();
- const code = state.activeTicker || "8299";
- state.activeTicker = code;
- applyMarketDataImmediate(code, buildLocalMarketSeries(code, currentBias), "即時行情引擎", getCompanyName(code));
- showToast("⚡ " + formatTickerLabel(code) + " 已重抓");
- fetchRealMarketData(code);
- return;
- }
+
  if (id === "openSettingsBtn") {
  ev.preventDefault();
  forceOpenSettingsPanel();
