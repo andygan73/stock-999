@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v5.0.4</title>
+ <title>股市追追追 互動平台 v5.0.5</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v5.0.4 欄位寬度與間距優化 */
+/* v5.0.5 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v5.0.4 上班低調白底文書主題 */
+/* v5.0.5 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -648,7 +648,7 @@
  }
 
  
-/* v5.0.4 紅/綠/橘燈與自然彈性欄位排版 */
+/* v5.0.5 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -673,7 +673,7 @@
  }
 
  
-/* v5.0.4 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v5.0.5 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -715,7 +715,7 @@
  }
 
  
-/* v5.0.4 全域按鈕高對比可辨識樣式 */
+/* v5.0.5 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -740,7 +740,7 @@ button.btn-ghost {
 }
 
  
-/* v5.0.4 窄螢幕全面防溢位與完整顯示修正 */
+/* v5.0.5 窄螢幕全面防溢位與完整顯示修正 */
 html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .market-lock-bar {
  max-width: 100% !important;
  box-sizing: border-box !important;
@@ -842,7 +842,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v5.0.4</span>
+ <span>v5.0.5</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -1200,7 +1200,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v504";
+ const STORAGE_KEY = "stock_chase_platform_v505";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1872,41 +1872,58 @@ function isTwStock(code) {
  }).catch(function () {});
  }
 
- // 3a-2. 美股 Stooq 免費行情備援（支援 MU.US / NVDA.US / AAPL.US / TSLA.US）
+ // 3a-2. 美股 Stooq 完整歷史日K CSV 並行抓取（支援 MU / NVDA / AAPL / TSLA 等美股）
  if ((region === "US" || region === "ALL") && /^[A-Z]{1,5}$/.test(clean)) {
  const stooqSym = clean.toLowerCase() + ".us";
- const stooqUrl = "https://stooq.com/q/l/?s=" + encodeURIComponent(stooqSym) + "&f=sd2t2ohlcvn&h&e=csv";
- fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(stooqUrl))
+ const stooqHistUrl = "https://stooq.com/q/d/l/?s=" + encodeURIComponent(stooqSym) + "&i=d";
+ const proxies = [
+ "https://api.allorigins.win/raw?url=" + encodeURIComponent(stooqHistUrl),
+ "https://corsproxy.io/?" + encodeURIComponent(stooqHistUrl)
+ ];
+ const rCfgUs = getRangeDaysAndBars(range);
+ proxies.forEach(function (pxUrl) {
+ fetch(pxUrl, { cache: "no-store" })
  .then(function (r) { return r.ok ? r.text() : ""; })
  .then(function (csvTxt) {
  if (!csvTxt || mySeq !== fetchSeq) return;
  const lines = csvTxt.trim().split(/\r?\n/);
- if (lines.length < 2) return;
- const cols = lines[1].split(",");
- if (cols.length < 7) return;
- const o = parseFloat(cols[3]);
- const h = parseFloat(cols[4]);
- const l = parseFloat(cols[5]);
- const c = parseFloat(cols[6]);
- const v = parseFloat(cols[7]) || 0;
+ if (lines.length < 3) return;
+ const validRows = [];
+ for (let li = 1; li < lines.length; li++) {
+ const cols = lines[li].split(",");
+ if (cols.length < 7) continue;
+ const dtStr = String(cols[0] || "").replace(/-/g, "/");
+ const o = parseFloat(cols[1]);
+ const h = parseFloat(cols[2]);
+ const l = parseFloat(cols[3]);
+ const c = parseFloat(cols[4]);
+ const v = parseFloat(cols[5]) || 0;
  if (!isNaN(c) && c > 0) {
- const pct = (!isNaN(o) && o > 0) ? Number((((c - o) / o) * 100).toFixed(2)) : 0;
- const pts = buildLocalMarketSeries(upper, currentBias);
- const last = pts[pts.length - 1];
- if (last) {
- last.date = cols[1] || last.date;
- last.open = !isNaN(o) ? o : c;
- last.high = !isNaN(h) ? h : c;
- last.low = !isNaN(l) ? l : c;
- last.price = c;
- last.vol = v || last.vol;
- last.pct = pct;
- last.event = "Stooq 美股行情";
+ validRows.push({
+ date: dtStr,
+ open: !isNaN(o) ? o : c,
+ high: !isNaN(h) ? h : c,
+ low: !isNaN(l) ? l : c,
+ price: c,
+ vol: v,
+ pct: 0,
+ event: "Stooq 美股日K"
+ });
  }
- applyMarketDataImmediate(upper, pts, "Stooq 美股行情", getCompanyName(upper), isBackgroundPoll, true);
  }
+ if (!validRows.length) return;
+ const sliced = validRows.slice(-rCfgUs.bars);
+ for (let k = 0; k < sliced.length; k++) {
+ const prevClose = (k > 0) ? sliced[k - 1].price : sliced[k].open;
+ sliced[k].pct = prevClose ? Number((((sliced[k].price - prevClose) / prevClose) * 100).toFixed(2)) : 0;
+ if (sliced[k].pct >= 3.5) sliced[k].event = "急漲";
+ else if (sliced[k].pct <= -3.5) sliced[k].event = "急跌";
+ }
+ __quoteCache[__cacheKey] = { ts: Date.now(), pts: sliced, source: "Stooq 美股日K", name: getCompanyName(upper) };
+ applyMarketDataImmediate(upper, sliced, "Stooq 美股日K", getCompanyName(upper), isBackgroundPoll, true);
  })
  .catch(function () {});
+ });
  }
 
  // 3b. Yahoo Chart 並行競速抓取（所有候選代碼同時發出，最快回傳者勝出）
