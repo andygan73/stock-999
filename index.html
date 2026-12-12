@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v5.0.5</title>
+ <title>股市追追追 互動平台 v5.0.6</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v5.0.5 欄位寬度與間距優化 */
+/* v5.0.6 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v5.0.5 上班低調白底文書主題 */
+/* v5.0.6 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -648,7 +648,7 @@
  }
 
  
-/* v5.0.5 紅/綠/橘燈與自然彈性欄位排版 */
+/* v5.0.6 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -673,7 +673,7 @@
  }
 
  
-/* v5.0.5 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v5.0.6 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -715,7 +715,7 @@
  }
 
  
-/* v5.0.5 全域按鈕高對比可辨識樣式 */
+/* v5.0.6 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -740,7 +740,7 @@ button.btn-ghost {
 }
 
  
-/* v5.0.5 窄螢幕全面防溢位與完整顯示修正 */
+/* v5.0.6 窄螢幕全面防溢位與完整顯示修正 */
 html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .market-lock-bar {
  max-width: 100% !important;
  box-sizing: border-box !important;
@@ -842,7 +842,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v5.0.5</span>
+ <span>v5.0.6</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -1062,8 +1062,8 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <input type="text" id="apiKeyInput" autocomplete="off" placeholder="選填：貼上 AIzaSy... 金鑰" />
  </div>
  <div>
- <div class="muted" style="margin-bottom:5px;">Finnhub API Key（選填）</div>
- <input type="text" id="quoteApiKeyInput" autocomplete="off" placeholder="選填：美股即時報價 Key" />
+ <div class="muted" style="margin-bottom:5px;">Finnhub API Key（預設已內建，可隨時更改）</div>
+ <input type="text" id="quoteApiKeyInput" autocomplete="off" placeholder="留空使用內建預設 Key，貼上新 Key 可随时覆蓋" />
  </div>
  <div>
  <div class="muted" style="margin-bottom:5px;">Google Apps Script 網址（選填 .../exec）</div>
@@ -1200,7 +1200,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v505";
+ const STORAGE_KEY = "stock_chase_platform_v506";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1215,6 +1215,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  "AMD": "超微 AMD", "AVGO": "博通 Broadcom", "TSM": "台積電 ADR"
  };
 
+ const BUILTIN_FINNHUB_KEY = "dcebnmhr01qrh5eaptu0";
  const DEFAULT_STATE = {
  apiKey: "",
  quoteApiKey: "",
@@ -1848,14 +1849,24 @@ function isTwStock(code) {
  return true;
  }
 
- // 3a. 若有設定 Finnhub Key 且為美股，優先抓真實即時報價
- if (region === "US" && state.quoteApiKey && /^[A-Z]{1,5}$/.test(clean)) {
- fetchWithTimeout("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(clean) + "&token=" + encodeURIComponent(state.quoteApiKey), 3500)
+ const activeFinnhubKey = (state.quoteApiKey && state.quoteApiKey.trim()) || BUILTIN_FINNHUB_KEY;
+ // 3a. 若有內建或設定 Finnhub Key 且為美股，並行優先抓真實即時報價
+ if ((region === "US" || region === "ALL") && activeFinnhubKey && /^[A-Z]{1,5}$/.test(clean)) {
+ fetchWithTimeout("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(clean) + "&token=" + encodeURIComponent(activeFinnhubKey), 2500)
  .then(function (q) {
  if (mySeq === fetchSeq && q && typeof q.c === "number" && q.c > 0) {
  const nowT = new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false });
- const pts = buildLocalMarketSeries(upper, currentBias);
- const last = pts[pts.length - 1];
+ const basePts = (Array.isArray(liveSeries) && liveSeries.length) ? liveSeries.slice() : [{
+ date: nowT.slice(0, 5),
+ open: Number(q.o || q.c),
+ high: Number(q.h || q.c),
+ low: Number(q.l || q.c),
+ price: Number(q.c),
+ vol: 0,
+ pct: Number(q.dp || 0),
+ event: "Finnhub 即時"
+ }];
+ const last = basePts[basePts.length - 1];
  if (last) {
  last.date = nowT.slice(0, 5);
  last.open = Number(q.o || q.c);
@@ -1865,9 +1876,8 @@ function isTwStock(code) {
  last.pct = Number(q.dp || 0);
  last.event = "Finnhub 即時";
  }
- liveMeta.price = Number(q.c);
- liveMeta.pct = Number(q.dp || 0);
- applyMarketDataImmediate(upper, pts, "Finnhub 即時", getCompanyName(upper), isBackgroundPoll, true);
+ __quoteCache[__cacheKey] = { ts: Date.now(), pts: basePts, source: "Finnhub 即時", name: getCompanyName(upper) };
+ applyMarketDataImmediate(upper, basePts, "Finnhub 即時", getCompanyName(upper), isBackgroundPoll, true);
  }
  }).catch(function () {});
  }
