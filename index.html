@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v5.0.3</title>
+ <title>股市追追追 互動平台 v5.0.4</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v5.0.3 欄位寬度與間距優化 */
+/* v5.0.4 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v5.0.3 上班低調白底文書主題 */
+/* v5.0.4 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -648,7 +648,7 @@
  }
 
  
-/* v5.0.3 紅/綠/橘燈與自然彈性欄位排版 */
+/* v5.0.4 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -673,7 +673,7 @@
  }
 
  
-/* v5.0.3 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v5.0.4 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -715,7 +715,7 @@
  }
 
  
-/* v5.0.3 全域按鈕高對比可辨識樣式 */
+/* v5.0.4 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -740,7 +740,7 @@ button.btn-ghost {
 }
 
  
-/* v5.0.3 窄螢幕全面防溢位與完整顯示修正 */
+/* v5.0.4 窄螢幕全面防溢位與完整顯示修正 */
 html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .market-lock-bar {
  max-width: 100% !important;
  box-sizing: border-box !important;
@@ -842,7 +842,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v5.0.3</span>
+ <span>v5.0.4</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -1200,7 +1200,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v503";
+ const STORAGE_KEY = "stock_chase_platform_v504";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1807,8 +1807,15 @@ function isTwStock(code) {
  const interval = (range === "1d") ? "5m" : "1d";
 
  if (!isBackgroundPoll) {
- liveMeta.source = "高速抓取真實報價中...";
- liveMeta.shortName = getCompanyName(upper);
+ liveMeta = {
+ source: "抓取行情中...",
+ shortName: state.customNames[upper] || state.customNames[clean] || COMPANY_NAMES[upper] || COMPANY_NAMES[clean] || "",
+ price: null,
+ pct: null,
+ vol: 0,
+ isRealQuote: false,
+ timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+ };
  syncMergedQuoteBar();
  }
 
@@ -2496,22 +2503,8 @@ function isTwStock(code) {
  const resolved = resolveTickerOrName(queryToUse);
  const val = resolved.code || "8299";
  if (resolved.name && !state.customNames[val]) state.customNames[val] = resolved.name;
- touchRecentTicker(val);
- state.activeTicker = val;
  if (input) input.value = "";
- liveSeries = [];
- hoveredIndex = 0;
- liveMeta = {
- source: "抓取真實報價中...",
- shortName: getCompanyName(val),
- price: null,
- pct: null,
- vol: 0,
- isRealQuote: false,
- timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
- };
- saveState();
- renderAll();
+ prepareSwitchTicker(val, resolved.name || state.customNames[val] || COMPANY_NAMES[val] || "");
  showToast("✅ 已分析 " + formatTickerLabel(val));
  fetchRealMarketData(val);
  if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(formatTickerLabel(val));
@@ -2525,14 +2518,34 @@ function isTwStock(code) {
  renderAll();
  }
 
- function selectTicker(code) {
- touchRecentTicker(code);
- state.activeTicker = code;
+ function prepareSwitchTicker(code, explicitName) {
+ const upper = String(code || "").trim().toUpperCase();
+ touchRecentTicker(upper);
+ state.activeTicker = upper;
+ if (explicitName) {
+ state.customNames[upper] = explicitName;
+ }
+ liveSeries = [];
+ hoveredIndex = 0;
+ liveMeta = {
+ source: "更新中...",
+ shortName: explicitName || state.customNames[upper] || COMPANY_NAMES[upper] || "",
+ price: null,
+ pct: null,
+ vol: 0,
+ isRealQuote: false,
+ timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+ };
  saveState();
  renderAll();
- fetchRealMarketData(code);
- if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(formatTickerLabel(code));
- if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(code);
+ }
+
+ function selectTicker(code) {
+ const upper = String(code || "").trim().toUpperCase();
+ prepareSwitchTicker(upper, state.customNames[upper] || COMPANY_NAMES[upper] || "");
+ fetchRealMarketData(upper);
+ if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(formatTickerLabel(upper));
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(upper);
  }
 
  function addResearchIdea() {
@@ -4184,10 +4197,7 @@ function isTwStock(code) {
  pChip.className = "stock-chip" + (item.code === state.activeTicker ? " active" : "");
  pChip.innerHTML = '<span>' + item.code + " " + item.name + '</span>';
  pChip.addEventListener("click", function () {
- touchRecentTicker(item.code);
- state.activeTicker = item.code;
- saveState();
- renderAll();
+ prepareSwitchTicker(item.code, item.name);
  fetchRealMarketData(item.code);
  if (byId("panel-news") && byId("panel-news").style.display !== "none" && !customNewsQuery) loadNewsForQuery(item.code + " " + item.name);
  if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(item.code);
