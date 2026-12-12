@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
- <title>股市追追追 互動平台 v5.0.6</title>
+ <title>股市追追追 互動平台 v5.0.8</title>
  <style>
  :root {
  --bg-0: #060914;
@@ -521,7 +521,7 @@
  }
 
  
-/* v5.0.6 欄位寬度與間距優化 */
+/* v5.0.8 欄位寬度與間距優化 */
  .compact-strip {
  display: grid;
  grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -558,7 +558,7 @@
  }
 
  
-/* v5.0.6 上班低調白底文書主題 */
+/* v5.0.8 上班低調白底文書主題 */
  :root {
  --bg-0: #f1f5f9;
  --bg-1: #f8fafc;
@@ -648,7 +648,7 @@
  }
 
  
-/* v5.0.6 紅/綠/橘燈與自然彈性欄位排版 */
+/* v5.0.8 紅/綠/橘燈與自然彈性欄位排版 */
  .dot.warn { background: #ea580c !important; }
  .dot.ok { background: #059669 !important; }
  .dot.err { background: #dc2626 !important; }
@@ -673,7 +673,7 @@
  }
 
  
-/* v5.0.6 AI診斷tips 介面排版與專業四維健康度模型 */
+/* v5.0.8 AI診斷tips 介面排版與專業四維健康度模型 */
  #aiDiagPanel .hero-head {
  padding-bottom: 10px;
  border-bottom: 1px solid var(--line);
@@ -715,7 +715,7 @@
  }
 
  
-/* v5.0.6 全域按鈕高對比可辨識樣式 */
+/* v5.0.8 全域按鈕高對比可辨識樣式 */
 button {
  background: #2563eb !important;
  color: #ffffff !important;
@@ -740,7 +740,7 @@ button.btn-ghost {
 }
 
  
-/* v5.0.6 窄螢幕全面防溢位與完整顯示修正 */
+/* v5.0.8 窄螢幕全面防溢位與完整顯示修正 */
 html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .market-lock-bar {
  max-width: 100% !important;
  box-sizing: border-box !important;
@@ -834,6 +834,23 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  white-space: normal !important;
 }
 
+ 
+/* v5.0.8 下拉刷新（Pull-to-Refresh）提示列 */
+.ptr-banner {
+ max-width: 1120px;
+ margin: 6px auto 0;
+ padding: 7px 12px;
+ border-radius: 10px;
+ font-size: 0.84rem;
+ font-weight: 800;
+ text-align: center;
+ background: #e0f2fe;
+ border: 1px solid #0284c7;
+ color: #0c4a6e;
+ display: none;
+}
+.ptr-banner.show { display: block; }
+
  </style>
 </head>
 <body>
@@ -842,7 +859,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  <div class="brand-block">
  <h1 class="brand-title">股市追追追 互動平台</h1>
  <div class="brand-sub" id="threeLightsBar">
- <span>v5.0.6</span>
+ <span>v5.0.8</span>
  <button type="button" class="status-pill" id="lightApiBtn" title="AI診斷tips 狀態燈號"><span class="dot ok" id="apiDot"></span><span id="apiStatusText">AI燈</span></button>
  <button type="button" class="status-pill" id="lightCloudBtn" title="雲端／本機儲存 狀態燈號"><span class="dot ok" id="cloudDot"></span><span id="cloudStatusText">雲端燈</span></button>
  </div>
@@ -853,6 +870,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
  </div>
  </div>
  <div class="toast-bar" id="toastBar"></div>
+ <div class="ptr-banner" id="pullToRefreshBanner">↓ 繼續往下拉以重新抓取資料</div>
  </header>
 
  <main class="shell">
@@ -1200,7 +1218,7 @@ html, body, main, .shell, .panel, .hero-head, .compact-strip, .search-bar, .mark
 
  <script>
  (function () {
- const STORAGE_KEY = "stock_chase_platform_v506";
+ const STORAGE_KEY = "stock_chase_platform_v508";
  const COMPANY_NAMES = {
  "8299": "群聯", "2330": "台積電", "2345": "智邦", "2317": "鴻海",
  "2454": "聯發科", "2382": "廣達", "3231": "緯創", "2308": "台達電",
@@ -1938,7 +1956,9 @@ function isTwStock(code) {
 
  // 3b. Yahoo Chart 並行競速抓取（所有候選代碼同時發出，最快回傳者勝出）
  const candidates = getCandidatesForRegion(clean, region);
- await new Promise(function (resolveYahoo) {
+ await Promise.race([
+ new Promise(function (resolve) { setTimeout(function () { resolve(false); }, 1500); }),
+ new Promise(function (resolveYahoo) {
  let resolvedAny = false;
  let finishedCnt = 0;
  if (!candidates.length) { resolveYahoo(false); return; }
@@ -2004,7 +2024,8 @@ function isTwStock(code) {
  if (!resolvedAny && finishedCnt >= candidates.length) resolveYahoo(false);
  });
  });
- });
+ })
+ ]);
  return true;
  }
 
@@ -2552,14 +2573,16 @@ function isTwStock(code) {
  if (explicitName) {
  state.customNames[upper] = explicitName;
  }
- liveSeries = [];
- hoveredIndex = 0;
+ const fastPts = buildLocalMarketSeries(upper, currentBias);
+ liveSeries = fastPts;
+ hoveredIndex = Math.max(0, fastPts.length - 1);
+ const fastLast = fastPts[hoveredIndex];
  liveMeta = {
- source: "更新中...",
+ source: "同步最新報價中...",
  shortName: explicitName || state.customNames[upper] || COMPANY_NAMES[upper] || "",
- price: null,
- pct: null,
- vol: 0,
+ price: fastLast ? Number(fastLast.price) : null,
+ pct: fastLast ? Number(fastLast.pct) : 0,
+ vol: fastLast ? Number(fastLast.vol) : 0,
  isRealQuote: false,
  timeStr: new Date().toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
  };
@@ -4657,6 +4680,87 @@ function bootImmediateState() {
  } catch (err) {}
  }, true);
  })();
+
+
+(function enablePullToRefresh() {
+ let ptrStartY = 0;
+ let ptrPulling = false;
+ let ptrTriggered = false;
+ const threshold = 72;
+
+ function triggerDataRefresh() {
+ const code = state.activeTicker || "8299";
+ if (!state.activeTicker) {
+ state.activeTicker = code;
+ touchRecentTicker(code);
+ saveState();
+ }
+ Object.keys(__quoteCache).forEach(function (k) {
+ if (k.indexOf(String(code).toUpperCase() + "|") === 0) delete __quoteCache[k];
+ });
+ const banner = byId("pullToRefreshBanner");
+ if (banner) {
+ banner.textContent = "⚡ 正在重新抓取 " + formatTickerLabel(code) + " 最新資料...";
+ banner.className = "ptr-banner show";
+ }
+ fetchRealMarketData(code);
+ if (byId("panel-flows") && byId("panel-flows").style.display !== "none") fetchInstitutionalFlows(code);
+ if (byId("panel-news") && byId("panel-news").style.display !== "none") loadNewsForQuery();
+ setTimeout(function () {
+ const b = byId("pullToRefreshBanner");
+ if (b) b.className = "ptr-banner";
+ }, 1200);
+ }
+
+ document.addEventListener("touchstart", function (e) {
+ if (isZoomOpen) return;
+ const scY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+ if (scY <= 0 && e.touches && e.touches.length === 1) {
+ ptrStartY = e.touches[0].clientY;
+ ptrPulling = true;
+ ptrTriggered = false;
+ } else {
+ ptrPulling = false;
+ }
+ }, { passive: true });
+
+ document.addEventListener("touchmove", function (e) {
+ if (!ptrPulling || isZoomOpen || !e.touches || e.touches.length !== 1) return;
+ const scY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+ if (scY > 0) {
+ ptrPulling = false;
+ const banner = byId("pullToRefreshBanner");
+ if (banner && !ptrTriggered) banner.className = "ptr-banner";
+ return;
+ }
+ const dy = e.touches[0].clientY - ptrStartY;
+ const banner = byId("pullToRefreshBanner");
+ if (dy >= threshold) {
+ ptrTriggered = true;
+ if (banner) {
+ banner.textContent = "↑ 放開立即重新抓取資料";
+ banner.className = "ptr-banner show";
+ }
+ } else if (dy > 16 && !ptrTriggered) {
+ if (banner) {
+ banner.textContent = "↓ 往下拉重新抓取資料（" + Math.min(100, Math.round((dy / threshold) * 100)) + "%）";
+ banner.className = "ptr-banner show";
+ }
+ }
+ }, { passive: true });
+
+ document.addEventListener("touchend", function () {
+ if (!ptrPulling) return;
+ ptrPulling = false;
+ if (ptrTriggered) {
+ ptrTriggered = false;
+ triggerDataRefresh();
+ } else {
+ const banner = byId("pullToRefreshBanner");
+ if (banner) banner.className = "ptr-banner";
+ }
+ }, { passive: true });
+})();
 
  })();
  </script>
